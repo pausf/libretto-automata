@@ -136,5 +136,6 @@ Rows written and seen red before the prose. Rollback: one revert.
 
 ## Checklist
 
-- [ ] the closed-box example, its fields and forms in write-tasks, build-and-check and AGENTS.md pointing at it, rows seen red first · Closes: all three criteria above
+- [x] the closed-box example, its fields and forms in write-tasks, build-and-check and AGENTS.md pointing at it, rows seen red first · Closes: all three criteria above
+  Evidence: scripts/check-payload — the four new rows red, then green; write-tasks 2.2, build-and-check 1.6 · Mutation: not run — prose
 - [ ] land the delta onto payload · waits on box 1

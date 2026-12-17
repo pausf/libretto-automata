@@ -4,7 +4,7 @@ description: "Trigger: a checklist exists and a task is ready to implement; writ
 license: MIT
 metadata:
   author: pausf
-  version: "1.5"
+  version: "1.6"
 ---
 
 ## What this does
@@ -116,7 +116,8 @@ touches only, never the whole tree. The playbook's `Mutation:` and `Floor:` decl
 or the project's `AGENTS.md`, beside the test command: the floor is a score, killed over
 killed plus survived. Every
 surviving mutant is either killed by a better test or justified in one line on the closing
-line of the box that ran it, beside the score — an equivalent mutant, a log string. A score
+line of the box that ran it, beside the score — an equivalent mutant, a log string;
+its format is the example in `skills/write-tasks/`. A score
 under the floor leaves the box open. Skip it
 for docs, config, prose and the trivial lane; in a project that declares no mutation
 command, say so in one line and propose adding one, with the floor its first run measures.

@@ -462,6 +462,13 @@ check_wiring skills/find-work/SKILL.md 'When .*, read .tracker\.md. beside this 
 check_wiring skills/write-spec/SKILL.md 'When .*, read .fan-out\.md. beside this file' 'write-spec names fan-out.md with its condition'
 check_absent skills/write-spec/SKILL.md 'drive plan\.md, and shall' 'the EARS after-example carries one shall'
 check_wiring skills/write-tasks/SKILL.md 'carries a .Closes:. naming the criteria it closes' 'write-tasks states each box carries a Closes:'
+# A closed box's closing line: one example where the shape is defined, two lines read together.
+if rg -qUN -- '^- \[x\] .*\n  Evidence: .*Mutation: [0-9.]+% \([0-9]+/[0-9]+, floor [0-9]+\)' skills/write-tasks/SKILL.md 2>/dev/null
+then ok 'write-tasks shows a closed box with its Evidence: and Mutation: closing line'
+else fail 'write-tasks shows a closed box with its Evidence: and Mutation: closing line — skills/write-tasks/SKILL.md lost the example'; fi
+check_wiring skills/write-tasks/SKILL.md 'Mutation: not run — <why>'  'write-tasks names the not-run form of the Mutation: field'
+check_wiring skills/write-tasks/SKILL.md '`no survivor`'              'write-tasks names the no-survivor form of the Mutation: field'
+check_wiring skills/build-and-check/SKILL.md 'its format is the example in .skills/write-tasks/.' 'build-and-check points at write-tasks for the closing line format'
 [ -d skills/writing-plans ] && fail 'skills/writing-plans/ ships again — write-tasks states the checklist shape itself' || ok 'writing-plans is not shipped'
 check_absent skills/present-work/SKILL.md 'then commit it' 'present-work does not claim the commit follows it'
 for f in review-spec review-work converge; do

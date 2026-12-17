@@ -112,7 +112,7 @@ make mutate                                      # Mutation: floor 80% (gremlins
 ```
 
 For a change that touches Go logic, `make mutate` runs before the work-reviewer and every
-surviving mutant is killed or justified on the box's last line — `build-and-check` says
+surviving mutant is killed or justified on the closing line under the box — `build-and-check` says
 how. It is not a seventh gate: it runs on the changed lines, not the tree. Measured on
 `main` 2026-12-17: `cmd/libretto/lessons.go` 80.00%, `internal/link` 82.80%.
 
