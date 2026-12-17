@@ -13,3 +13,6 @@ line ranges, so the touched lines alone can be named. The floor lives in the pro
 Stryker config as `thresholds.break`, which makes the run exit 1 below it — set it to
 this Floor. A web app's functional video is a browser recording (CDP
 `Page.startScreencast`), not this terminal one.
+
+Angle brackets are filled by the agent: `<file>` the video's path, `<Gates>` the `Gates:`
+value, and the mutation placeholders with what the change touched.

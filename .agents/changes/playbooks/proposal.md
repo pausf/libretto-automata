@@ -56,6 +56,29 @@ only its differences. New capability, not a bug.
   (`make gates`), Mutation (`make mutate`) and Record (assumed)
 - Q: the trial run? → A: one, after the four changes on this branch land (assumed)
 
+### Session 2026-12-17 · acting on the cold read
+- Q: what is a `Record:` value? → A: the whole recording command, with `<file>` for the
+  output and `<Gates>` standing for the `Gates:` value; where the change touches logic the
+  agent chains the filled `Mutation:` after it, as forge.md asks. Libretto's override uses
+  `/tmp/libretto`, the build under review, as its recipe already says (from the cold read)
+- Q: how do the touched files reach `Mutation:`? → A: angle-bracket placeholders —
+  `<package>`, `<touched files, comma-separated>`, `<module>` — are filled by the agent with
+  what the change touched; a value with no placeholder (Rust's `--in-diff`) scopes itself
+  (from the cold read)
+- Q: Rust's floor 100 against "justified in one line"? → A: a justified Rust survivor is
+  marked `#[mutants::skip]` with its one-line reason, which takes it out of the count, so 100
+  holds. `Floor:` is everywhere the tool's own score — killed over killed plus survived —
+  and a justified survivor counts against it unless the tool can exclude it (from the cold
+  read)
+- Q: which capability owns `playbook_test.go`, and the AGENTS.md criterion? → A: cli, as
+  `cmd/libretto/**`; the shipped-playbooks and this-repository criteria move to
+  `spec-cli.md`, because the CLI's parser is what they exercise (from the cold read)
+- Q: outside a git repository? → A: `libretto playbook` fails, like `lessons`: the AGENTS.md
+  it reads is the repository root's (from the cold read)
+- Q: are the three check-payload rows "apparatus" needing a seen defect? → A: no: they are
+  the payload spec's standing convention for a new skill sentence (one row per sentence),
+  not a new kind of check (assumed)
+
 ## Outcomes
 
 1. Four playbooks ship in `skills/build-and-check/playbooks/` — `go`, `typescript-pnpm`,
@@ -101,19 +124,19 @@ only its differences. New capability, not a bug.
 
 ## Verification criteria
 
-Wiring rows pin sentences; the command's criteria are in `spec-cli.md`.
+Wiring rows pin sentences; the command's, the shipped playbooks' and this repository's
+criteria are in `spec-cli.md`.
 
-- **Each shipped playbook shall define all seven keys at column 0.**
-  Proof: cmd/libretto/playbook_test.go TestShippedPlaybooksDefineEveryKey
 - **build-and-check shall read the project's commands from the playbook its AGENTS.md
-  names, with AGENTS.md overriding key by key.**
+  names, with AGENTS.md overriding key by key** — the row pins "`Playbook: <name>` line in
+  its `AGENTS.md`".
   Proof: scripts/check-payload
-- **review-work shall hand the reviewer the merged commands.**
+- **review-work shall hand the reviewer the merged commands** — the row pins "the
+  project's commands".
   Proof: scripts/check-payload
-- **forge.md shall record the playbook's `Gates:` chain for the terminal video.**
+- **forge.md shall record the terminal video with the playbook's `Record:` and `Gates:`**
+  — the row pins "`Record:` line".
   Proof: scripts/check-payload
-- **This repository's AGENTS.md shall name `Playbook: go`, and it shall resolve.**
-  Proof: cmd/libretto/playbook_test.go TestRepoPlaybookResolves
 
 ## Approach
 
@@ -158,7 +181,7 @@ Tests seen red before `playbook.go`. Rollback: one revert.
 
 ## Checklist
 
-- [ ] the Go playbook, `libretto playbook` merging and refusing, Libretto's AGENTS.md naming it · Closes: TestPlaybookMergesAgentsOverrides, TestPlaybookRefusesAMissingOne, TestPlaybookWithoutALine, TestRepoPlaybookResolves
-- [ ] the typescript-pnpm, rust and python playbooks, and `init` suggesting one by language · waits on box 1 · Closes: TestShippedPlaybooksDefineEveryKey, TestInitSuggestsAPlaybook
+- [x] the Go playbook, `libretto playbook` merging and refusing, Libretto's AGENTS.md naming it · Closes: TestPlaybookMergesAgentsOverrides, TestPlaybookRefusesAMissingOne, TestPlaybookWithoutALine, TestRepoPlaybookResolves
+- [x] the typescript-pnpm, rust and python playbooks, and `init` suggesting one by language · waits on box 1 · Closes: TestShippedPlaybooksDefineEveryKey, TestInitSuggestsAPlaybook
 - [ ] build-and-check, review-work and forge.md read the playbook, with their check-payload rows · waits on box 1 · Closes: the three scripts/check-payload criteria above
 - [ ] land the deltas onto payload and cli · waits on boxes 1–3

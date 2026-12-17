@@ -91,7 +91,7 @@ Playbook: go
 Test: make test
 Gates: make gates
 Mutation: make mutate
-Record: libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'make gates && make mutate'
+Record: /tmp/libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'make gates && make mutate'
 
 ## Gates — all six pass before any commit
 

@@ -10,4 +10,8 @@ Record: libretto proof record --out <file>.mp4 -- bash -c '<Gates>'
 
 Mutation is cargo-mutants: `--in-diff` tests only the mutants that overlap the diff. It has
 no score floor — it exits 2 when any mutant was missed — so the floor is 100: every survivor
-is killed by a test, or justified and marked `#[mutants::skip]`.
+is killed by a test, or justified in one line and marked `#[mutants::skip]`, which takes
+it out of the count.
+
+Angle brackets are filled by the agent: `<file>` the video's path, `<Gates>` the `Gates:`
+value, and the mutation placeholders with what the change touched.

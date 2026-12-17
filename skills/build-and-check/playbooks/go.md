@@ -13,3 +13,6 @@ Mutation is gremlins on the lines the branch changed, one package per run; it ex
 under the floor, and `--threshold-efficacy` carries the floor. `go run …@version` pins the
 tool without touching `go.mod`; gremlins v0.9.2 builds with Go ≥ 1.27, which
 `GOTOOLCHAIN=auto` fetches for the tool alone.
+
+Angle brackets are filled by the agent: `<file>` the video's path, `<Gates>` the `Gates:`
+value, and the mutation placeholders with what the change touched.
