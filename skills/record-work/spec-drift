@@ -492,6 +492,14 @@ is_joined() {
   '
 }
 
+# is_inline_proof <criterion text> — true when a citation sits inside the criterion's own
+# text instead of on its own line beneath it. proofs_of never reads it there, so --ears
+# would pass the criterion on its `shall` with a citation nobody resolved. `\s` before
+# the anchor, never a backtick: `Proof:` named in backticks is prose about the anchor.
+is_inline_proof() {
+  printf '%s' "$1" | rg -q '(^|\s)Proof:\s+\S'
+}
+
 criteria_of() {
   defenced "$1" | awk '
     /^##[[:space:]]/      { inbody = ($0 ~ /[Vv]erification criteria/); flush(); next }
@@ -505,7 +513,7 @@ criteria_of() {
 }
 
 ears() {
-  local hard soft f c bad=0 warned=0 total=0
+  local hard soft f c bad=0 warned=0 total=0 inline=0
   hard=$(change_files)
   soft=$(spec_files)
 
@@ -517,6 +525,10 @@ ears() {
       while IFS= read -r c; do
         [ -n "$c" ] || continue
         total=$((total + 1))
+        if is_inline_proof "$c"; then
+          printf '  INLINE PROOF  %s — %.70s…\n' "$f" "$c"
+          inline=$((inline + 1))
+        fi
         is_ears "$c" && continue
         if [ "$scope" = hard ]; then
           printf '  NOT EARS  %s — %.70s…\n' "$f" "$c"
@@ -534,10 +546,11 @@ ears() {
   if [ "$warned" -gt 0 ]; then
     printf '  %d criterion(a) in capability specs predate EARS — they migrate when a delta lands on them\n' "$warned"
   fi
-  if [ "$bad" -eq 0 ]; then
+  if [ "$bad" -eq 0 ] && [ "$inline" -eq 0 ]; then
     printf 'spec-drift: every criterion in a change delta is falsifiable\n'; return 0
   fi
-  printf '\nspec-drift: %d criterion(a) in a change delta cannot be failed — see the five patterns in write-spec\n' "$bad"
+  [ "$bad" -gt 0 ] && printf '\nspec-drift: %d criterion(a) in a change delta cannot be failed — see the five patterns in write-spec\n' "$bad"
+  [ "$inline" -gt 0 ] && printf '\nspec-drift: %d criterion(a) cite a Proof: inline — put each on its own line under the bullet\n' "$inline"
   return 1
 }
 
@@ -729,6 +742,47 @@ self_test() {
   want 'backticked shall is EARS' yes "$(earsy 'the runner `shall` drive the boxes')"
   want 'prose is not EARS'        no  "$(earsy 'loop drives a change whose checklist is tasks.md')"
   want 'shall inside a word is not' no "$(earsy 'the marshalling step runs first')"
+
+  # An inline citation folds into the criterion's text, so --ears read its `shall` and
+  # passed while proofs_of, which reads only lines that open with Proof:, never resolved
+  # it — a trial run's three citations went green unread. Driven through the real
+  # predicate; the anchor named in backticks is prose, not a citation.
+  inliny() { is_inline_proof "$1" && echo yes || echo no; }
+  want 'a Proof: mid-criterion is inline'   yes "$(inliny 'Total shall work. Proof: calc_test.go TestX')"
+  want 'a Proof: opening the text is inline' yes "$(inliny 'Proof: calc_test.go TestX')"
+  want 'the backticked anchor is not inline' no  "$(inliny 'each `Proof:` resolves, and it shall stay so')"
+  want 'a Proof: inside a longer span is'    yes "$(inliny 'it shall read `the Proof: x.go line` aloud')"
+  want 'no Proof: at all is not inline'      no  "$(inliny 'the runner shall drive the boxes')"
+
+  # Both scopes, end to end under both flags: an inline citation fails a change document
+  # and a capability spec alike, unlike a missing `shall`, which only warns in the latter.
+  inlinerepo() { # inlinerepo <change|spec>
+    local d f; d=$(mktemp -d) || return 99
+    if [ "$1" = change ]; then f="$d/.agents/changes/a-change/proposal.md"
+    else f="$d/.agents/specs/thing/spec.md"; fi
+    mkdir -p "$(dirname "$f")"
+    printf '# Thing
+
+## Verification criteria
+
+- When it runs, it shall stop. Proof: t_test.go TestStop
+' > "$f"
+    printf 'package t
+
+func TestStop(t *testing.T) {}
+' > "$d/t_test.go"
+    printf '%s' "$d"
+  }
+  for scope in change spec; do
+    id=$(inlinerepo "$scope")
+    iout=$(cd "$id" && "$SELF" --ears 2>&1); irc=$?
+    want "an inline citation in a $scope fails --ears"   1 "$irc"
+    want "an inline citation in a $scope is named"       yes \
+      "$(printf '%s\n' "$iout" | rg -q 'INLINE PROOF  \.agents/' && echo yes || echo no)"
+    (cd "$id" && "$SELF" --anchors >/dev/null 2>&1); irc=$?
+    want "an inline citation in a $scope fails --anchors" 1 "$irc"
+    rm -rf "$id"
+  done
 
   # A glob that matches real directories must still be treated as a pattern. Without
   # `set -f` the shell expands it first and the match silently fails.

@@ -153,6 +153,7 @@ Self-test cases written and seen red before the predicate exists. Rollback: one 
 
 ## Checklist
 
-- [ ] spec-drift refuses an inline citation under `--ears` and `--anchors`, in both scopes, the backticked anchor spared, seen red first · Closes: the four `spec-drift --self-test` criteria above
+- [x] spec-drift refuses an inline citation under `--ears` and `--anchors`, in both scopes, the backticked anchor spared, seen red first · Closes: the four `spec-drift --self-test` criteria above
+  Evidence: spec-drift --self-test 10 new cases red (is_inline_proof undefined, both scopes exit 0), then all checks passed; --anchors on this tree byte-identical before and after · Mutation: not run — bash, gremlins reads Go only
 - [ ] write-spec says where a citation goes and that it fails inline, with its two check-payload rows · Closes: the two `scripts/check-payload` criteria above
 - [ ] land the delta onto payload, amending its "hard on deltas, a warning on capability specs" paragraph for inline citations · waits on boxes 1–2
