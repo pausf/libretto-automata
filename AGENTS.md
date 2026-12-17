@@ -33,6 +33,9 @@ No test framework beyond the standard library. No linter beyond `gofmt` and `go 
 ```bash
 make build              # -ldflags stamps the version from git describe
 make test               # go test ./...
+make mutate             # mutation testing (gremlins) on the Go lines this branch changed
+                        # since its merge-base with main; floor 80% test efficacy.
+                        # FILES="a.go b.go" mutates whole files. Not a gate, not in `test`.
 make test-short         # skips real-git integration and teatest flows
 make fmt vet
 make preview            # print the panel once, colour forced
@@ -90,6 +93,17 @@ skills/record-work/spec-drift --self-test
 skills/record-work/spec-drift --anchors          # Proof: resolves · delta criteria are EARS · no plan retired silently
 ```
 
+## Mutation — the floor, per change
+
+```bash
+make mutate                                      # Mutation: floor 80% (gremlins test efficacy)
+```
+
+For a change that touches Go logic, `make mutate` runs before the work-reviewer and every
+surviving mutant is killed or justified on the box's last line — `build-and-check` says
+how. It is not a seventh gate: it runs on the changed lines, not the tree. Measured on
+`main` 2026-12-17: `cmd/libretto/lessons.go` 80.00%, `internal/link` 82.80%.
+
 `spec-drift` with no flag warns about staged code whose spec did not move. It never
 blocks — run it, read it, answer the question out loud.
 
@@ -107,7 +121,7 @@ go build -o /tmp/libretto ./cmd/libretto     # the code under review, not the in
 # functional: the feature's own commands doing what the criteria say
 /tmp/libretto proof record --out "$TMPDIR/functional.mp4" -- /tmp/libretto <the commands the change touches>
 # terminal: the six gates, chained so the first red ends the video
-/tmp/libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'gofmt -l . && go vet ./... && go test ./... -count=1 && scripts/check-payload && skills/record-work/spec-drift --self-test && skills/record-work/spec-drift --anchors'
+/tmp/libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'gofmt -l . && go vet ./... && go test ./... -count=1 && scripts/check-payload && skills/record-work/spec-drift --self-test && skills/record-work/spec-drift --anchors && make mutate'
 /tmp/libretto proof host "$TMPDIR"/functional.gif "$TMPDIR"/functional.mp4 "$TMPDIR"/gates.gif "$TMPDIR"/gates.mp4   # ## Demo markdown; deletes them
 ```
 

@@ -382,3 +382,9 @@ Said: (relayed by the coordinating session) an agent deleted an uncommitted chan
 Did: the change folder was removed before any commit carried it, so nothing in git held the work and the landing check could only report it after the fact
 Resolved: 2026-12-17 · hard rule — `libretto guard` refuses `rm`/`git rm` of a change folder HEAD has never seen, telling the agent which commit to make
 Check: cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange
+
+## 2026-12-17 · mutation-testing · build-and-check
+Said: «Mutation testing: comprobar que los tests son de verdad y no "trampas al solitario" — No lo tenemos. Es el hueco grande» (relayed by the coordinating session)
+Did: a green suite was taken as proof; nothing asked whether a test would fail if the code were wrong, and lessons.go and own.go carried 6 and 7 surviving mutants on main
+Resolved: 2026-12-17 · hard rule — build-and-check runs the project's mutation command on touched logic with a floor; here `make mutate` fails a package under 80%
+Check: cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor

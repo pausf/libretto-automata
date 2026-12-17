@@ -30,7 +30,7 @@ func TestLessonsFlagsProseOnlyAsDebt(t *testing.T) {
 	if err != nil {
 		t.Fatalf("plain lessons failed on debt: %v", err)
 	}
-	if !strings.Contains(out, "1 open · 1 one-off · 1 flow defect · 1 checked · 1 debt · 0 broken · 1 legacy prose") {
+	if !strings.Contains(out, "lessons: 1 open · 1 one-off · 1 flow defect · 1 checked · 1 debt · 0 broken · 1 legacy prose") {
 		t.Errorf("counts:\n%s", out)
 	}
 	if !strings.Contains(out, "DEBT    2026-12-18 · new · build-and-check") || strings.Contains(out, "· old ·") {
@@ -55,7 +55,7 @@ func TestLessonsCheckMustResolve(t *testing.T) {
 			if err == nil {
 				t.Fatalf("--check passed:\n%s", out)
 			}
-			if !strings.Contains(out, "BROKEN") || !strings.Contains(out, strings.Fields(check)[0]) {
+			if !strings.Contains(out, "· 0 debt · 1 broken ·") || !strings.Contains(out, "BROKEN") || !strings.Contains(out, strings.Fields(check)[0]) {
 				t.Errorf("the broken check is not named:\n%s", out)
 			}
 		})
@@ -88,5 +88,29 @@ func TestRepoLedgerHasNoDebt(t *testing.T) {
 	ledger := readFile(t, "../../.agents/lessons.md")
 	if !strings.Contains(ledger, "Check: cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange") {
 		t.Error("today's failure is not resolved by the guard's test")
+	}
+	if !strings.Contains(ledger, "Check: cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor") {
+		t.Error("the mutation rule is not resolved by make mutate's floor test")
+	}
+}
+
+// The edges mutation testing found unguarded: a resolution wrapped onto a second line, a
+// Check: naming a file alone, and an entry dated on the cut-off day itself.
+func TestLessonsReadsTheEdgesOfAnEntry(t *testing.T) {
+	dir := landInit(t)
+	writeLand(t, dir, "x_test.go", "func TestX(t *testing.T) {}\n")
+	writeLand(t, dir, ".agents/lessons.md", ledgerHead+
+		"## 2026-12-18 · wrapped · build-and-check\nSaid: a\nDid: b\nResolved: 2026-12-18 · not worth a check:\n  one-off\n\n"+
+		"## 2026-12-18 · fileonly · build-and-check\nSaid: c\nDid: d\nResolved: 2026-12-18 · hard rule\nCheck: x_test.go\n\n"+
+		"## "+lessonsCheckSince+" · cutoff · build-and-check\nSaid: e\nDid: f\nResolved: "+lessonsCheckSince+" · convention\n")
+	out, err := runLessons(t, dir)
+	if err != nil {
+		t.Fatalf("lessons: %v\n%s", err, out)
+	}
+	if !strings.Contains(out, "lessons: 0 open · 1 one-off · 0 flow defect · 1 checked · 1 debt · 0 broken · 0 legacy prose") {
+		t.Errorf("counts:\n%s", out)
+	}
+	if !strings.Contains(out, "DEBT    "+lessonsCheckSince+" · cutoff") {
+		t.Errorf("an entry dated on the cut-off day is not debt:\n%s", out)
 	}
 }
