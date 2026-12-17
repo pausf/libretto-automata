@@ -75,6 +75,17 @@ exception explicit. New behaviour of two existing agents and one skill; not a bu
   fixed, stopped and reported-not-fixed in review-work's output (assumed)
 - Q: the trial run? → A: one, after the four changes on this branch land (assumed)
 
+### Session 2026-12-17 · acting on the work review
+- Q: phase 7 reports an accepted finding — but present-work is not in scope? → A: it is now:
+  its repair list and its "fixed what it did not" line gain the accepted case (from the
+  work review)
+- Q: the same promise sits in `docs/FLOW.md`'s stop table and review-project's "the internal
+  seam fixes what it finds"? → A: FLOW.md's row is narrowed in this change; review-project's
+  sentence contrasts the seam with a foreign review and stays true in substance, so it gains
+  "but one class it may accept" at landing (from the work review)
+- Q: a finding without the three words, from an older reviewer? → A: the seam classifies it
+  itself before sorting and says so — an installed agent file can lag the skill (assumed)
+
 ## Outcomes
 
 1. The `work-reviewer` opens every finding with `<severity> · <frequency> · <healing>`, from
@@ -89,8 +100,9 @@ exception explicit. New behaviour of two existing agents and one skill; not a bu
 
 ## Scope boundaries
 
-**In:** `agents/work-reviewer.md`, `skills/review-work/SKILL.md`, `agents/review-lens-*.md`,
-`scripts/check-payload`; payload spec's stop-table row for 6→7.
+**In:** `agents/work-reviewer.md`, `skills/review-work/SKILL.md`, `skills/present-work/SKILL.md`,
+`agents/review-lens-*.md`, `scripts/check-payload`, `docs/FLOW.md`'s stop-table row; payload
+spec's stop-table row for 6→7 and review-project's seam sentence.
 
 **Out, named:**
 - a CLI parser for findings or `Class:` lines — nothing reads them today

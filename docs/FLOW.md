@@ -591,7 +591,7 @@ only the door.
 | 5→6 · the checklist | no | — agreed below, in the same decision |
 | before 6 · the change document, after the cold read | **yes** | the whole change document: contract, approach, order |
 | 6 · build | no | — |
-| 6→7 · review | no | — the seam fixes what it finds |
+| 6→7 · review | no | — the seam fixes what it finds, but a rare self-healing nit it may accept with a reason |
 | 7 · present | no | — |
 | 8 · commit | **yes, last** | whether the world sees it |
 

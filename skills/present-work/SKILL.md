@@ -4,7 +4,7 @@ description: "Trigger: a task is finished and needs reporting; summarising what 
 license: MIT
 metadata:
   author: pausf
-  version: "1.3"
+  version: "1.4"
 ---
 
 ## What this does
@@ -39,7 +39,8 @@ how a finding gets softened into the prose it was questioning.
 
 By the time this phase runs, most of those findings are already fixed. **Report them
 anyway, with the repair beside each one** — fixed and re-run, or stopped after two
-attempts, or reported-not-fixed because the decision was not ours. A section showing
+attempts, or reported-not-fixed because the decision was not ours, or accepted as a rare
+self-healing nit, with its reason. A section showing
 only the repaired state hides that the builder got it wrong, and getting it wrong is
 the thing the seam exists to surface.
 
@@ -131,7 +132,8 @@ holding it everywhere else is how a rule becomes a thing people route around.
 
 The stop that survives is earlier and better placed: the one before code, where the
 contract, the approach and the order can all still be argued with. By here it was agreed
-and the work matches it — `review-work` fixed what it did not.
+and the work matches it — `review-work` fixed what it did not, or accepted a rare
+self-healing nit with its reason.
 
 **What was never conditional is the content.** All three things still get said — what
 was done, where the evidence is, and what was left out with the condition that brings

@@ -412,3 +412,15 @@ A criterion's clause "or a box of tests alone" in spec-reviewer had no check-pay
 
 ## 2026-12-17 · vertical-slices · 6→7
 A criterion's clause "or whose proof arrived in another box" in work-reviewer had no check-payload row; the row checked only the first clause. Fixed: a row for the clause.
+
+## 2026-12-17 · review-classification · 6→7
+Class: should-fix · always · sticks
+Outcome 2's phase 7 half had no code: present-work's repair list had no accepted case. Fixed: present-work names it in its repair list and its closing line.
+
+## 2026-12-17 · review-classification · 6→7
+Class: should-fix · always · sticks
+The stop table's "the seam fixes what it finds" also lives in docs/FLOW.md and review-project's spec, outside the landing. Fixed: FLOW.md's row narrowed now; review-project's sentence at landing.
+
+## 2026-12-17 · review-classification · 6→7
+Class: nit · sometimes · sticks
+review-work's fallback for a finding without the three words had no decision behind it. Fixed: the decision log records it.

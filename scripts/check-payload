@@ -441,6 +441,7 @@ check_wiring skills/review-work/SKILL.md 'by severity, then frequency, then' 're
 check_wiring skills/review-work/SKILL.md 'nit · rare · self-heals' 'review-work accepts only a rare self-healing nit'
 check_wiring skills/review-work/SKILL.md 'Accepted: <reason>' 'an accepted finding carries an Accepted: line, never Resolved:'
 check_wiring skills/review-work/SKILL.md 'Class: <severity> · <frequency> · <healing>' 'every 6→7 entry carries its class'
+check_wiring skills/present-work/SKILL.md 'or accepted as a rare' 'present-work reports an accepted finding as accepted'
 for lens in security design reliability tests intent; do
   check_wiring agents/review-lens-$lens.md '<severity> · <frequency> · <healing> · <file>:<line>' "the $lens lens classifies every finding"
   check_wiring agents/review-lens-$lens.md 'can wait for a follow-up' "the $lens lens carries the spec-free definitions"
