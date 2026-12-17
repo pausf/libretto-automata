@@ -271,3 +271,149 @@ func uncommented(workflow string) string {
 	}
 	return strings.Join(kept, "\n")
 }
+
+// makeRecipe is the tab-indented run of lines under `<target>:`.
+func makeRecipe(makefile, target string) string {
+	var recipe strings.Builder
+	in := false
+	for _, line := range strings.Split(makefile, "\n") {
+		switch {
+		case strings.HasPrefix(line, target+":"):
+			in = true
+		case in && strings.HasPrefix(line, "\t"):
+			recipe.WriteString(line + "\n")
+		case in:
+			in = false
+		}
+	}
+	return recipe.String()
+}
+
+// mutateRepo is a main branch with two packages, and a branch that changes one file of
+// each, a test file and a README — what scripts/mutate has to sort into gremlins calls.
+func mutateRepo(t *testing.T) (dir, base string) {
+	t.Helper()
+	dir = landInit(t)
+	gitLand(t, dir, "checkout", "-q", "-b", "main")
+	writeLand(t, dir, "pkg/a/a.go", "package a\n")
+	writeLand(t, dir, "pkg/a/b.go", "package a\n")
+	writeLand(t, dir, "pkg/a/a_test.go", "package a\n")
+	writeLand(t, dir, "pkg/c/c.go", "package c\n")
+	gitLand(t, dir, "add", "-A")
+	gitLand(t, dir, "commit", "-q", "-m", "base")
+	base = strings.TrimSpace(gitLand(t, dir, "rev-parse", "HEAD"))
+	gitLand(t, dir, "checkout", "-q", "-b", "feat")
+	writeLand(t, dir, "pkg/a/a.go", "package a\n\nvar X = 1\n")
+	writeLand(t, dir, "pkg/a/a_test.go", "package a\n\nvar Y = 1\n")
+	writeLand(t, dir, "pkg/c/c.go", "package c\n\nvar Z = 1\n")
+	writeLand(t, dir, "README.md", "x\n")
+	gitLand(t, dir, "add", "-A")
+	gitLand(t, dir, "commit", "-q", "-m", "change")
+	return dir, base
+}
+
+// runMutate runs scripts/mutate in dir against a fake gremlins that logs one line per
+// call and exits 10 — gremlins' below-the-floor code — for a path named in failFor.
+func runMutate(t *testing.T, dir, failFor string, files ...string) (calls []string, out string, err error) {
+	t.Helper()
+	script, _ := filepath.Abs(filepath.Join("..", "..", "scripts", "mutate"))
+	log := filepath.Join(t.TempDir(), "calls")
+	fake := filepath.Join(t.TempDir(), "gremlins")
+	body := "#!/bin/bash\necho \"$*\" >> '" + log + "'\n" +
+		"for a in \"$@\"; do [ \"$a\" = '" + failFor + "' ] && exit 10; done\nexit 0\n"
+	if err := os.WriteFile(fake, []byte(body), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("bash", append([]string{script}, files...)...)
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GREMLINS="+fake, "GIT_CONFIG_GLOBAL=/dev/null")
+	b, err := cmd.CombinedOutput()
+	logged, _ := os.ReadFile(log)
+	for _, l := range strings.Split(strings.TrimSpace(string(logged)), "\n") {
+		if l != "" {
+			calls = append(calls, l)
+		}
+	}
+	return calls, string(b), err
+}
+
+func TestMakeMutateTargetsChangedPackages(t *testing.T) {
+	dir, base := mutateRepo(t)
+	calls, out, err := runMutate(t, dir, "")
+	if err != nil {
+		t.Fatalf("mutate failed: %v\n%s", err, out)
+	}
+	if len(calls) != 2 {
+		t.Fatalf("want one gremlins call per changed package, got %d:\n%s", len(calls), strings.Join(calls, "\n"))
+	}
+	a, c := calls[0], calls[1]
+	for _, call := range calls {
+		for _, want := range []string{"unleash", "--diff " + base, "--threshold-efficacy 80", "-E / "} {
+			if !strings.Contains(call, want) {
+				t.Errorf("call lacks %q: %s", want, call)
+			}
+		}
+		if strings.Contains(call, "_test.go") {
+			t.Errorf("a test file reached gremlins: %s", call)
+		}
+	}
+	if !strings.HasSuffix(a, " ./pkg/a") || !strings.Contains(a, `-E ^b\.go$`) || strings.Contains(a, `a\.go`) {
+		t.Errorf("pkg/a must be mutated with b.go excluded and a.go kept: %s", a)
+	}
+	if !strings.HasSuffix(c, " ./pkg/c") || strings.Contains(c, "-E ^") {
+		t.Errorf("pkg/c has no other file to exclude: %s", c)
+	}
+
+	calls, out, err = runMutate(t, dir, "", "pkg/a/b.go")
+	if err != nil || len(calls) != 1 {
+		t.Fatalf("given a file: err %v, calls %q\n%s", err, calls, out)
+	}
+	if strings.Contains(calls[0], "--diff") || !strings.Contains(calls[0], `-E ^a\.go$`) || !strings.HasSuffix(calls[0], " ./pkg/a") {
+		t.Errorf("a named file is mutated whole, its siblings excluded: %s", calls[0])
+	}
+
+	gitLand(t, dir, "checkout", "-q", "main")
+	calls, out, err = runMutate(t, dir, "")
+	if err != nil || len(calls) != 0 || !strings.Contains(out, "nothing to mutate") {
+		t.Errorf("no Go change: err %v, calls %q, out %q", err, calls, out)
+	}
+}
+
+func TestMakeMutateFailsBelowTheFloor(t *testing.T) {
+	dir, _ := mutateRepo(t)
+	calls, out, err := runMutate(t, dir, "./pkg/a")
+	if err == nil {
+		t.Fatalf("a package under the floor passed:\n%s", out)
+	}
+	if len(calls) != 2 {
+		t.Errorf("the packages after the failing one did not run: %q", calls)
+	}
+	if !strings.Contains(out, "pkg/a") {
+		t.Errorf("the failing package is not named:\n%s", out)
+	}
+}
+
+func TestMakeMutateStaysOutOfTest(t *testing.T) {
+	makefile := repoFile(t, "Makefile")
+	if !strings.Contains(makeRecipe(makefile, "mutate"), "scripts/mutate") {
+		t.Error("`make mutate` does not run scripts/mutate")
+	}
+	if !strings.Contains(makefilePhony(makefile), "mutate") {
+		t.Error("`mutate` is missing from .PHONY")
+	}
+	for _, target := range []string{"test", "gates", "test-short"} {
+		if r := makeRecipe(makefile, target); strings.Contains(r, "mutate") || strings.Contains(r, "gremlins") {
+			t.Errorf("`make %s` runs mutation:\n%s", target, r)
+		}
+	}
+}
+
+// gremlins v0.9.2 itself exits 0 on a diff with no mutant ("Test efficacy: 0.00% (0/0)",
+// observed 2026-12-17); the script must not turn that into a failure of its own.
+func TestMakeMutatePassesAPackageWithNoMutant(t *testing.T) {
+	dir, _ := mutateRepo(t)
+	calls, out, err := runMutate(t, dir, "")
+	if err != nil || len(calls) != 2 || strings.Contains(out, "under the floor") {
+		t.Errorf("a package with nothing to mutate failed: err %v, calls %q\n%s", err, calls, out)
+	}
+}

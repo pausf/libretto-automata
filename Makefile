@@ -24,7 +24,7 @@ LDFLAGS := -X main.version=$(VERSION)
 PREFIX ?= $(HOME)/.local/bin
 NAMES  ?= libretto libretto-automata
 
-.PHONY: build test test-short gates fmt vet preview clean link unlink release
+.PHONY: build test test-short gates mutate fmt vet preview clean link unlink release
 
 
 
@@ -49,6 +49,15 @@ gates:
 	scripts/check-payload
 	skills/record-work/spec-drift --self-test
 	skills/record-work/spec-drift --anchors
+
+# Mutation testing over what this branch changed since its merge-base with main — only the
+# changed lines, one gremlins run per package, each held to MUTATE_FLOOR (test efficacy, %).
+# FILES="a.go b.go" mutates those files whole instead. Not a gate and not part of `test`:
+# a run is minutes per package. 80 is the floor measured on main, 2026-12-17.
+MUTATE_FLOOR ?= 80
+FILES ?=
+mutate:
+	MUTATE_FLOOR=$(MUTATE_FLOOR) scripts/mutate $(FILES)
 
 # Excludes the slow paths: real-git integration and teatest flows.
 test-short:
