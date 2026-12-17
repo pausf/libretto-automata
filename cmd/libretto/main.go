@@ -238,6 +238,8 @@ func run(args []string) error {
 		return proof(os.Stdout, os.Stderr, args[1:], projectDir)
 	case "lessons":
 		return lessons(os.Stdout, args[1:], execGit(projectDir))
+	case "playbook":
+		return playbookCmd(os.Stdout, root, execGit(projectDir), args[1:])
 	default:
 		usage()
 		return fmt.Errorf("unknown command %q", args[0])
@@ -1395,6 +1397,7 @@ func usage() {
   %[2]s proof record --out <file>.mp4 -- <cmd…>   record a terminal run as mp4 + gif (needs vhs)
   %[2]s proof host [--keep] <file…>   upload to the forge, print markdown for the request, delete the files
   %[2]s lessons [--check]   how much of .agents/lessons.md became a check; --check fails on debt
+  %[2]s playbook      the project's test, lint, typecheck, gates, mutation and record commands
   %[2]s guard install   add the Claude Code hook that refuses a request without a Demo video
                         or removing an uncommitted change folder; --project for <cwd>/.claude
   %[2]s guard uninstall   take that hook back out of settings.json

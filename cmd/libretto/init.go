@@ -99,5 +99,10 @@ func initCmd(w io.Writer, git gitRunner) error {
 		}
 		fmt.Fprintf(w, "  created  %s\n", filepath.ToSlash(a.rel))
 	}
+	// A suggestion, never a write: AGENTS.md is the user's, and init's artifacts are four.
+	agents, _ := os.ReadFile(filepath.Join(root, "AGENTS.md"))
+	if name := detectPlaybook(root); name != "" && playbookName(string(agents)) == "" {
+		fmt.Fprintf(w, "  playbook add `Playbook: %s` to AGENTS.md — its commands, overridable key by key\n", name)
+	}
 	return nil
 }

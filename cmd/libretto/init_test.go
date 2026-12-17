@@ -399,3 +399,35 @@ func TestInitScaffoldsUserMap(t *testing.T) {
 		t.Errorf("init rewrote an existing map: %q", got)
 	}
 }
+
+func TestInitSuggestsAPlaybook(t *testing.T) {
+	for marker, want := range map[string]string{
+		"go.mod": "go", "pnpm-lock.yaml": "typescript-pnpm", "Cargo.toml": "rust",
+		"pyproject.toml": "python", "requirements.txt": "python", "setup.py": "python",
+	} {
+		root := t.TempDir()
+		writeLand(t, root, marker, "")
+		out, _, err := capture(t, func() error { return initCmd(os.Stdout, initGit(root, nil)) })
+		if err != nil || !strings.Contains(out, "Playbook: "+want) {
+			t.Errorf("%s: err %v, want Playbook: %s in\n%s", marker, err, want, out)
+		}
+		if !exists(filepath.Join("..", "..", "skills", "build-and-check", "playbooks", want+".md")) {
+			t.Errorf("init suggests %s, which the payload does not ship", want)
+		}
+		if exists(filepath.Join(root, "AGENTS.md")) {
+			t.Errorf("%s: init wrote AGENTS.md", marker)
+		}
+	}
+	root := t.TempDir()
+	writeLand(t, root, "go.mod", "")
+	writeLand(t, root, "AGENTS.md", "Playbook: go\n")
+	out, _, _ := capture(t, func() error { return initCmd(os.Stdout, initGit(root, nil)) })
+	if strings.Contains(out, "Playbook:") {
+		t.Errorf("init suggested a playbook over an existing line:\n%s", out)
+	}
+	root = t.TempDir()
+	out, _, _ = capture(t, func() error { return initCmd(os.Stdout, initGit(root, nil)) })
+	if strings.Contains(out, "Playbook:") {
+		t.Errorf("init suggested a playbook with no marker:\n%s", out)
+	}
+}

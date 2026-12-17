@@ -1,0 +1,13 @@
+# Playbook: rust
+
+Test: cargo test
+Lint: cargo fmt --check && cargo clippy --all-targets -- -D warnings
+Typecheck: cargo check --all-targets
+Gates: cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+Mutation: git diff "$(git merge-base HEAD main)" > "$TMPDIR/mutants.diff" && cargo mutants --in-diff "$TMPDIR/mutants.diff"
+Floor: 100
+Record: libretto proof record --out <file>.mp4 -- bash -c '<Gates>'
+
+Mutation is cargo-mutants: `--in-diff` tests only the mutants that overlap the diff. It has
+no score floor — it exits 2 when any mutant was missed — so the floor is 100: every survivor
+is killed by a test, or justified and marked `#[mutants::skip]`.
