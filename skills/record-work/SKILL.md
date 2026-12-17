@@ -234,12 +234,25 @@ native prompt does not exist, ask the same question in conversation — options 
 recommendation first — and wait for the answer. That fallback holds everywhere this
 document says `AskUserQuestion`, and everywhere another skill in this flow does.
 
-**When the repository has a remote, read `forge.md` beside this file** before asking:
-it carries the proof video no request goes out without, the `/libretto-attacca`
-exception, the return to the base branch, the bump question and which forge to use.
+**When the push is not answered no, read `forge.md` beside this file** — only where
+the repository has a remote — before asking: it carries the proof video no request goes
+out without, the `/libretto-attacca` exception, the return to the base branch, the bump
+question and which forge to use.
 
 **No remote at all means no question.** There is nothing to push to, so the phase ends
 at the commit and says so in one line.
+
+**Under `/libretto-attacca` with no remote, or with an explicit instruction not to push in
+its arguments**, the push is answered no, not asked. The instruction is a sentence
+addressed to the run — `libretto loop`'s "do not push or open a request" is one — never a
+word inside the task's own description. Phase 8 then lands through *The landing, in
+order* only when no box is left open, and otherwise ends at the commit of the box it
+closed. It never pushes, opens a request or asks the bump. Its report carries
+what the request would have carried: the branch; `git log --oneline <base>..HEAD`, with
+`<base>` the branch `build-and-check` cut the work from; the command that would push it
+and open the request — or, with no remote, that there is none and the shape
+`git remote add <name> <url>` then `git push -u <name> <branch>`; what the invocation
+answered; and every assumption the run made.
 
 ## Before the last word
 
@@ -258,4 +271,5 @@ Then one line per task: what it was, its commit, where its evidence is.
 What was committed, on what branch, and whether the spec moved with it.
 
 Then the one question — push and open the request — or, with no remote, the line that
-says there is nowhere to push. Then stop.
+says there is nowhere to push; under `/libretto-attacca` answered no, the local-only
+report above. Then stop.

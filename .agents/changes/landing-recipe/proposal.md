@@ -187,5 +187,6 @@ Rows written and seen red before the prose. Rollback: one revert.
 
 - [x] the numbered landing recipe in record-work, its paragraphs and FLOW.md pointing at it, rows seen red first · Closes: the first three criteria above
   Evidence: scripts/check-payload — the 12 new rows red, then green; record-work 1.13 · Mutation: not run — prose
-- [ ] attacca's local-only end and record-work's report for it, rows seen red first · Closes: the last four criteria above
+- [x] attacca's local-only end and record-work's report for it, rows seen red first · Closes: the last four criteria above
+  Evidence: scripts/check-payload — the 6 new rows red, then green; row 459 kept green by keeping its sentence on one line · Mutation: not run — prose
 - [ ] land the delta onto payload, rewriting its two "ends at a pushed branch" sentences (the attacca outcome and the unattended-mode claims) to name the local-only end · waits on boxes 1–2

@@ -3,7 +3,8 @@ description: Run the flow without stopping — attacca, the score's instruction 
 ---
 
 The flow in `docs/FLOW.md`, run end to end without waiting at a question, ending at a
-pushed branch with a request open on it.
+pushed branch with a request open on it — or, when the push is answered no, at a local
+branch and a report of what to push.
 
 Input: `$ARGUMENTS` — a Jira issue key, an issue URL, or empty.
 
@@ -23,6 +24,7 @@ gate is not unattended, it is unverified.
 |---|---|
 | before 6 · the stop on the change document | **answered** — the document is written, reviewed, committed and reported, and the flow carries on |
 | 8 · push and open the request | **answered yes**, both halves |
+| 8 · with no remote, or an explicit instruction not to push in the arguments | **answered no** — `skills/record-work/` says where phase 8 then ends and what it reports |
 | a failing gate, twice on one task | **stops** — and two stopped tasks stops the session, unchanged |
 | a missing or unauthenticated `jira`, `gh`, `glab` | **stops** — the input never arrived; there is nothing to assume |
 | a question no reading of the code settles | **assumed, recorded, carried** — see below |

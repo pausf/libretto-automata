@@ -656,7 +656,9 @@ arrive, not a phase boundary asking to be blessed.
 ### How an unattended run behaves
 
 `/libretto-attacca` — the score's instruction to go on to the next movement without
-pausing — runs the same phases and ends at a pushed branch with a request open on it. A
+pausing — runs the same phases and ends at a pushed branch with a request open on it, or,
+with no remote or an explicit instruction not to push, at a local branch and a report of
+what to push — `record-work` says when that end lands the change. A
 failing gate still stops the run, twice on one task still stops the task, a missing
 credential still stops the phase, and no run reaches for `--force` or a weakened test. A run
 that stops opens no request: there is nothing reviewable to put in one.
