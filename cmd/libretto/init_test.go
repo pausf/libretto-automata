@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// The command is a straight line — one git call, one probe, three stats — so most
+// The command is a straight line — one git call, one probe, four stats — so most
 // of these run against a fake gitRunner pointed at a t.TempDir(). The two cases
 // that need real git (a subdirectory cwd, a directory that is not a repo) build a
 // throwaway repository and skip under -short.
@@ -29,6 +29,7 @@ var initArtifacts = []string{
 	filepath.Join(".agents", "specs", ".gitkeep"),
 	filepath.Join(".agents", "changes", ".gitkeep"),
 	filepath.Join(".agents", "lessons.md"),
+	filepath.Join(".agents", "user-map.md"),
 }
 
 func TestInitBootstrapsAFreshProject(t *testing.T) {
@@ -44,8 +45,8 @@ func TestInitBootstrapsAFreshProject(t *testing.T) {
 			t.Errorf("%s was not created", rel)
 		}
 	}
-	if got := strings.Count(out, "created"); got != 3 {
-		t.Errorf("want 3 created lines, got %d:\n%s", got, out)
+	if got := strings.Count(out, "created"); got != len(initArtifacts) {
+		t.Errorf("want 4 created lines, got %d:\n%s", got, out)
 	}
 }
 
@@ -89,8 +90,8 @@ func TestInitIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("second run over its own output: %v", err)
 	}
-	if got := strings.Count(out, "exists"); got != 3 {
-		t.Errorf("want 3 exists lines on the second run, got %d:\n%s", got, out)
+	if got := strings.Count(out, "exists"); got != len(initArtifacts) {
+		t.Errorf("want 4 exists lines on the second run, got %d:\n%s", got, out)
 	}
 	if strings.Contains(out, "created") {
 		t.Errorf("second run reported a creation:\n%s", out)
@@ -130,13 +131,13 @@ func TestInitFillsAPartialLayoutWithoutTouchingWhatExists(t *testing.T) {
 	if string(body) != seeded {
 		t.Errorf("lessons.md is not byte-identical after the run:\n%q", body)
 	}
-	for _, rel := range initArtifacts[:2] {
+	for _, rel := range append(initArtifacts[:2:2], initArtifacts[3]) {
 		if !exists(filepath.Join(root, rel)) {
 			t.Errorf("missing artifact %s was not filled in", rel)
 		}
 	}
-	if got := strings.Count(out, "created"); got != 2 {
-		t.Errorf("want 2 created lines, got %d:\n%s", got, out)
+	if got := strings.Count(out, "created"); got != 3 {
+		t.Errorf("want 3 created lines, got %d:\n%s", got, out)
 	}
 	if got := strings.Count(out, "exists"); got != 1 {
 		t.Errorf("want 1 exists line, got %d:\n%s", got, out)
@@ -373,5 +374,28 @@ func TestHelpFlagAfterASubcommandRunsNothing(t *testing.T) {
 		if exists(".agents") {
 			t.Errorf("init %s created .agents/", flag)
 		}
+	}
+}
+
+func TestInitScaffoldsUserMap(t *testing.T) {
+	root := t.TempDir()
+	if _, _, err := capture(t, func() error { return initCmd(os.Stdout, initGit(root, nil)) }); err != nil {
+		t.Fatal(err)
+	}
+	m := readFile(t, filepath.Join(root, ".agents", "user-map.md"))
+	for _, want := range []string{"# User map", "| Where | How to get there | What is on it |"} {
+		if !strings.Contains(m, want) {
+			t.Errorf("user-map.md lacks %q:\n%s", want, m)
+		}
+	}
+
+	// An existing map is left exactly as it was.
+	other := t.TempDir()
+	writeLand(t, other, ".agents/user-map.md", "mine\n")
+	if _, _, err := capture(t, func() error { return initCmd(os.Stdout, initGit(other, nil)) }); err != nil {
+		t.Fatal(err)
+	}
+	if got := readFile(t, filepath.Join(other, ".agents", "user-map.md")); got != "mine\n" {
+		t.Errorf("init rewrote an existing map: %q", got)
 	}
 }
