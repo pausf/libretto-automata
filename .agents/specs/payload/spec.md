@@ -249,6 +249,13 @@ repository is a skill that works for nobody.
   `build-and-check` commits the change folder before anything else touches it and keeps
   `.agents/user-map.md` true; `write-spec` reads the map for a change a user can see.
 
+- **Work is cut in deployable slices** (`vertical-slices`, 2026-12-17). `write-tasks` cuts
+  a box as one use case through every layer it needs, with its test, deployable on its own —
+  behind a flag when users must not see it yet; `write-spec` cuts the task breakdown by use
+  case, never by layer. The `spec-reviewer` reports a box cut by layer, or of tests alone,
+  as a gap; the `work-reviewer` reports a closed box whose code nothing calls yet, or whose
+  proof arrived in another box.
+
 - **Logic is held to a mutation floor** (`mutation-testing`, 2026-12-17). For a change that
   touches code the project's mutation tool can mutate, `build-and-check` runs the project's
   mutation command — declared in its `AGENTS.md` beside the test command, with a floor — on
@@ -805,17 +812,20 @@ finding, which is the sentence the `readme` capability was created to answer abo
   to remove.
 - Phase 2 may decide no spec is needed. Skipping the phase is a legitimate outcome of
   it, and the "no" collapses phase 7's gate with it.
-- **The vertical-slicing rule lands in `write-plan` alone**, though the horizontal cut
-  originates in phase 2's task breakdown. `write-plan` already owns the authority to reject a
-  task the spec cut wrong, so the rule lives where it is enforced rather than in two files
-  that then disagree — the failure `CLAUDE.md` opens by naming. If phase 5 starts sending work
-  back to phase 2 repeatedly, the answer is a sentence in `write-spec`'s task-breakdown pillar
-  and this rule stays as it is.
+- **The vertical-slicing rule lives in `write-tasks`**, which cuts the boxes — it moved
+  there from `write-plan` with the checklist on 2026-08-17. `write-spec`'s task-breakdown
+  pillar carries one sentence, cut by use case and never by layer (`vertical-slices`,
+  2026-12-17): the breakdown is what the boxes are cut against, and a breakdown by layer
+  hands `write-tasks` a horizontal cut to undo.
 - **Nothing checks a plan's content, and nothing can.** Whether a box genuinely merges alone
   is judgment, and a check that exercises judgment drifts. The gate verifies the mandate is
   present in `skills/write-plan/SKILL.md` and no more. A box cut horizontally under the
   mandate surfaces at phase 6 or in the 6→7 review, never in a gate — the replacement, the
-  day that bites, is a reviewer finding and not a longer regex.
+  day that bites, is a reviewer finding and not a longer regex. **That reviewer finding is
+  now named** (`vertical-slices`, 2026-12-17): the spec-reviewer reports a box cut by layer
+  as a gap, the work-reviewer a box nothing calls yet. A title check was prototyped
+  (`libretto slices`, a layer-noun regex) and dropped before landing: layer names are per
+  project, and no run has shown a horizontal cut slipping past a reader.
 - Phase 6 does not fan out. Parallel implementation needs isolation, a serial merge
   queue and a conflict protocol; without those three, concurrency manufactures races.
 - **The branch exists before the first write** — not before the first commit.
@@ -2109,6 +2119,22 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
   user can see.**
   Proof: scripts/check-payload
 - **write-spec shall read `.agents/user-map.md` for a change a user can see.**
+  Proof: scripts/check-payload
+
+**From `vertical-slices`, 2026-12-17.** Wiring: each row pins a sentence, a row per clause.
+
+- **write-tasks shall require each box to be deployable on its own, behind a flag when users
+  must not see it yet.**
+  Proof: scripts/check-payload
+- **write-tasks shall name the spec-reviewer and the work-reviewer as the readers that catch
+  a horizontal cut.**
+  Proof: scripts/check-payload
+- **write-spec shall cut the task breakdown by use case, never by layer.**
+  Proof: scripts/check-payload
+- **The spec-reviewer shall report a box cut by layer, or a box of tests alone, as a gap.**
+  Proof: scripts/check-payload
+- **The work-reviewer shall report as a finding a closed box whose code nothing calls yet,
+  or whose proof arrived in another box.**
   Proof: scripts/check-payload
 
 **From `mutation-testing`, 2026-12-17.** Wiring again: each row pins a sentence.

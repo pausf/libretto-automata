@@ -932,6 +932,11 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**build-and-check shall commit the change folder before anything else touches it.** scripts/check-payload }
 - {**build-and-check shall update `.agents/user-map.md` in the same commit as a change a user can see.** scripts/check-payload }
 - {**write-spec shall read `.agents/user-map.md` for a change a user can see.** scripts/check-payload }
+- {**write-tasks shall require each box to be deployable on its own, behind a flag when users must not see it yet.** scripts/check-payload }
+- {**write-tasks shall name the spec-reviewer and the work-reviewer as the readers that catch a horizontal cut.** scripts/check-payload }
+- {**write-spec shall cut the task breakdown by use case, never by layer.** scripts/check-payload }
+- {**The spec-reviewer shall report a box cut by layer, or a box of tests alone, as a gap.** scripts/check-payload }
+- {**The work-reviewer shall report as a finding a closed box whose code nothing calls yet, or whose proof arrived in another box.** scripts/check-payload }
 - {**build-and-check shall require the project's mutation command, run on the touched files only, for a change that touches logic.** scripts/check-payload }
 - {**build-and-check shall require every surviving mutant to be killed by a better test or justified in one line on the closing line of the box that ran it, and a score at or above the project's floor.** scripts/check-payload }
 - {**build-and-check shall name when mutation is skipped: docs, config, prose, the trivial lane, and a project that declares no mutation command.** scripts/check-payload }
