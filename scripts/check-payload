@@ -433,6 +433,20 @@ check_wiring agents/work-reviewer.md 'whose code nothing calls yet' 'the work-re
 check_wiring skills/write-tasks/SKILL.md 'behind a flag when users must not' 'write-tasks puts an unready slice behind a flag'
 check_wiring agents/spec-reviewer.md 'or a box of tests alone' 'the spec-reviewer reports a box of tests alone as a gap'
 check_wiring agents/work-reviewer.md 'proof arrived in another box' 'the work-reviewer reports a box whose proof came in another'
+# review-classification: every finding is severity · frequency · healing, and the seam
+# fixes in that order; only a rare self-healing nit may be accepted, with a reason.
+check_wiring agents/work-reviewer.md '<severity> · <frequency> · <healing>' 'the work-reviewer classifies every finding'
+check_wiring agents/work-reviewer.md 'a proof fails, an outcome has no code' 'the work-reviewer defines blocks'
+check_wiring skills/review-work/SKILL.md 'by severity, then frequency, then' 'review-work fixes in severity, frequency, healing order'
+check_wiring skills/review-work/SKILL.md 'nit · rare · self-heals' 'review-work accepts only a rare self-healing nit'
+check_wiring skills/review-work/SKILL.md 'Accepted: <reason>' 'an accepted finding carries an Accepted: line, never Resolved:'
+check_wiring skills/review-work/SKILL.md 'Class: <severity> · <frequency> · <healing>' 'every 6→7 entry carries its class'
+for lens in security design reliability tests intent; do
+  check_wiring agents/review-lens-$lens.md '<severity> · <frequency> · <healing> · <file>:<line>' "the $lens lens classifies every finding"
+  check_wiring agents/review-lens-$lens.md 'can wait for a follow-up' "the $lens lens carries the spec-free definitions"
+done
+check_wiring agents/review-lens-security.md 'critical and high are .blocks.' 'the security lens maps its scale'
+check_wiring agents/review-lens-reliability.md 'critical and high are .blocks.' 'the reliability lens maps its scale'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'

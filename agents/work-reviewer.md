@@ -88,5 +88,18 @@ Two things, in this order:
   and a clean review look identical from outside; the orchestrator must be able to
   tell them apart.
 
+Every finding opens with three words, split by ` · `, so the seam can sort them:
+
+```
+<severity> · <frequency> · <healing> — <the finding, its pillar or proof, where>
+```
+
+| Word | Values |
+|---|---|
+| severity | `blocks` — a proof fails, an outcome has no code, a never-scoped-out item was trimmed, or data is lost · `should-fix` — a pillar or a rule broken without any of those · `nit` — real and cited, and nothing a user or a later change would trip on |
+| frequency | `always` — every run reaches it · `sometimes` — realistic input or state reaches it · `rare` — it needs an input, a timing or a state nobody produces on purpose |
+| healing | `self-heals` — a later event repairs it with nobody acting: the next run rewrites it, a retry is idempotent, a later event carries the lost one's state · `sticks` — anything else |
+
 A finding you could not verify — a suspicion the tools could not settle — is
-returned as a question, marked as unverified. Never dressed as a conclusion.
+returned as a question, marked as unverified, after the findings and with no three
+words: it is not a finding until someone answers it. Never dressed as a conclusion.

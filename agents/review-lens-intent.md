@@ -59,9 +59,15 @@ any baseline you brought.
 The gates you ran, one line each, with their exit codes. Then the findings:
 
 ```
-<file>:<line>
+<severity> · <frequency> · <healing> · <file>:<line>
 what it is · the intent it fails, quoted · the one-line fix
 ```
+
+`<severity>` · `<frequency>` · `<healing>` — `blocks`: the change should not merge with
+it · `should-fix`: a real defect that can wait for a follow-up · `nit`: real and marginal;
+`always` · `sometimes` · `rare`, by how often a realistic run reaches it; `self-heals` when
+a later event repairs it with nobody acting — a retry that is idempotent, the next run
+rewriting it — else `sticks`.
 
 No preamble, no summary of the change, no closing paragraph. If nothing survived your
 own bar, return the explicit sentence **"nothing found"** — an empty return and a

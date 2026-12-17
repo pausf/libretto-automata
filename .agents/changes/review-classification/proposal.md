@@ -173,6 +173,6 @@ Rows seen red before the prose. Rollback: one revert.
 
 ## Checklist
 
-- [ ] work-reviewer classifies every finding; review-work fixes in that order, accepts only a rare self-healing nit, and ledgers the class · Closes: the five scripts/check-payload criteria above
-- [ ] the five lenses open every finding with the three tokens · Closes: every row of spec-review-project.md
+- [x] work-reviewer classifies every finding; review-work fixes in that order, accepts only a rare self-healing nit, and ledgers the class · Closes: the five scripts/check-payload criteria above
+- [x] the five lenses open every finding with the three tokens · Closes: every row of spec-review-project.md
 - [ ] land the deltas onto payload and review-project; the stop-table row narrowed · waits on boxes 1–2
