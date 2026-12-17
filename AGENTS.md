@@ -73,6 +73,7 @@ libretto wiki           # render this project's specs into <specs-dir>/README.md
                         # Also refreshes a wiki.html it generated, when one exists.
 libretto wiki --html    # the same specs as one self-contained viewer, <specs-dir>/wiki.html
 libretto lessons        # how much of .agents/lessons.md became a check; --check fails on debt
+libretto playbook       # the project's commands: its AGENTS.md playbook, overridden key by key
 libretto guard install  # the Claude Code hook: refuses a request without a ## Demo video and
                         # the removal of an uncommitted change folder. --project for <cwd>/.claude
 libretto guard uninstall

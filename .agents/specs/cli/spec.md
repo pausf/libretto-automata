@@ -383,6 +383,16 @@ opens a TUI it cannot drive.
 **Help names the command it was invoked as.** The binary can be linked under any name,
 so help that hardcodes one lies to everyone using another.
 
+**`libretto playbook` prints the project's commands, merged** (`playbooks`). It reads the
+repository root's `AGENTS.md`, finds its column-0 `Playbook: <name>` line outside fences,
+reads `skills/build-and-check/playbooks/<name>.md` from the payload, and prints seven keys —
+`Test`, `Lint`, `Typecheck`, `Gates`, `Mutation`, `Floor`, `Record` — each column-0 line of
+the same key in `AGENTS.md` overriding the playbook and marked `(AGENTS.md)`. Read-only: it
+prints, the agent runs. A name the payload does not ship exits 1 naming the ones it has; no
+`AGENTS.md` or no `Playbook:` line exits 0 saying so; outside a repository, or given an
+argument, it exits 1. `init` prints the `Playbook:` line for the language it detects, when
+`AGENTS.md` names none, and writes nothing more.
+
 ## Scope boundaries
 
 **In:** argument parsing, dispatch, output formatting, exit codes, environment
@@ -667,6 +677,15 @@ equivalent. It goes when `libretto install` has been verified against a real
 
 ## Prior decisions
 
+- **A playbook is seven `Key: value` lines in a file inside `build-and-check`, picked by one
+  `Playbook:` line and overridden key by key in `AGENTS.md`** (`playbooks`, assumed,
+  2026-12-17). Only those seven keys, only at column 0, only outside fences — so prose in
+  `AGENTS.md` does not override by accident; the first of each wins. Lost: YAML or TOML (a
+  dependency for seven keys, and markdown carries the notes), playbooks under `docs/` (not
+  installed), `init` writing `AGENTS.md` (breaks its four-artifact contract).
+- **`init` suggests, never writes, the playbook** (`playbooks`, assumed, 2026-12-17).
+  Detection: `go.mod` → go, `pnpm-lock.yaml` → typescript-pnpm, `Cargo.toml` → rust,
+  `pyproject.toml`/`requirements.txt`/`setup.py` → python, first match in that order.
 - **`libretto guard` is a Claude Code PreToolUse hook on the binary, opt-in through
   `guard install`** (`enforce-checks`, 2026-12-17, Pau's ask relayed: «prohibit, don't
   instruct»). `install` stays a symlinker and never writes `settings.json` (assumed). Lost:
@@ -3145,3 +3164,33 @@ The shared criteria run one row per command.
 - **While no `.agents/changes/` exists at the repository root, the report shall omit
   `dispatched`.**
   Proof: cmd/libretto/queue_test.go TestQueueJSONWithoutAChangesDirIsEmpty
+
+### `playbook` — the project's commands, merged
+
+From `playbooks`, 2026-12-17.
+
+- **When AGENTS.md names a playbook the payload has, `libretto playbook` shall print all
+  seven keys, each AGENTS.md override in place of the playbook's value and marked
+  `(AGENTS.md)`; a key inside a fence or indented shall not override.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookMergesAgentsOverrides
+- **If AGENTS.md names a playbook the payload does not have, then `libretto playbook` shall
+  exit 1 naming the playbooks it has.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookRefusesAMissingOne
+- **If there is no AGENTS.md or no `Playbook:` line, then `libretto playbook` shall say so
+  and exit 0.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookWithoutALine
+- **If `libretto playbook` runs outside a git repository or is given an argument, then it
+  shall exit 1 saying which.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookRefusesOutsideARepoAndArguments
+- **When a key appears twice at column 0, the first shall win.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookFirstKeyWins
+- **Each shipped playbook shall define all seven keys at column 0, and go,
+  typescript-pnpm, rust and python shall ship.**
+  Proof: cmd/libretto/playbook_test.go TestShippedPlaybooksDefineEveryKey
+- **This repository's AGENTS.md shall name `Playbook: go`, overriding Test, Gates and
+  Mutation with its make targets.**
+  Proof: cmd/libretto/playbook_test.go TestRepoPlaybookResolves
+- **When `init` finds a language marker and AGENTS.md names no playbook, it shall print the
+  `Playbook:` line for that language, naming a playbook the payload ships; with a `Playbook:`
+  line present it shall print none.**
+  Proof: cmd/libretto/init_test.go TestInitSuggestsAPlaybook

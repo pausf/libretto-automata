@@ -249,6 +249,15 @@ repository is a skill that works for nobody.
   `build-and-check` commits the change folder before anything else touches it and keeps
   `.agents/user-map.md` true; `write-spec` reads the map for a change a user can see.
 
+- **A project's commands come from a per-language playbook** (`playbooks`, 2026-12-17).
+  `skills/build-and-check/playbooks/` ships `go`, `typescript-pnpm`, `rust` and `python`,
+  seven keys each — test, lint, typecheck, the gates in order, mutation, its floor, the
+  recording recipe. `build-and-check` reads them from the playbook `AGENTS.md` names,
+  overridden key by key; `review-work` hands the reviewer the same commands; `forge.md`
+  records the terminal video with `Record:` and `Gates:`. Angle brackets are filled with
+  what the change touched. A project with no `Playbook:` line keeps its commands in
+  `AGENTS.md` (see `cli` for `libretto playbook`).
+
 - **Review findings are classified, and fixed in that order** (`review-classification`,
   2026-12-17). The `work-reviewer` opens every finding with `<severity> · <frequency> ·
   <healing>` — `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`,
@@ -704,6 +713,13 @@ finding, which is the sentence the `readme` capability was created to answer abo
   `Resolved:` and `Check:` lines and changes nothing else.
 - **The user map is prose kept by the flow, with no check** (assumed, 2026-12-17): which
   change is user-visible is a reading, not a path match, and a guess would be noise.
+- **Playbooks ship inside `build-and-check`, and each floor is its tool's own score**
+  (`playbooks`, assumed, 2026-12-17). A tool a skill needs ships inside the skill. Mutation
+  per language: gremlins (go, floor 80), StrykerJS `--mutate` with `thresholds.break`
+  (typescript-pnpm, 60), cargo-mutants `--in-diff` (rust, 100: it has no score floor and
+  exits 2 on any miss; a justified survivor is `#[mutants::skip]` with its reason), mutmut 3
+  with a module pattern (python, 80, counted from `mutmut results`). Only the go playbook
+  was run; the others were read from each tool's docs.
 - **The seam fixes every finding but one class** (`review-classification`, Pau's ask,
   2026-12-17; narrows "the seam fixes what it finds"). A `nit · rare · self-heals` finding
   may be accepted with a reason; nothing that blocks or should be fixed ever is. The
@@ -2135,6 +2151,17 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
   user can see.**
   Proof: scripts/check-payload
 - **write-spec shall read `.agents/user-map.md` for a change a user can see.**
+  Proof: scripts/check-payload
+
+**From `playbooks`, 2026-12-17.** Wiring: each row pins a sentence; the command's and the
+shipped playbooks' criteria are `cli`'s.
+
+- **build-and-check shall read the project's commands from the playbook its AGENTS.md
+  names, with AGENTS.md overriding key by key.**
+  Proof: scripts/check-payload
+- **review-work shall hand the reviewer the merged commands.**
+  Proof: scripts/check-payload
+- **forge.md shall record the terminal video with the playbook's `Record:` and `Gates:`.**
   Proof: scripts/check-payload
 
 **From `review-classification`, 2026-12-17.** Proved as wiring only: each row pins a

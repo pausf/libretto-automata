@@ -516,6 +516,14 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**If git cannot list branches, then the report shall omit `dispatched`.** cmd/libretto/queue_test.go TestQueueJSONUnreadableBranchesOmitsDispatched}
 - {**While no `.agents/changes/` exists at the repository root, `queued` shall be an empty array.** cmd/libretto/queue_test.go TestQueueJSONWithoutAChangesDirIsEmpty}
 - {**While no `.agents/changes/` exists at the repository root, the report shall omit `dispatched`.** cmd/libretto/queue_test.go TestQueueJSONWithoutAChangesDirIsEmpty}
+- {**When AGENTS.md names a playbook the payload has, `libretto playbook` shall print all seven keys, each AGENTS.md override in place of the playbook's value and marked `(AGENTS.md)`; a key inside a fence or indented shall not override.** cmd/libretto/playbook_test.go TestPlaybookMergesAgentsOverrides}
+- {**If AGENTS.md names a playbook the payload does not have, then `libretto playbook` shall exit 1 naming the playbooks it has.** cmd/libretto/playbook_test.go TestPlaybookRefusesAMissingOne}
+- {**If there is no AGENTS.md or no `Playbook:` line, then `libretto playbook` shall say so and exit 0.** cmd/libretto/playbook_test.go TestPlaybookWithoutALine}
+- {**If `libretto playbook` runs outside a git repository or is given an argument, then it shall exit 1 saying which.** cmd/libretto/playbook_test.go TestPlaybookRefusesOutsideARepoAndArguments}
+- {**When a key appears twice at column 0, the first shall win.** cmd/libretto/playbook_test.go TestPlaybookFirstKeyWins}
+- {**Each shipped playbook shall define all seven keys at column 0, and go, typescript-pnpm, rust and python shall ship.** cmd/libretto/playbook_test.go TestShippedPlaybooksDefineEveryKey}
+- {**This repository's AGENTS.md shall name `Playbook: go`, overriding Test, Gates and Mutation with its make targets.** cmd/libretto/playbook_test.go TestRepoPlaybookResolves}
+- {**When `init` finds a language marker and AGENTS.md names no playbook, it shall print the `Playbook:` line for that language, naming a playbook the payload ships; with a `Playbook:` line present it shall print none.** cmd/libretto/init_test.go TestInitSuggestsAPlaybook}
 
 [full spec](cli/spec.md)
 
@@ -932,6 +940,9 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**build-and-check shall commit the change folder before anything else touches it.** scripts/check-payload }
 - {**build-and-check shall update `.agents/user-map.md` in the same commit as a change a user can see.** scripts/check-payload }
 - {**write-spec shall read `.agents/user-map.md` for a change a user can see.** scripts/check-payload }
+- {**build-and-check shall read the project's commands from the playbook its AGENTS.md names, with AGENTS.md overriding key by key.** scripts/check-payload }
+- {**review-work shall hand the reviewer the merged commands.** scripts/check-payload }
+- {**forge.md shall record the terminal video with the playbook's `Record:` and `Gates:`.** scripts/check-payload }
 - {**The work-reviewer shall open every finding with `<severity> · <frequency> · <healing>` from `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks`.** scripts/check-payload }
 - {**The work-reviewer shall define `blocks` as a failing proof, an outcome with no code, a trimmed never-scoped-out item, or lost data.** scripts/check-payload }
 - {**review-work shall fix findings by severity, then frequency, then `sticks` before `self-heals`.** scripts/check-payload }
