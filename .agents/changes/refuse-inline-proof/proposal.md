@@ -58,7 +58,10 @@ reading.
 ## Constraints
 
 - bash, `rg`, `awk` — the script's existing dependencies, nothing new.
-- `--anchors` output on a tree with no inline citation does not move by a byte.
+- `--anchors` output on a tree with no inline citation does not move by a byte. **Unproven
+  by any self-test** — the existing byte-identical cases call the modified `ears()` on both
+  sides. Checked once, by diffing `--anchors` on this tree before and after, recorded on the
+  box's closing line.
 
 ## Prior decisions
 
@@ -81,11 +84,20 @@ reading.
 - **When** `spec-drift --ears` fails on an inline citation, `spec-drift --anchors` **shall**
   exit 1 on the same tree.
   Proof: skills/record-work/spec-drift --self-test
-- **Where** a criterion mentions `Proof:` only inside backticks, `spec-drift` **shall not**
-  read it as an inline citation.
+- **Where** every `Proof:` in a criterion's text is immediately preceded by a backtick — the
+  anchor named as `` `Proof:` `` — `spec-drift` **shall not** read it as an inline citation.
+  A `Proof:` after whitespace inside a longer backtick span is read as inline.
+  Proof: skills/record-work/spec-drift --self-test
+- **If** a capability spec — not a change document — holds a criterion with an inline
+  citation, **then** `spec-drift --ears` **shall** exit 1 on it too, unlike a missing `shall`
+  there, which only warns.
   Proof: skills/record-work/spec-drift --self-test
 - The `write-spec` skill **shall** state that a `Proof:` citation goes on its own line under
-  its criterion and that `--anchors` fails one written inline.
+  its criterion, pinned by a `check_wiring` row on `on its own line under`.
+  Proof: scripts/check-payload
+- The `write-spec` skill **shall** state that `--anchors` fails a citation written inline,
+  pinned by a `check_wiring` row on `fails one written inline`. **Ceiling named:** both rows
+  prove the sentences are present, not that a writer follows them; the gate is what holds.
   Proof: scripts/check-payload
 
 ## Approach
@@ -105,21 +117,27 @@ under *In*.
 
 ### The approach
 
-`is_inline_proof <text>` — true when the text matches `(^|[[:space:]])Proof:[[:space:]]+\S`
-(a backtick before `Proof:` is not whitespace, so a backticked mention does not match).
-In `ears()`, per criterion, in both scopes: an inline citation prints
-`  INLINE PROOF  <file> — <text>` and counts into `inline`; the EARS check then runs as
-before. The closing line gains one sentence when `inline > 0`, and the function returns 1.
-Self-test: `want` cases through `is_inline_proof` (inline, backticked, at the start) and a
-temporary repository whose change document carries one inline citation, run under `--ears`
-and `--anchors`, each expected to exit 1.
+`is_inline_proof <text>` — `printf '%s' "$1" | rg -q '(^|\s)Proof:\s+\S'`, through `rg`,
+the engine the script already requires (a backtick before `Proof:` is not whitespace, so
+`` `Proof:` `` does not match). In `ears()`, per criterion, in **both** scopes and before
+the scope branch: an inline citation prints `  INLINE PROOF  <file> — <text>` and counts
+into `inline`; the EARS check then runs as before. Closing lines: the "every criterion in a
+change delta is falsifiable" line prints only when `bad` and `inline` are both 0; when
+`inline > 0` it prints `spec-drift: <n> criterion(a) cite a Proof: inline — put each on its
+own line under the bullet` and returns 1, after the `NOT EARS` closing line when both
+fire.
+Self-test: `want` cases through `is_inline_proof` (inline mid-text, at the start, the
+backticked anchor, and a `Proof:` after whitespace inside a longer backtick span), and two
+temporary repositories — one with the inline citation in a change document, one in a
+capability spec — each run under `--ears` and `--anchors` and expected to exit 1 with an
+`INLINE PROOF` line naming the file.
 
 ### The alternatives it beat
 
 | Considered | Why it lost |
 |---|---|
 | `proofs_of` also reads inline citations | `Proof:` appears mid-line in prose across every spec; a reader for it is a parser for backticks, and the spec already fixes the citation's place |
-| refuse only in change deltas | a capability spec with an inline citation is the same false green, and none exists to migrate |
+| refuse only in change deltas (the payload spec's "hard on deltas, a warning on capability specs" stays true of the `shall` marker; the landing amends that paragraph to say an inline citation fails in both) | a capability spec with an inline citation is the same false green, and none exists to migrate |
 | a new `--inline` mode | a seventh gate by another name; the defect is about whether a criterion is real, which is `--ears`' question |
 
 ### Risks
@@ -135,6 +153,6 @@ Self-test cases written and seen red before the predicate exists. Rollback: one 
 
 ## Checklist
 
-- [ ] spec-drift refuses an inline citation under `--ears` and `--anchors`, backticked mentions spared, seen red first · Closes: the three `spec-drift --self-test` criteria above
-- [ ] write-spec says where a citation goes, with its check-payload row · Closes: the `scripts/check-payload` criterion above
-- [ ] land the delta onto payload · waits on boxes 1–2
+- [ ] spec-drift refuses an inline citation under `--ears` and `--anchors`, in both scopes, the backticked anchor spared, seen red first · Closes: the four `spec-drift --self-test` criteria above
+- [ ] write-spec says where a citation goes and that it fails inline, with its two check-payload rows · Closes: the two `scripts/check-payload` criteria above
+- [ ] land the delta onto payload, amending its "hard on deltas, a warning on capability specs" paragraph for inline citations · waits on boxes 1–2
