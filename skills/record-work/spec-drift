@@ -497,7 +497,7 @@ is_joined() {
 # would pass the criterion on its `shall` with a citation nobody resolved. `\s` before
 # the anchor, never a backtick: `Proof:` named in backticks is prose about the anchor.
 is_inline_proof() {
-  printf '%s' "$1" | rg -q '(^|\s)Proof:\s+\S'
+  rg -q '(^|\s)Proof:\s+\S' <<< "$1"
 }
 
 criteria_of() {
@@ -778,7 +778,7 @@ func TestStop(t *testing.T) {}
     iout=$(cd "$id" && "$SELF" --ears 2>&1); irc=$?
     want "an inline citation in a $scope fails --ears"   1 "$irc"
     want "an inline citation in a $scope is named"       yes \
-      "$(printf '%s\n' "$iout" | rg -q 'INLINE PROOF  \.agents/' && echo yes || echo no)"
+      "$(printf '%s\n' "$iout" | rg 'INLINE PROOF  \.agents/' >/dev/null && echo yes || echo no)"
     (cd "$id" && "$SELF" --anchors >/dev/null 2>&1); irc=$?
     want "an inline citation in a $scope fails --anchors" 1 "$irc"
     rm -rf "$id"
