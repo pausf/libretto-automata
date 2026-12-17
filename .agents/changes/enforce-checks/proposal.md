@@ -296,7 +296,7 @@ long descriptions.
 
 - [x] `libretto guard` hook: lexer, request/edit/push rules, change-folder rule, dispatch before the payload · Closes: TestGuardBlocksRequestWithoutDemo, TestGuardAllowsRequestWithDemo, TestGuardBlocksEditDroppingDemo, TestGuardChecksOpenRequestOnPush, TestGuardRefusesRemovingUncommittedChange, TestGuardIgnoresEverythingElse, TestGuardNeedsNoPayload
 - [x] `libretto guard install|uninstall`, ordered merge into settings.json · waits on box 1 · Closes: TestGuardInstallMergesAndUninstallReverts, TestGuardInstallRefusesInvalidSettings
-- [ ] `libretto lessons [--check]`, this repo's ledger entry for today's failure · waits on box 1 · Closes: TestLessonsFlagsProseOnlyAsDebt, TestLessonsCheckMustResolve, TestRepoLedgerHasNoDebt
+- [x] `libretto lessons [--check]`, this repo's ledger entry for today's failure · waits on box 1 · Closes: TestLessonsFlagsProseOnlyAsDebt, TestLessonsCheckMustResolve, TestRepoLedgerHasNoDebt
 - [ ] `libretto init` scaffolds `.agents/user-map.md`; this repo's own user map · Closes: TestInitScaffoldsUserMap
 - [ ] `proof host` deletes what it hosted, `--keep` · Closes: TestProofHostDeletesWhatItHosted, TestProofHostKeepsEverythingOnFailure
 - [ ] payload prose and check-payload rows (spec-payload.md) · waits on boxes 1–5 · Closes: every row of spec-payload.md

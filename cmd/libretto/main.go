@@ -236,6 +236,8 @@ func run(args []string) error {
 		return wiki(os.Stdout, projectDir, args[1:])
 	case "proof":
 		return proof(os.Stdout, os.Stderr, args[1:], projectDir)
+	case "lessons":
+		return lessons(os.Stdout, args[1:], execGit(projectDir))
 	default:
 		usage()
 		return fmt.Errorf("unknown command %q", args[0])

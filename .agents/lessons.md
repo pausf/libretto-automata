@@ -376,3 +376,9 @@ Box 4 was ticked with the dogfood videos and their ffprobe output outside the tr
 
 ## 2026-12-17 · add-proof-video · 6→7
 The tape types `source '<tmp>/setup.sh'`, which breaks on a TMPDIR holding a quote. Fixed: proof record refuses such a temp directory, naming TMPDIR.
+
+## 2026-12-17 · - · record-work
+Said: (relayed by the coordinating session) an agent deleted an uncommitted change folder and only `libretto land` noticed at the very end — «no change folder named X in HEAD»
+Did: the change folder was removed before any commit carried it, so nothing in git held the work and the landing check could only report it after the fact
+Resolved: 2026-12-17 · hard rule — `libretto guard` refuses `rm`/`git rm` of a change folder HEAD has never seen, telling the agent which commit to make
+Check: cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange
