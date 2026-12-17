@@ -775,12 +775,14 @@ func TestStop(t *testing.T) {}
   }
   for scope in change spec; do
     id=$(inlinerepo "$scope")
-    iout=$(cd "$id" && "$SELF" --ears 2>&1); irc=$?
-    want "an inline citation in a $scope fails --ears"   1 "$irc"
-    want "an inline citation in a $scope is named"       yes \
-      "$(printf '%s\n' "$iout" | rg 'INLINE PROOF  \.agents/' >/dev/null && echo yes || echo no)"
-    (cd "$id" && "$SELF" --anchors >/dev/null 2>&1); irc=$?
-    want "an inline citation in a $scope fails --anchors" 1 "$irc"
+    if [ "$scope" = change ]; then iname='.agents/changes/a-change/proposal.md'
+    else iname='.agents/specs/thing/spec.md'; fi
+    for flag in --ears --anchors; do
+      iout=$(cd "$id" && "$SELF" "$flag" 2>&1); irc=$?
+      want "an inline citation in a $scope fails $flag" 1 "$irc"
+      want "an inline citation in a $scope is named by $flag" yes \
+        "$(printf '%s\n' "$iout" | rg -F "INLINE PROOF  $iname — " >/dev/null && echo yes || echo no)"
+    done
     rm -rf "$id"
   done
 

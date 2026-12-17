@@ -117,7 +117,7 @@ under *In*.
 
 ### The approach
 
-`is_inline_proof <text>` — `printf '%s' "$1" | rg -q '(^|\s)Proof:\s+\S'`, through `rg`,
+`is_inline_proof <text>` — `rg -q '(^|\s)Proof:\s+\S' <<< "$1"` — a here-string, never a pipe into `rg -q`, which `pipefail` reads as no match on SIGPIPE —, through `rg`,
 the engine the script already requires (a backtick before `Proof:` is not whitespace, so
 `` `Proof:` `` does not match). In `ears()`, per criterion, in **both** scopes and before
 the scope branch: an inline citation prints `  INLINE PROOF  <file> — <text>` and counts

@@ -445,3 +445,11 @@ Class: nit · rare · sticks
 Said: the go playbook's Mutation line ran `git merge-base HEAD main` and failed in a project
 whose base is `master`.
 Did: `<base>` placeholder in the go and rust playbooks, named in their notes.
+
+## 2026-12-17 · refuse-inline-proof · 6→7
+Class: nit · always · sticks
+The approach described the predicate as a pipe into rg -q after the code moved to a here-string. Fixed: the approach names the here-string and why.
+
+## 2026-12-17 · refuse-inline-proof · 6→7
+Class: nit · rare · sticks
+The self-test matched only the INLINE PROOF prefix and only under --ears, not the file it promises to name. Fixed: it matches the exact file under both flags.
