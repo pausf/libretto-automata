@@ -453,3 +453,15 @@ The approach described the predicate as a pipe into rg -q after the code moved t
 ## 2026-12-17 · refuse-inline-proof · 6→7
 Class: nit · rare · sticks
 The self-test matched only the INLINE PROOF prefix and only under --ears, not the file it promises to name. Fixed: it matches the exact file under both flags.
+
+## 2026-12-17 · landing-recipe · 6→7
+Class: should-fix · rare · sticks
+FLOW.md's no-restatement criterion was pinned for libretto wiki only, not libretto land. Fixed: a check_absent row on the old land sentence.
+
+## 2026-12-17 · landing-recipe · 6→7
+Class: nit · always · sticks
+Recipe step 1 said "the four parts above" and listed three. Fixed: it names the code left too.
+
+## 2026-12-17 · landing-recipe · 6→7
+Class: nit · rare · sticks
+The local-only report's branch and commit list were unpinned. Fixed: one row each.

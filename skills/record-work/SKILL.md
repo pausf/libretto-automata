@@ -78,8 +78,9 @@ outright.
 
 One recipe, and the only place its order is written — every other mention points here:
 
-1. **Apply, retire, delete** — the four parts above: the contract onto each capability
-   spec, the durable decisions into *Prior decisions*, the change folder removed.
+1. **Apply, retire, delete** — the four parts above: any code left, the contract onto
+   each capability spec, the durable decisions into *Prior decisions*, the change folder
+   removed.
 2. **Spend this change's lessons** — the lessons paragraph below.
 3. **`libretto wiki`**, where the binary is on PATH and the project holds a specs
    directory — absent, say the wiki may be stale and go on.
