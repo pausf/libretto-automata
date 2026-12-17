@@ -4,7 +4,7 @@ description: "Trigger: the contract and the approach are written and the work ne
 license: MIT
 metadata:
   author: pausf
-  version: "2.0"
+  version: "2.1"
 ---
 
 ## What this does
@@ -112,6 +112,10 @@ A box is one end-to-end change — the code and the proof that closes it, togeth
 layer of one. Closing a box leaves the tree green and mergeable **on its own**, with
 nothing half-built waiting for the next box to make sense of it.
 
+One use case through every layer it needs — the controller, the service, the repository
+and the test that drives them — and deployable on its own: behind a flag when users must not
+see it yet, never waiting for "all the services" to land first.
+
 So the test is not "is this task small" but: **could this box merge by itself?** If the
 answer is no because the box after it is what makes it work, they are not two boxes. Two
 boxes where the first only makes sense once the second lands are one badly cut box, and
@@ -143,8 +147,9 @@ the one it has no way to detect.
 
 **Ceiling named:** nothing here can check a checklist. Whether a box genuinely merges
 alone is judgment, and the payload's own gate only verifies that this mandate is present
-in this file. A box cut horizontally under a mandate sitting three paragraphs above it
-surfaces at phase 6 or in the 6→7 review, never in a gate.
+in this file. A box cut horizontally under a mandate sitting three paragraphs above it is
+caught by a reader, never a gate: the spec-reviewer before the stop and the work-reviewer
+at the seam both look for it.
 
 ## Where it lives
 

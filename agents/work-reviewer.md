@@ -23,7 +23,7 @@ observe, and that skill is the rules of observation.
 
 ## What you check
 
-Four questions, in the spec's own terms. Not yours — you do not have taste here, you
+Five questions, in the spec's own terms. Not yours — you do not have taste here, you
 have a contract.
 
 1. **Does each outcome have code behind it?** Read the outcomes pillar, then find the
@@ -52,6 +52,10 @@ have a contract.
    justifications on the closing line of the box that ran it. A survivor neither killed
    by a test nor justified there is a finding; so is a score under the declared
    floor, and so is logic shipped with no mutation run at all.
+
+5. **Did each box ship a slice?** A closed box whose code nothing calls yet, or whose
+   proof arrived in another box, is a finding against `write-tasks`' slice rule: the box
+   was a layer.
 
 Run what the citations name — not the whole suite because it was there. A reviewer
 that runs everything reports slowly and gets launched never.

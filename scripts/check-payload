@@ -423,6 +423,13 @@ check_wiring agents/work-reviewer.md 'A survivor neither killed' 'the work-revie
 check_wiring agents/work-reviewer.md 'run it yourself on the touched' 'the work-reviewer re-runs the mutation command itself'
 check_wiring skills/build-and-check/SKILL.md 'on the closing$' 'build-and-check puts a justification on the box closing line'
 check_wiring agents/work-reviewer.md 'so is a score under the declared' 'the work-reviewer flags a score under the floor'
+# vertical-slices: a box is one use case through every layer, deployable, and the two cold
+# readers are what catch a horizontal cut — no check reads a box's title.
+check_wiring skills/write-tasks/SKILL.md 'deployable on its own' 'write-tasks: a box is deployable on its own'
+check_wiring skills/write-tasks/SKILL.md 'the spec-reviewer before the stop and the work-reviewer' 'write-tasks names the two readers that catch a horizontal cut'
+check_wiring skills/write-spec/SKILL.md 'by use case, never by layer' 'write-spec cuts the task breakdown by use case'
+check_wiring agents/spec-reviewer.md 'a box cut by layer' 'the spec-reviewer reports a horizontal box as a gap'
+check_wiring agents/work-reviewer.md 'whose code nothing calls yet' 'the work-reviewer reports a closed box nothing calls yet'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'

@@ -4,7 +4,7 @@ description: "Trigger: a task has been read and needs a specification; writing o
 license: MIT
 metadata:
   author: pausf
-  version: "2.3"
+  version: "2.4"
 ---
 
 ## What this does
@@ -271,7 +271,8 @@ decision that should not be rediscovered from scratch.
 ### Task breakdown
 
 Atomic units. Each one independently assignable, each one small enough that a
-single failure does not take the rest with it.
+single failure does not take the rest with it. Cut by use case, never by layer: "refund
+an order", not "the models" then "the services".
 
 **This is not the checklist and it is not the approach.** It is the input phase 5 reasons
 about and the checklist is cut against — both of which are free to arrive at different
