@@ -138,6 +138,10 @@ Installing this repository gives a working flow on a machine that has nothing el
   one line higher up. **Hard on deltas, a warning on capability specs**, because 545
   criteria predate the syntax and rewriting them in one unreviewable diff is 545 chances
   to change a promise that works today. A capability migrates when a delta lands on it.
+  That softness is the marker's alone: **a criterion that cites its `Proof:` inline**, at
+  the end of its own sentence instead of on its own line beneath the bullet, fails
+  `--ears` in a capability spec too — `--anchors` reads only lines that open with
+  `Proof:`, so the citation was never resolved and the criterion passed on its `shall`.
   The gate checks the marker and never the sentence — *"the system shall behave
   correctly"* passes it, and `review-spec` is what asks whether the response is concrete
 - **two promises on one proof are named, never failed.** A criterion carrying two or more
@@ -1259,6 +1263,13 @@ finding, which is the sentence the `readme` capability was created to answer abo
   What would reopen it: reviewer cost measured per change, and a predictor that names in
   advance which reviews come back empty — neither exists here, and ten changes is a small
   sample. Prompted by comparing the flow with gentle-ai's risk-tiered verification.
+- **A `Proof:` citation lives on its own line under its criterion; one written inline is
+  refused, not read** (2026-12-17, assumed; a trial run's change document cited all three
+  of its proofs inline and `--anchors` went green having resolved none). Reading it would
+  make `proofs_of` match `Proof:` mid-line, where every spec mentions the anchor in prose.
+  Refused in capability specs as well as deltas: none held one when it landed, and one
+  that did is the same false green. If wrong: `proofs_of` grows an inline branch that skips
+  backticked mentions, and this check goes.
 
 ## Task breakdown
 
@@ -1359,6 +1370,28 @@ finding, which is the sentence the `readme` capability was created to answer abo
   cover is the hard-on-deltas, soft-on-capabilities asymmetry, which has no fixture and is
   observed only by running the gate.
   Proof: skills/record-work/spec-drift --self-test
+- **If** a verification criterion's text, in a change document or a capability spec,
+  carries `Proof:` at its start or after whitespace followed by a token, **then**
+  `spec-drift --ears` **shall** exit 1 and print an `INLINE PROOF` line naming the file.
+  Proof: skills/record-work/spec-drift --self-test
+- **When** `spec-drift --ears` fails on an inline citation, `spec-drift --anchors` **shall**
+  exit 1 on the same tree.
+  Proof: skills/record-work/spec-drift --self-test
+- **Where** every `Proof:` in a criterion's text is immediately preceded by a backtick — the
+  anchor named as `` `Proof:` `` — `spec-drift` **shall not** read it as an inline citation.
+  A `Proof:` after whitespace inside a longer backtick span is read as inline.
+  Proof: skills/record-work/spec-drift --self-test
+- **If** a capability spec — not a change document — holds a criterion with an inline
+  citation, **then** `spec-drift --ears` **shall** exit 1 on it too, unlike a missing `shall`
+  there, which only warns.
+  Proof: skills/record-work/spec-drift --self-test
+- The `write-spec` skill **shall** state that a `Proof:` citation goes on its own line under
+  its criterion, pinned by a `check_wiring` row on `on its own line under`.
+  Proof: scripts/check-payload
+- The `write-spec` skill **shall** state that `--anchors` fails a citation written inline,
+  pinned by a `check_wiring` row on `fails one written inline`. **Ceiling named:** both rows
+  prove the sentences are present, not that a writer follows them; the gate is what holds.
+  Proof: scripts/check-payload
 - **Where** `libretto` is on PATH and the project holds a consolidated specs directory,
   the `record-work` skill **shall** instruct the landing step to run `libretto wiki` and
   include the refreshed index in the landing commit; **where** the binary is absent, it
