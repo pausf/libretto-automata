@@ -46,6 +46,14 @@ enforcement. Atril's copy of the payload is synced by Atril's own change.
 - Q: the fork — a Go subcommand on the existing binary, a shell script shipped in the payload, or a Claude Code plugin with `hooks/hooks.json`? → A: a Go subcommand, `libretto guard`; the binary is already what the payload asks for by name, and Go tests can drive it with fake forges (assumed — rejected: a script needs `jq` and a shell lexer in bash; a plugin is the queued `package-payload-as-claude-plugin` change and would couple this to it)
 - Q: after hosting, delete the local videos? → A: «cuando se suba el vídeo a la MR y todo, que se borre» — delete every hosted file once all uploads succeeded; `--keep` opts out; any failure deletes nothing and names the file (Pau, relayed)
 
+### Session 2026-12-17 · acting on the cold read
+- Q: `proof host` deleting its files breaks `TestProofHostLeavesTheTreeAlone`, which hosts an untracked file inside the repo — which gives? → A: the test hosts a file recorded outside the repository, as the payload now requires; its assertion (status, HEAD, branches unchanged) stays whole (assumed)
+- Q: `init`'s "three artifacts are the whole contract" — amend? → A: four: the user map joins them; the "nothing else" decision and the two init tests move to four (assumed)
+- Q: which description flags belong to which program? → A: gh: `--body`/`-b`/`--body-file`/`-F`; glab: `--description`/`-d`. Never `-d` for gh, where it is `--draft` (from the cold read)
+- Q: retro says "append `Resolved:` lines, change nothing else" — and `Check:`? → A: retro appends `Resolved:` and `Check:` lines, nothing else (assumed)
+- Q: a flow defect's check lives in the payload repository — debt in the project ledger? → A: no: a `Resolved:` reading `flow defect` is exempt, like `one-off`; its check is the payload repository's (assumed)
+- Q: lessons with no ledger, root, payload, exit code? → A: no ledger → one line, exit 0; reads `<repo root>/.agents/lessons.md`; needs no payload; plain `lessons` exits 0 whatever it finds, `--check` exits 1 on debt or an unresolved `Check:` (assumed)
+
 ## Outcomes
 
 1. `libretto guard`, given Claude Code's PreToolUse JSON on stdin, exits 2 with a message
@@ -63,7 +71,9 @@ enforcement. Atril's copy of the payload is synced by Atril's own change.
 4. `libretto lessons` counts the ledger's entries — open, one-off, checked, debt, legacy —
    and names each debt; `--check` exits 1 when there is debt or a `Check:` that does not
    resolve.
-5. `libretto init` also creates `.agents/user-map.md`.
+5. `libretto init` also creates `.agents/user-map.md` — a heading, one paragraph saying
+   what it is for and who keeps it, and an empty table `| Where | How to get there | What
+   is on it |` — so its artifacts are four, and "nothing else" holds over the four.
 6. `libretto proof host` deletes the files it hosted once every one is hosted and the
    markdown printed; `--keep` keeps them; a failure deletes nothing and names the file.
 7. The payload says it: retro lands a check per lesson; forge.md names the guard and the
@@ -132,8 +142,8 @@ or the `settings.json` decision; the payload prose in `spec-payload.md`;
 ## Verification criteria
 
 - **When `gh pr create` or `glab mr create` carries a description with no `## Demo` video
-  link — in any flag order, through `--body`, `--body=`, `-b`, `--body-file`, `-F`,
-  `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr
+  link — in any flag order, through gh's `--body`, `--body=`, `-b`, `--body-file`, `-F`
+  or glab's `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr
   shall name `libretto proof record` and `libretto proof host`.**
   Proof: cmd/libretto/guard_test.go TestGuardBlocksRequestWithoutDemo
 - **When the description carries a `## Demo` section linking a video — inline, from a
@@ -163,8 +173,8 @@ or the `settings.json` decision; the payload prose in `spec-payload.md`;
 - **If `settings.json` is not a JSON object, then `libretto guard install` shall fail and
   leave the file unchanged.**
   Proof: cmd/libretto/guard_test.go TestGuardInstallRefusesInvalidSettings
-- **When a ledger entry dated 2026-12-17 or later is resolved as anything but one-off and
-  carries no `Check:` line, `libretto lessons` shall name it as debt and `--check` shall
+- **When a ledger entry dated 2026-12-17 or later is resolved as anything but one-off or
+  flow defect and carries no `Check:` line, `libretto lessons` shall name it as debt and `--check` shall
   exit 1; older ones shall count as legacy and never fail.**
   Proof: cmd/libretto/lessons_test.go TestLessonsFlagsProseOnlyAsDebt
 - **If a `Check:` line names a file that does not exist, or a test name that file does
@@ -173,6 +183,9 @@ or the `settings.json` decision; the payload prose in `spec-payload.md`;
 - **This repository's ledger shall carry today's failure resolved with a `Check:`, and
   `libretto lessons --check` shall pass on it.**
   Proof: cmd/libretto/lessons_test.go TestRepoLedgerHasNoDebt
+- **If `.agents/lessons.md` does not exist, then `libretto lessons --check` shall say so
+  and exit 0.**
+  Proof: cmd/libretto/lessons_test.go TestLessonsWithoutLedger
 - **When `libretto init` runs, it shall create `.agents/user-map.md` unless one exists.**
   Proof: cmd/libretto/init_test.go TestInitScaffoldsUserMap
 - **When `libretto proof host` has hosted every file, it shall delete each local file it
