@@ -31,7 +31,7 @@ func proof(w, ew io.Writer, args []string, dir string) error {
 			return proofHost(w, args[1:], dir)
 		}
 	}
-	return fmt.Errorf("`%[1]s proof record --out <file>.mp4 -- <cmd…>` or `%[1]s proof host <file…>`", invokedAs())
+	return fmt.Errorf("`%[1]s proof record --out <file>.mp4 -- <cmd…>` or `%[1]s proof host [--keep] <file…>`", invokedAs())
 }
 
 var shellSafe = regexp.MustCompile(`^[A-Za-z0-9_./:=@%+,-]+$`)
@@ -132,7 +132,19 @@ func proofRecord(w, ew io.Writer, args []string, dir string) error {
 	return nil
 }
 
-func proofHost(w io.Writer, files []string, dir string) error {
+// proofHost uploads the files and, once every one is hosted and its markdown printed,
+// deletes them: a proof video lives on the forge, and copies left behind pile up. --keep
+// opts out; any failure deletes nothing.
+func proofHost(w io.Writer, args []string, dir string) error {
+	keep := false
+	var files []string
+	for _, a := range args {
+		if a == "--keep" {
+			keep = true
+			continue
+		}
+		files = append(files, a)
+	}
 	if len(files) == 0 {
 		return fmt.Errorf("name the files to host — `%s proof host <file…>`", invokedAs())
 	}
@@ -156,11 +168,24 @@ func proofHost(w io.Writer, files []string, dir string) error {
 	}
 	switch {
 	case strings.Contains(origin, "github.com"):
-		return hostGitHub(w, files, dir, branch)
+		err = hostGitHub(w, files, dir, branch)
 	case strings.Contains(origin, "gitlab"):
-		return hostGitLab(w, files, dir)
+		err = hostGitLab(w, files, dir)
+	default:
+		return fmt.Errorf("origin %s is neither GitHub nor GitLab", strings.TrimSpace(origin))
 	}
-	return fmt.Errorf("origin %s is neither GitHub nor GitLab", strings.TrimSpace(origin))
+	if err != nil {
+		return fmt.Errorf("%w — nothing was deleted", err)
+	}
+	if keep {
+		return nil
+	}
+	for _, f := range files {
+		if err := os.Remove(f); err != nil {
+			return fmt.Errorf("hosted, but could not delete %s: %w", f, err)
+		}
+	}
+	return nil
 }
 
 // forge runs a forge CLI in dir, with body (when not nil) passed through --input from a
@@ -226,7 +251,7 @@ func hostGitHub(w io.Writer, files []string, dir, branch string) error {
 		sha, err := ghJSON(dir, map[string]string{"content": base64.StdEncoding.EncodeToString(b), "encoding": "base64"},
 			"POST", "repos/"+repo+"/git/blobs", "-q", ".sha")
 		if err != nil {
-			return err
+			return fmt.Errorf("uploading %s: %w", filepath.Base(f), err)
 		}
 		p := branch + "/" + filepath.Base(f)
 		paths = append(paths, p)
@@ -285,7 +310,7 @@ func hostGitLab(w io.Writer, files []string, dir string) error {
 		out, err := forge(dir, body.Bytes(), "glab", "api", "projects/:id/uploads", "--method", "POST",
 			"-H", "Content-Type: "+mw.FormDataContentType())
 		if err != nil {
-			return err
+			return fmt.Errorf("uploading %s: %w", filepath.Base(f), err)
 		}
 		var res struct {
 			Markdown string `json:"markdown"`

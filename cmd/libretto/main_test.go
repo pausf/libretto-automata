@@ -486,7 +486,7 @@ func TestHelpNamesProof(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"proof record", "proof host"} {
+	for _, want := range []string{"proof record", "proof host [--keep]", "lessons [--check]", "guard install", "guard uninstall"} {
 		if !strings.Contains(stderr, want) {
 			t.Errorf("help does not list %q:\n%s", want, stderr)
 		}

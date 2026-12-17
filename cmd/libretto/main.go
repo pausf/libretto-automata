@@ -1393,7 +1393,11 @@ func usage() {
   %[2]s wiki --html   the same specs as a self-contained viewer, <specs-dir>/wiki.html
   %[2]s wiki --open   write the viewer and open it in the default browser
   %[2]s proof record --out <file>.mp4 -- <cmd…>   record a terminal run as mp4 + gif (needs vhs)
-  %[2]s proof host <file…>   upload to the forge's libretto-proof store; print markdown for the request
+  %[2]s proof host [--keep] <file…>   upload to the forge, print markdown for the request, delete the files
+  %[2]s lessons [--check]   how much of .agents/lessons.md became a check; --check fails on debt
+  %[2]s guard install   add the Claude Code hook that refuses a request without a Demo video
+                        or removing an uncommitted change folder; --project for <cwd>/.claude
+  %[2]s guard uninstall   take that hook back out of settings.json
 
   --claude              Claude Code (the default) · ~/.claude or <dir>/.claude
   --codex               Codex CLI, skills only · ~/.agents or <dir>/.agents

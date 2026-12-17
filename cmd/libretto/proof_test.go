@@ -262,8 +262,11 @@ func TestProofHostLeavesTheTreeAlone(t *testing.T) {
 		return gitLand(t, dir, "status", "--porcelain") + gitLand(t, dir, "rev-parse", "HEAD") +
 			gitLand(t, dir, "branch", "--show-current") + gitLand(t, dir, "branch", "--list")
 	}
+	// Recorded outside the repository, as forge.md requires: the hosted file is deleted.
+	video := filepath.Join(t.TempDir(), "demo.gif")
+	writeLand(t, filepath.Dir(video), "demo.gif", "video")
 	before := state()
-	if _, err := runHost(t, dir, "demo.gif"); err != nil {
+	if _, err := runHost(t, dir, video); err != nil {
 		t.Fatalf("host: %v", err)
 	}
 	if after := state(); after != before {
@@ -303,5 +306,76 @@ func TestProofHostRefusesUnknownForgeOrMissingFile(t *testing.T) {
 func TestProofNeedsNoPayload(t *testing.T) {
 	if needsPayload([]string{"proof"}) {
 		t.Fatal("proof reads the project, not the payload tree")
+	}
+}
+
+func TestProofHostDeletesWhatItHosted(t *testing.T) {
+	for _, forgeCase := range []struct{ origin, tool, body string }{
+		{"git@github.com:owner/repo.git", "gh", fakeGh},
+		{"git@gitlab.com:group/repo.git", "glab", `echo '{"markdown":"[f](/uploads/abc/f)"}'`},
+	} {
+		t.Run(forgeCase.tool, func(t *testing.T) {
+			bin := proofEnv(t)
+			fakeTool(t, bin, forgeCase.tool, forgeCase.body)
+			dir := hostRepo(t, forgeCase.origin)
+			out := t.TempDir()
+			writeLand(t, out, "a.gif", "a")
+			writeLand(t, out, "a.mp4", "a")
+			if _, err := runHost(t, dir, filepath.Join(out, "a.gif"), filepath.Join(out, "a.mp4")); err != nil {
+				t.Fatalf("host: %v", err)
+			}
+			for _, f := range []string{"a.gif", "a.mp4"} {
+				if exists(filepath.Join(out, f)) {
+					t.Errorf("%s was hosted and not deleted", f)
+				}
+			}
+
+			writeLand(t, out, "b.gif", "b")
+			if _, err := runHost(t, dir, "--keep", filepath.Join(out, "b.gif")); err != nil {
+				t.Fatalf("host --keep: %v", err)
+			}
+			if !exists(filepath.Join(out, "b.gif")) {
+				t.Error("--keep deleted the file")
+			}
+		})
+	}
+}
+
+func TestProofHostKeepsEverythingOnFailure(t *testing.T) {
+	cases := []struct{ name, origin, tool, body string }{
+		// GitHub: the second blob upload fails.
+		{"github", "git@github.com:owner/repo.git", "gh", `case "$*" in
+  "repo view"*) echo owner/repo ;;
+  *git/ref/heads/*) exit 1 ;;
+  *git/blobs*) n=$(cat "$FAKE_DIR/n" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "$FAKE_DIR/n"
+    [ $n -ge 2 ] && { echo 'HTTP 422' >&2; exit 1; }; echo blobsha ;;
+  *) echo sha ;;
+esac`},
+		// GitLab: the second upload fails after the first printed its markdown.
+		{"gitlab", "git@gitlab.com:group/repo.git", "glab", `n=$(cat "$FAKE_DIR/n" 2>/dev/null || echo 0); n=$((n+1)); echo $n > "$FAKE_DIR/n"
+[ $n -ge 2 ] && { echo 'HTTP 413' >&2; exit 1; }
+echo '{"markdown":"[f](/uploads/abc/f)"}'`},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			bin := proofEnv(t)
+			fakeTool(t, bin, c.tool, c.body)
+			dir := hostRepo(t, c.origin)
+			out := t.TempDir()
+			writeLand(t, out, "first.gif", "a")
+			writeLand(t, out, "second.mp4", "b")
+			_, err := runHost(t, dir, filepath.Join(out, "first.gif"), filepath.Join(out, "second.mp4"))
+			if err == nil {
+				t.Fatal("a failed upload reported success")
+			}
+			if !strings.Contains(err.Error(), "second.mp4") {
+				t.Errorf("the error does not name the file: %v", err)
+			}
+			for _, f := range []string{"first.gif", "second.mp4"} {
+				if !exists(filepath.Join(out, f)) {
+					t.Errorf("%s was deleted although hosting failed", f)
+				}
+			}
+		})
 	}
 }
