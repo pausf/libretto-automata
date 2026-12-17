@@ -52,37 +52,47 @@ gremlins and records its measured baseline.
 - Q: does mutation join the six gates? → A: no. It runs per change on the touched files
   only; `make test` and `make gates` stay as they are. Its result is evidence in phase 6 and
   a row in the terminal video (assumed — the count "six" is written in ten places)
+### Session 2026-12-17 · acting on the cold read
+- Q: what is "a change that touches logic"? → A: one that changes code the project's mutation tool can mutate — here non-test Go. A bash script, a Makefile, a workflow is proven by its tests, not mutated (assumed)
+- Q: where does a survivor's one-line justification live? → A: on the closing line of the checklist box that ran the mutation, beside the score — the change document is what the work-reviewer is handed (assumed)
+- Q: how does the work-reviewer learn the survivors? → A: it re-runs the project's mutation command on the touched files, as it re-runs every proof, and reads the justifications on the box (assumed)
+- Q: the ledger entry? → A: `## 2026-12-17 · mutation-testing · build-and-check`, `Said:` Pau's words, `Did:` no mutation gate existed, `Resolved:` hard rule, `Check: cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor`; `TestRepoLedgerHasNoDebt` asserts that `Check:` line, so a missing entry goes red (assumed)
+- Q: `make mutate` is promised twice, in payload and in ci? → A: ci alone (`spec-ci.md`); `scripts/mutate` moves from payload's `Governs:` to ci's at landing (`!scripts/mutate` on payload), because ci contracts its behaviour (from the cold read)
+- Q: the ledger criterion's proof is in a file cli governs? → A: it is this repository's state, not a promise of payload: no criterion here; the assertion rides `TestRepoLedgerHasNoDebt` and spec-drift's warning on lessons_test.go is answered by this line (assumed)
+- Q: a named `_test.go`? → A: dropped, like a changed one — gremlins never mutates tests (assumed)
+- Q: a package with no mutant on the changed lines? → A: it passes — 0/0 is no evidence of weak tests. Settled on real gremlins in box 2; the script reads its summary if gremlins itself fails it (assumed)
+- Q: `GOTOOLCHAIN=local` cannot build gremlins v0.9.2 on Go 1.26? → A: the default command sets `GOTOOLCHAIN=auto` for the tool's build; tests still run on the PATH `go` (assumed)
+- Q: does this repository's terminal-video recipe change? → A: yes: `make mutate` is chained after the six in AGENTS.md's recipe — instant when no Go changed (assumed)
 - Q: which core code gets its survivors killed in this change? → A: `cmd/libretto/lessons.go`
   (the ledger's debt check) and `internal/link/own.go` (the ownership promise); the rest of
   `internal/link` keeps its baseline as a measurement (assumed)
 
 ## Outcomes
 
-1. `build-and-check` makes mutation testing a gate for a change that touches logic: the
+1. `build-and-check` makes mutation testing a gate for a change that touches logic — code
+   the project's mutation tool can mutate: the
    project's mutation command, declared in its AGENTS.md beside the test command with a
    floor, runs only on the files the change touches; every surviving mutant is killed by a
-   better test or justified in one line; a score under the floor leaves the box open. It says
+   better test or justified in one line on the closing line of the box that ran it; a score
+   under the floor leaves the box open. It says
    when to skip: docs, config, prose, the trivial lane, and a project that declares no
    command — said in one line, with a proposal to add one.
 2. `forge.md`'s terminal video carries the mutation run where the project declares one.
 3. The `work-reviewer` checks the survivors were handled: for a change that touches logic
-   in a project that declares a mutation command, a survivor neither killed nor justified, or
-   a score under the floor, is a finding.
-4. `make mutate` runs gremlins over the non-test Go files the branch changed since its
-   merge-base with `main` — only the changed lines — package by package, failing when any
-   package's efficacy is under the floor (80, `MUTATE_FLOOR`). With file arguments
-   (`make mutate FILES="…"`) it mutates those whole files instead. Nothing changed: it says
-   so and passes. `make test` and `make gates` do not run it.
-5. This repository's AGENTS.md declares `make mutate` and its floor; the survivors in
-   `lessons.go` and `own.go` are killed or justified; the ledger records the rule with a
-   `Check:`.
+   in a project that declares a mutation command, it re-runs that command on the touched
+   files; a survivor neither killed nor justified on its box, or a score under the floor, is
+   a finding.
+4. This repository adopts it: `make mutate` (contracted in `spec-ci.md`), declared in
+   AGENTS.md with its floor and chained into the terminal-video recipe; every survivor
+   measured on `main` in `lessons.go` and `own.go` is killed or justified on box 3's line;
+   the ledger records the rule with a `Check:`.
 
 ## Scope boundaries
 
 **In:** `skills/build-and-check/SKILL.md`, `skills/record-work/forge.md`,
 `agents/work-reviewer.md`, `scripts/check-payload`, `scripts/mutate`, `Makefile`,
 `cmd/libretto/gates_test.go`, `cmd/libretto/lessons_test.go`, `internal/link/own_test.go`,
-`AGENTS.md`, `.agents/lessons.md`.
+`AGENTS.md`, `.agents/lessons.md`, the `Governs:` lines of payload and ci.
 
 **Out, named:**
 - mutation in CI — it needs the merge-base and minutes per package; the floor is local
@@ -133,9 +143,6 @@ Each payload row pins a sentence in a skill, never that a session obeys it.
 - **The work-reviewer shall report as a finding a survivor neither killed nor justified, or a
   score under the floor.**
   Proof: scripts/check-payload
-- **This repository's ledger shall carry the mutation rule resolved with a `Check:`, and
-  `libretto lessons --check` shall pass on it.**
-  Proof: cmd/libretto/lessons_test.go TestRepoLedgerHasNoDebt
 
 ## Approach
 
@@ -187,7 +194,7 @@ Seen red before the script exists. Rollback: one revert.
 ## Checklist
 
 - [ ] payload prose and its check-payload rows · Closes: the five scripts/check-payload criteria above
-- [ ] `scripts/mutate` and `make mutate` · Closes: TestMakeMutateTargetsChangedPackages, TestMakeMutateFailsBelowTheFloor, TestMakeMutateStaysOutOfTest
-- [ ] kill the survivors in `lessons.go` and `own.go`, re-run `make mutate FILES=…` · waits on box 2
-- [ ] AGENTS.md declares `make mutate` and the floor; the ledger entry · waits on box 2 · Closes: TestRepoLedgerHasNoDebt
-- [ ] land the deltas onto payload and ci · waits on boxes 1–4
+- [ ] `scripts/mutate` and `make mutate` · Closes: TestMakeMutateTargetsChangedPackages, TestMakeMutateFailsBelowTheFloor, TestMakeMutatePassesAPackageWithNoMutant, TestMakeMutateStaysOutOfTest
+- [ ] kill the survivors in `lessons.go` and `own.go`, re-run `make mutate FILES=…`; closes when every survivor measured on `main` is killed or justified on this box's last line · waits on box 2
+- [ ] AGENTS.md declares `make mutate` and the floor and chains it into the terminal recipe; the ledger entry · waits on box 2 · Closes: TestRepoLedgerHasNoDebt
+- [ ] land the deltas onto payload and ci; `scripts/mutate` moves to ci's `Governs:` · waits on boxes 1–4
