@@ -424,3 +424,19 @@ The stop table's "the seam fixes what it finds" also lives in docs/FLOW.md and r
 ## 2026-12-17 · review-classification · 6→7
 Class: nit · sometimes · sticks
 review-work's fallback for a finding without the three words had no decision behind it. Fixed: the decision log records it.
+
+## 2026-12-17 · playbooks · 6→7
+Class: should-fix · always · sticks
+spec-cli promised exit 1 outside a git repository with no test behind it. Fixed: TestPlaybookRefusesOutsideARepoAndArguments, and a criterion.
+
+## 2026-12-17 · playbooks · 6→7
+Class: nit · always · sticks
+playbookCmd refused an argument no outcome named. Fixed: the outcome and the criterion name it.
+
+## 2026-12-17 · playbooks · 6→7
+Class: nit · always · sticks
+spec-cli's outcomes were numbered 1, 2, 4, 3. Fixed: renumbered.
+
+## 2026-12-17 · playbooks · 6→7
+Class: nit · rare · sticks
+"First of each key wins" had no test; gremlins made no mutant for it. Fixed: TestPlaybookFirstKeyWins.

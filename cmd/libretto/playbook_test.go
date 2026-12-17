@@ -117,3 +117,21 @@ func TestRepoPlaybookResolves(t *testing.T) {
 		}
 	}
 }
+
+func TestPlaybookRefusesOutsideARepoAndArguments(t *testing.T) {
+	noGit := func(...string) (string, error) { return "", os.ErrNotExist }
+	if err := playbookCmd(&bytes.Buffer{}, t.TempDir(), noGit, nil); err == nil || !strings.Contains(err.Error(), "not a git repository") {
+		t.Errorf("outside a repository: %v", err)
+	}
+	root, project := playbookFixture(t, "Playbook: go\n", map[string]string{"go": fakeGoPlaybook})
+	if err := playbookCmd(&bytes.Buffer{}, root, initGit(project, nil), []string{"go"}); err == nil || !strings.Contains(err.Error(), "takes none") {
+		t.Errorf("an argument: %v", err)
+	}
+}
+
+func TestPlaybookFirstKeyWins(t *testing.T) {
+	keys := parseKeys("Test: first\nTest: second\n")
+	if keys["Test"] != "first" {
+		t.Errorf("want the first Test:, got %q", keys["Test"])
+	}
+}

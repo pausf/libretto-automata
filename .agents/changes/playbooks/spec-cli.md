@@ -10,10 +10,11 @@ Targets: cli
    `Mutation`, `Floor`, `Record` — with any column-0 line of the same key in AGENTS.md
    overriding the playbook and marked `(AGENTS.md)`. Read-only.
 2. A named playbook the payload does not have: exit 1, naming the ones it has. No AGENTS.md,
-   or no `Playbook:` line: exit 0, saying so. Outside a git repository: exit 1.
-4. Four playbooks ship — go, typescript-pnpm, rust, python — each with the seven keys, and
+   or no `Playbook:` line: exit 0, saying so. Outside a git repository, or given an
+   argument: exit 1.
+3. Four playbooks ship — go, typescript-pnpm, rust, python — each with the seven keys, and
    this repository names `Playbook: go`.
-3. `libretto init`, after its artifacts, prints `Playbook: <name>` to add to AGENTS.md for
+4. `libretto init`, after its artifacts, prints `Playbook: <name>` to add to AGENTS.md for
    the language it detects by marker file, when AGENTS.md has no `Playbook:` line; it writes
    nothing more.
 
@@ -50,6 +51,11 @@ usage.
 - **If there is no AGENTS.md or no `Playbook:` line, then `libretto playbook` shall say so
   and exit 0.**
   Proof: cmd/libretto/playbook_test.go TestPlaybookWithoutALine
+- **If `libretto playbook` runs outside a git repository or is given an argument, then it
+  shall exit 1 saying which.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookRefusesOutsideARepoAndArguments
+- **When a key appears twice at column 0, the first shall win.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookFirstKeyWins
 - **Each shipped playbook shall define all seven keys at column 0, and go,
   typescript-pnpm, rust and python shall ship.**
   Proof: cmd/libretto/playbook_test.go TestShippedPlaybooksDefineEveryKey
