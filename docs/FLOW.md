@@ -516,9 +516,8 @@ The third part is the one that gets skipped, so it is gated: `spec-drift --retir
 change that retires nothing says `Durable decisions: none` at the top of its document,
 written with the approach, never added to get past the gate.
 
-Before that commit, where the binary is on PATH: `libretto wiki` refreshes the specs index
-so it rides the same commit, and `libretto land <change>` checks the staged landing — the
-folder gone, the capability spec moved — and names any part that is missing.
+The commands that refresh and check that commit, and their order, are one numbered list —
+*The landing, in order*, in `skills/record-work/SKILL.md` — and are not restated here.
 
 This is the whole of Spec-Anchored, and it is one question before each commit: did
 this change teach the spec anything?

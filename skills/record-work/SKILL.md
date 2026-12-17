@@ -4,7 +4,7 @@ description: "Trigger: a task is finished and needs committing; writing a commit
 license: MIT
 metadata:
   author: pausf
-  version: "1.12"
+  version: "1.13"
 ---
 
 ## What this does
@@ -74,8 +74,24 @@ describing the same capability, and the next reader has no way to tell which one
 current. A change folder deleted without applying the delta loses the work
 outright.
 
-**Step 3 is the one that gets skipped, and it is gated.** The approach holds why the
-change was built the way it was — and the alternatives it beat — and step 4 destroys that.
+### The landing, in order
+
+One recipe, and the only place its order is written — every other mention points here:
+
+1. **Apply, retire, delete** — the four parts above: the contract onto each capability
+   spec, the durable decisions into *Prior decisions*, the change folder removed.
+2. **Spend this change's lessons** — the lessons paragraph below.
+3. **`libretto wiki`**, where the binary is on PATH and the project holds a specs
+   directory — absent, say the wiki may be stale and go on.
+4. **Stage every part** — the code left, the specs, the deletion, the refreshed index.
+5. **`<skill-base>/spec-drift --anchors`** — its `--retired` half compares `HEAD` with the
+   index, so it runs on what step 4 staged, never before it.
+6. **`libretto land <change>`**, where the binary is on PATH — a part it names is fixed,
+   then back to step 4; absent or too old, say the landing is unverified.
+7. **Commit** — one commit, the whole landing.
+
+**Part 3 is the one that gets skipped, and it is gated.** The approach holds why the
+change was built the way it was — and the alternatives it beat — and part 4 destroys that.
 It survives in git history, which is to say nobody reads it again.
 
 So before deleting: read the approach's *alternatives* and the contract's *prior
@@ -96,9 +112,9 @@ the existing numbering, `Governs:` gains any new paths, `Proof:` citations come
 across, and contradicted sentences are rewritten rather than left beside their
 replacement.
 
-Then verify the anchors before the commit lands. `<skill-base>` below is this
-skill's base directory, announced when the skill is invoked — the script is a
-sibling of this file, wherever the payload was installed:
+Recipe step 5 verifies the anchors. `<skill-base>` below is this skill's base
+directory, announced when the skill is invoked — the script is a sibling of this file,
+wherever the payload was installed:
 
 ```
 <skill-base>/spec-drift --anchors
@@ -110,13 +126,13 @@ common way this goes wrong.
 If a change spans several capabilities, every contract is applied in that same commit.
 Half-consolidated is the one state with no honest description.
 
-**Where `libretto` is on PATH and the project holds a consolidated specs directory,
-run `libretto wiki` before the landing commit**, so the refreshed index rides the
-same commit as the delta that changed it — a generated view left behind by a landing
-is drift wearing a marker comment. Where the binary is absent, say the wiki may be
+**Recipe step 3 runs `libretto wiki`** where `libretto` is on PATH and the project
+holds a consolidated specs directory, so the refreshed index rides the same commit as
+the delta that changed it — a generated view left behind by a landing is drift wearing
+a marker comment. Where the binary is absent, say the wiki may be
 stale and continue; a missing convenience never blocks a landing.
 
-**Before the landing, spend this change's own lessons.** Read the entries
+**Recipe step 2: spend this change's own lessons.** Read the entries
 `.agents/lessons.md` gained during this change and ask whether each needs a check: one
 that repeats an earlier entry, or states a hard rule, lands its check in this change — a
 test, a lint rule, a hook or a CLI refusal — with a `Check: <path> [<test>]` line under
@@ -124,10 +140,9 @@ the entry; the rest wait for `retro`. Where `libretto` is on PATH, `libretto les
 --check` names every entry resolved as prose. A correction spent as a sentence is paid
 again the next time an agent skips the sentence.
 
-**Where `libretto` is on PATH, run `libretto land` before the landing commit** — after
-everything, including the refreshed wiki, is staged; it verifies the staged index. On a
-non-zero exit naming a missing part, fix that part and re-run — never commit past it. A
-binary too old to know `land` fails with *unknown command* and names no part; that is
+**Recipe step 6 runs `libretto land`** where `libretto` is on PATH; it verifies the
+staged index. On a non-zero exit naming a missing part, fix that part and re-run — never
+commit past it. A binary too old to know `land` fails with *unknown command* and names no part; that is
 the absent case, not a blocked landing. Where the binary is absent, say the landing is
 unverified and continue — the same rule as the wiki above.
 
