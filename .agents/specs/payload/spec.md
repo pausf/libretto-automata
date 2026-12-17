@@ -177,7 +177,9 @@ Installing this repository gives a working flow on a machine that has nothing el
 - **the same flow with its two stops — the one before code and the push — answered in
   advance** — `libretto-attacca`, the
   score's instruction to go on without pausing, running phases 1 to 8 and ending at a
-  pushed branch with a request open on it. It writes everything the attended flow writes;
+  pushed branch with a request open on it — or, with no remote or an explicit instruction
+  not to push in its arguments, at a local branch and a report of what to push
+  (`landing-recipe`, 2026-12-17). It writes everything the attended flow writes;
   what the invocation answers is the waiting. Every question it would have asked becomes an
   `(assumed)` entry in the change document's `## Decision log`, an assumed entry under
   `## Prior decisions`, and a line in the report and the request; because the run authors
@@ -231,7 +233,12 @@ Installing this repository gives a working flow on a machine that has nothing el
   *unknown command* and naming no part — the landing is said to be unverified and the
   step continues: a missing convenience never blocks a landing. The clause names the
   command and reads its exit status; what `land` checks — flags, parts, discovery,
-  output — is the `cli` capability's contract, not this one's
+  output — is the `cli` capability's contract, not this one's. **The order is written
+  once** (`landing-recipe`, 2026-12-17): `record-work`'s `### The landing, in order`, seven
+  numbered steps — apply, retire and delete; spend the lessons; `libretto wiki`; stage;
+  `spec-drift --anchors`; `libretto land`; commit. `--anchors` comes after the staging
+  because its `--retired` half compares `HEAD` with the index. The paragraphs explaining
+  each step carry no ordering of their own, and `docs/FLOW.md` points at the list
 - **the flow learns from its own corrections.** `evidence` captures every user correction
   into `.agents/lessons.md` while the flow runs — a correction is work already done being
   wrong; a changed ask is new work, not a lesson — as append-only entries under the
@@ -1267,6 +1274,16 @@ finding, which is the sentence the `readme` capability was created to answer abo
   What would reopen it: reviewer cost measured per change, and a predictor that names in
   advance which reviews come back empty — neither exists here, and ten changes is a small
   sample. Prompted by comparing the flow with gentle-ai's risk-tiered verification.
+- **The landing is one numbered recipe in `record-work`, and every other mention points at
+  it** (2026-12-17, assumed; a trial run reconstructed the order from four paragraphs).
+  `--anchors` runs after the staging: landing `refuse-inline-proof`, `--retired` failed on
+  an unstaged spec edit. If wrong: the recipe moves, the pointers follow.
+- **Under `/libretto-attacca`, no remote or an explicit instruction not to push answers the
+  push no**: land locally only when no box is left open, stop before any push, report what
+  would be pushed and everything a request would have carried (2026-12-17, assumed). The
+  instruction is a sentence addressed to the run, as `libretto loop` writes one — never a
+  word in the task. "Never push without the user" holds because the invocation's own words
+  are the answer. If wrong: the run stops before the landing instead.
 - **A closed box's evidence is one indented line under it: `Evidence:` and `Mutation:` with
   the score, the floor and each survivor's justification** (2026-12-17, assumed; a trial
   run wrote it on the box's own line because no file showed it). Unparsed on purpose: no
@@ -1424,6 +1441,34 @@ finding, which is the sentence the `readme` capability was created to answer abo
   reference is to a binary on PATH, not an uninstalled repository path, and
   the guard is what makes that true. This proves the reference is legal, not
   that the clause is followed.
+  Proof: scripts/check-payload
+- The `record-work` skill **shall** hold the landing under `### The landing, in order` as
+  seven numbered steps — apply, retire and delete; spend the lessons; `libretto wiki`;
+  stage; `spec-drift --anchors`; `libretto land`; commit — in that order.
+  Proof: scripts/check-payload
+- **Where** `docs/FLOW.md` describes the landing, it **shall** point at `The landing, in
+  order` and **shall not** restate when `libretto wiki` or `libretto land` runs.
+  Proof: scripts/check-payload
+- The `record-work` paragraphs on the lessons, `libretto wiki` and `libretto land` **shall
+  not** carry their own ordering phrases — `before the landing commit`, `after everything,
+  including the refreshed wiki, is staged` — pinned by `check_absent` rows.
+  Proof: scripts/check-payload
+- **When** `/libretto-attacca` runs in a repository with no remote, or its arguments carry
+  an explicit instruction not to push, the command's table **shall** answer the push no and
+  point at `record-work`. **Ceiling named:** proved as wiring only — a row pins the sentence,
+  never a run.
+  Proof: scripts/check-payload
+- **While** the push is answered no under `/libretto-attacca`, `record-work` **shall**
+  land through the recipe only when no box is left open, and otherwise end at the commit of
+  the box it closed. **Ceiling named:** proved as wiring only.
+  Proof: scripts/check-payload
+- **While** the push is answered no under `/libretto-attacca`, `record-work` **shall not**
+  push, open a request or ask the bump. **Ceiling named:** proved as wiring only.
+  Proof: scripts/check-payload
+- **When** phase 8 ends local-only under `/libretto-attacca`, the `record-work` skill
+  **shall** report the branch, the commits not on the base, the push command — or, with no
+  remote, that there is none and the shape of one — and what the request's description
+  would have carried. **Ceiling named:** proved as wiring only.
   Proof: scripts/check-payload
 - frontmatter parses, and `name:` matches the directory or filename
   Proof: scripts/check-payload
@@ -2327,7 +2372,9 @@ branch unchanged, and a phase 2 with nothing to ask saying so in one line.
 that gap costs the most, because every claim is about what happens when nobody is
 watching. Claims, not facts: that a run passes the stop before code with the change
 document on disk; that it ends at a pushed branch with a request whose description names
-what the invocation answered; that **a failing gate stops it on its branch with no request
+what the invocation answered — or, answered no, at a local branch whose report carries the
+same; the local-only end was first observed by a trial run on a repository with no remote,
+which found the command assuming a push; that **a failing gate stops it on its branch with no request
 opened**; that an absent `gh` stops it with the install line and nothing else; and that a
 question it could not derive appears as a marked assumption in the spec, the report and
 the request, and nowhere as a prompt. The third of those is the one to run first — it is
