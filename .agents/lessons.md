@@ -440,3 +440,8 @@ spec-cli's outcomes were numbered 1, 2, 4, 3. Fixed: renumbered.
 ## 2026-12-17 · playbooks · 6→7
 Class: nit · rare · sticks
 "First of each key wins" had no test; gremlins made no mutant for it. Fixed: TestPlaybookFirstKeyWins.
+
+## 2026-12-17 · playbooks · trial run
+Said: the go playbook's Mutation line ran `git merge-base HEAD main` and failed in a project
+whose base is `master`.
+Did: `<base>` placeholder in the go and rust playbooks, named in their notes.
