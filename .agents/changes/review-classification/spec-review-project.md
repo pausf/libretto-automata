@@ -6,9 +6,11 @@ Targets: review-project
 
 1. Each of the five lenses opens every finding with `<severity> · <frequency> · <healing> ·
    <file>:<line>` — `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`,
-   `self-heals`/`sticks` — mapping its own skill's scale: critical and high are `blocks`,
-   medium `should-fix`, low `nit`. A lens whose skill has no scale (intent, design) judges
-   the severity on the same definitions.
+   `self-heals`/`sticks`. Security and reliability map their skill's scale: critical and
+   high are `blocks`, medium `should-fix`, low `nit`. Every lens carries the three
+   spec-free definitions — `blocks`: the change should not merge with it; `should-fix`: a
+   real defect that can wait for a follow-up; `nit`: real and marginal — and design, tests
+   and intent judge on them alone.
 
 ## Scope boundaries
 
@@ -34,6 +36,9 @@ Targets: review-project
 - **Each lens shall open every finding with `<severity> · <frequency> · <healing> ·
   <file>:<line>`.**
   Proof: scripts/check-payload
-- **Each lens with a severity scale shall map critical and high to `blocks`, medium to
+- **The security and reliability lenses shall map critical and high to `blocks`, medium to
   `should-fix`, low to `nit`.**
+  Proof: scripts/check-payload
+- **Each lens shall carry the definitions of `blocks`, `should-fix` and `nit` that need no
+  change document.**
   Proof: scripts/check-payload

@@ -44,8 +44,8 @@ exception explicit. New behaviour of two existing agents and one skill; not a bu
   `self-heals`. Only `nit · rare · self-heals` may be accepted instead of fixed, with a
   one-line reason in its ledger entry — never a `blocks`, never a `should-fix` (assumed)
 - Q: does the ledger carry the class? → A: yes: each 6→7 entry's first line after the header
-  is `Class: <severity> · <frequency> · <healing>`, and an accepted one ends `Resolved:
-  <date> · accepted — <reason>` (assumed)
+  is `Class: <severity> · <frequency> · <healing>`, and an accepted one carries `Accepted:
+  <reason>` (assumed)
 - Q: do the lenses share the format? → A: four of five open each finding with `<severity> ·
   <file>:<line>`; the intent lens with `<file>:<line>`. All five move to `<severity> ·
   <frequency> · <healing> · <file>:<line>`; a lens skill's own scale maps critical and high
@@ -55,20 +55,42 @@ exception explicit. New behaviour of two existing agents and one skill; not a bu
   the `6→7` phase. No parser changes; the `Class:` line is there for one when it is wanted
   (assumed)
 
+### Session 2026-12-17 · acting on the cold read
+- Q: `Resolved: … accepted` is debt to `libretto lessons --check`, and only retro writes
+  `Resolved:`? → A: review-work writes `Accepted: <reason>`, never `Resolved:`; the entry
+  stays open until retro spends it, like every other 6→7 entry. No parser change (from the
+  cold read)
+- Q: the payload promises "the seam fixes what it finds" (the stop table) and Step 4 says
+  "Fix every one of them"? → A: the exception narrows both: the seam fixes every finding but
+  an accepted `nit · rare · self-heals`. The stop table row and Step 4's heading change, and
+  the commit carries `!` (from the cold read)
+- Q: which lenses have a scale? → A: security and reliability (critical/high/medium/low).
+  Design, tests and intent judge on three spec-free definitions written into every lens:
+  `blocks` — the change should not merge with it; `should-fix` — a real defect that can wait
+  for a follow-up; `nit` — real and marginal. The work-reviewer's definitions stay its own,
+  because they cite a change document a foreign MR does not have (from the cold read)
+- Q: the work-reviewer's unverified questions? → A: they carry no tokens and come after the
+  classified findings: a question is not a finding until someone answers it (assumed)
+- Q: how does phase 7 report an accepted finding? → A: as "accepted — <reason>", beside
+  fixed, stopped and reported-not-fixed in review-work's output (assumed)
+- Q: the trial run? → A: one, after the four changes on this branch land (assumed)
+
 ## Outcomes
 
 1. The `work-reviewer` opens every finding with `<severity> · <frequency> · <healing>`, from
    the fixed vocabulary and its definitions.
 2. `review-work` fixes findings by severity, then frequency, then `sticks` before
    `self-heals`; it may accept a `nit · rare · self-heals` finding instead of fixing it, with
-   a one-line reason; every 6→7 ledger entry carries a `Class:` line.
+   an `Accepted:` reason in its ledger entry; every 6→7 ledger entry carries a `Class:` line;
+   phase 7 reports an accepted finding as such. Step 4's "fix every one of them" and the stop
+   table's "the seam fixes what it finds" are narrowed by that one exception.
 3. The five review-project lenses open every finding with the same three tokens before
    `<file>:<line>`, mapping their own scale onto the severity.
 
 ## Scope boundaries
 
 **In:** `agents/work-reviewer.md`, `skills/review-work/SKILL.md`, `agents/review-lens-*.md`,
-`scripts/check-payload`.
+`scripts/check-payload`; payload spec's stop-table row for 6→7.
 
 **Out, named:**
 - a CLI parser for findings or `Class:` lines — nothing reads them today
@@ -94,7 +116,8 @@ exception explicit. New behaviour of two existing agents and one skill; not a bu
 
 ## Verification criteria
 
-Each row pins a sentence; the lenses' rows are in `spec-review-project.md`.
+**Proved as wiring only**: each row pins a sentence, never that a session classifies every
+finding or follows the order. The lenses' rows are in `spec-review-project.md`.
 
 - **The work-reviewer shall open every finding with `<severity> · <frequency> · <healing>`
   from `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks`.**
@@ -106,7 +129,7 @@ Each row pins a sentence; the lenses' rows are in `spec-review-project.md`.
   `self-heals`.**
   Proof: scripts/check-payload
 - **review-work shall accept only a `nit · rare · self-heals` finding instead of fixing it,
-  with a one-line reason in its ledger entry.**
+  with an `Accepted:` line in its ledger entry and never a `Resolved:` line.**
   Proof: scripts/check-payload
 - **review-work shall write a `Class:` line in every 6→7 ledger entry.**
   Proof: scripts/check-payload
@@ -152,4 +175,4 @@ Rows seen red before the prose. Rollback: one revert.
 
 - [ ] work-reviewer classifies every finding; review-work fixes in that order, accepts only a rare self-healing nit, and ledgers the class · Closes: the five scripts/check-payload criteria above
 - [ ] the five lenses open every finding with the three tokens · Closes: every row of spec-review-project.md
-- [ ] land the deltas onto payload and review-project · waits on boxes 1–2
+- [ ] land the deltas onto payload and review-project; the stop-table row narrowed · waits on boxes 1–2
