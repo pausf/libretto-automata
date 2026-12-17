@@ -22,7 +22,7 @@ checklist ordered by layer; a deterministic check if one is reasonable, otherwis
 by-layer and end-to-end rows — and ends on a ceiling: a box cut horizontally «surfaces at
 phase 6 or in the 6→7 review, never in a gate». So the rule exists, but nothing names the
 readers who are supposed to catch it, the slice is never said to be *deployable* (behind a
-flag when users must not see it yet), and `write-plan`'s task breakdown — what the boxes are
+flag when users must not see it yet), and `write-spec`'s task breakdown pillar — what the boxes are
 cut against — says nothing about layers. New enforcement of an existing rule, by the two
 cold readers. No deterministic check: see the decision log.
 
@@ -41,7 +41,7 @@ cold readers. No deterministic check: see the decision log.
 - Q: which decision does the delta amend? → A: *The vertical-slicing rule lands in
   `write-plan` alone* is stale: the cut moved to `write-tasks` with the checklist on
   2026-08-17 (`scripts/check-payload` line 331 records it). It is restated as `write-tasks`
-  owning the cut and `write-plan` cutting the breakdown by use case; *Nothing checks a plan's
+  owning the cut and `write-spec` cutting the breakdown by use case; *Nothing checks a plan's
   content* stands, with the two readers as the reviewer finding it names. No promise is
   reversed (assumed)
 - Q: what does a reader do with a horizontal box? → A: the spec-reviewer reports it as a
@@ -59,7 +59,7 @@ cold readers. No deterministic check: see the decision log.
    and deployable on its own — behind a flag when users must not see it yet; never "all the
    controllers, then all the services". Its ceiling names the two readers that catch a
    horizontal cut.
-2. `write-plan`'s task breakdown is cut by use case, never by layer.
+2. `write-spec`'s task breakdown is cut by use case, never by layer.
 3. The `spec-reviewer` reports a box cut by layer, or a box that is tests alone, as a gap in
    the checklist.
 4. The `work-reviewer` reports a closed box whose code nothing calls yet, or whose proof
@@ -67,7 +67,7 @@ cold readers. No deterministic check: see the decision log.
 
 ## Scope boundaries
 
-**In:** `skills/write-tasks/SKILL.md`, `skills/write-plan/SKILL.md`, `agents/spec-reviewer.md`,
+**In:** `skills/write-tasks/SKILL.md`, `skills/write-spec/SKILL.md`, `agents/spec-reviewer.md`,
 `agents/work-reviewer.md`, `scripts/check-payload`.
 
 **Out, named:**
@@ -85,7 +85,7 @@ cold readers. No deterministic check: see the decision log.
 
 ## Task breakdown
 
-- write-tasks, write-plan, spec-reviewer, work-reviewer, and their wiring rows
+- write-tasks, write-spec, spec-reviewer, work-reviewer, and their wiring rows
 
 ## Verification criteria
 
@@ -97,7 +97,7 @@ Each row pins a sentence, never that a session obeys it.
 - **write-tasks shall name the spec-reviewer and the work-reviewer as the readers that catch
   a horizontal cut.**
   Proof: scripts/check-payload
-- **write-plan shall cut the task breakdown by use case, never by layer.**
+- **write-spec shall cut the task breakdown by use case, never by layer.**
   Proof: scripts/check-payload
 - **The spec-reviewer shall report a box cut by layer, or a box of tests alone, as a gap.**
   Proof: scripts/check-payload
@@ -113,7 +113,7 @@ Four sentences of prose, one wiring row each, in the files that cut and read che
 
 ### Technical context
 
-`skills/write-tasks/SKILL.md` §*Cut each box so it stands alone*; `write-plan`'s task
+`skills/write-tasks/SKILL.md` §*Cut each box so it stands alone*; `write-spec`'s task
 breakdown paragraph; `agents/spec-reviewer.md` §*The checklist, box by box*;
 `agents/work-reviewer.md` §*What you check*.
 
@@ -142,5 +142,5 @@ check-payload rows seen red before the prose. Rollback: one revert.
 
 ## Checklist
 
-- [ ] write-tasks, write-plan, spec-reviewer, work-reviewer prose and their check-payload rows · Closes: the five scripts/check-payload criteria above
+- [ ] write-tasks, write-spec, spec-reviewer, work-reviewer prose and their check-payload rows · Closes: the five scripts/check-payload criteria above
 - [ ] land the delta onto payload · waits on box 1
