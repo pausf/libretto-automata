@@ -50,6 +50,10 @@ func main() {
 	version = buildVersion(version)
 
 	if err := run(os.Args[1:]); err != nil {
+		var code exitCode
+		if errors.As(err, &code) {
+			os.Exit(int(code))
+		}
 		fmt.Fprintf(os.Stderr, "%s: %v\n", invokedAs(), err)
 		os.Exit(1)
 	}
@@ -137,6 +141,8 @@ func run(args []string) error {
 		case "help", "-h", "--help":
 			usage()
 			return nil
+		case "guard":
+			return guardCmd(os.Stdin, os.Stdout, os.Stderr, args[1:], tool, scope)
 		}
 		// Asked after a subcommand too, before it runs: init and update read no flags,
 		// so `init --help` used to bootstrap the directory it was asked to describe.
