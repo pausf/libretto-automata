@@ -21,7 +21,12 @@ else
   files=$(git diff --name-only --diff-filter=d "$base" -- '*.go')
   diff=(--diff "$base")
 fi
-files=$(printf '%s\n' "$files" | rg -v '_test\.go$' | rg -v '^$' | sort -u)
+# Plain bash, no rg: a filter that fails here would read as "nothing to mutate" and pass.
+kept=""
+for f in $files; do
+  case "$f" in *_test.go | '') ;; *) kept="$kept$f"$'\n' ;; esac
+done
+files=$(printf '%s' "$kept" | sort -u)
 
 if [ -z "$files" ]; then
   echo "mutate: no Go code changed since ${base:0:7} — nothing to mutate"
@@ -40,9 +45,17 @@ for dir in $(printf '%s\n' "$files" | while read -r f; do dirname "$f"; done | s
     ex+=(-E "^$(basename "$other" | sed 's/\./\\./g')\$")
   done
   echo "mutate: ./$dir (floor ${floor}%)"
+  # gremlins v0.9.2 passes a run with no mutant (0/0); a version that fails it on the
+  # floor would fail a package with nothing to judge, so that one case is passed here.
+  out=$(mktemp)
   # shellcheck disable=SC2086 # $gremlins is a command line, split on purpose
-  $gremlins unleash --test-selection --fail-on errored --threshold-efficacy "$floor" ${diff[@]+"${diff[@]}"} "${ex[@]}" "./$dir" \
-    || failed+=("$dir")
+  $gremlins unleash --test-selection --fail-on errored --threshold-efficacy "$floor" ${diff[@]+"${diff[@]}"} "${ex[@]}" "./$dir" 2>&1 | tee "$out"
+  status=${PIPESTATUS[0]}
+  if [ "$status" -eq 10 ] && [[ "$(<"$out")" == *"No mutant was tested."* ]]; then
+    status=0
+  fi
+  rm -f "$out"
+  [ "$status" -eq 0 ] || failed+=("$dir")
 done
 
 if [ ${#failed[@]} -gt 0 ]; then

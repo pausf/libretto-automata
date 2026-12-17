@@ -47,9 +47,10 @@ have a contract.
    the worst kind, because it reads as satisfied to everyone who does not run it.
 
 4. **Were the surviving mutants handled?** When the change touches logic and the
-   project's `AGENTS.md` declares a mutation command, read the builder's mutation evidence
-   — or run the command on the touched files when there is none. A survivor neither killed
-   by a test nor justified in one line is a finding; so is a score under the declared
+   project's `AGENTS.md` declares a mutation command, run it yourself on the touched
+   files — the builder's score is a claim, like a proof reported green — and read the
+   justifications on the closing line of the box that ran it. A survivor neither killed
+   by a test nor justified there is a finding; so is a score under the declared
    floor, and so is logic shipped with no mutation run at all.
 
 Run what the citations name — not the whole suite because it was there. A reviewer

@@ -416,10 +416,12 @@ check_wiring skills/write-spec/SKILL.md 'for a change a user can see, .\.agents/
 # project's mutation command on the touched files, survivors killed or justified.
 check_wiring skills/build-and-check/SKILL.md 'run the project.s mutation command on the' 'build-and-check runs the mutation command on touched files for logic'
 check_wiring skills/build-and-check/SKILL.md 'surviving mutant is either killed by a better test or justified in one line' 'build-and-check kills or justifies every survivor'
-check_wiring skills/build-and-check/SKILL.md 'A score under the floor leaves the box open' 'build-and-check holds the score to the project floor'
+check_wiring skills/build-and-check/SKILL.md 'under the floor leaves the box open' 'build-and-check holds the score to the project floor'
 check_wiring skills/build-and-check/SKILL.md 'for docs, config, prose and the trivial lane; in a project that declares no mutation' 'build-and-check names when mutation is skipped'
 check_wiring skills/record-work/forge.md 'where the project declares a mutation command and the change touches logic' 'the terminal video carries the mutation run'
 check_wiring agents/work-reviewer.md 'A survivor neither killed' 'the work-reviewer flags an unhandled survivor'
+check_wiring agents/work-reviewer.md 'run it yourself on the touched' 'the work-reviewer re-runs the mutation command itself'
+check_wiring skills/build-and-check/SKILL.md 'on the closing$' 'build-and-check puts a justification on the box closing line'
 check_wiring agents/work-reviewer.md 'so is a score under the declared' 'the work-reviewer flags a score under the floor'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.

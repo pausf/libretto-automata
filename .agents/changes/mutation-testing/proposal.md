@@ -132,7 +132,8 @@ Each payload row pins a sentence in a skill, never that a session obeys it.
   only, for a change that touches logic.**
   Proof: scripts/check-payload
 - **build-and-check shall require every surviving mutant to be killed by a better test or
-  justified in one line, and a score at or above the project's floor.**
+  justified in one line on the closing line of the box that ran it, and a score at or above
+  the project's floor.**
   Proof: scripts/check-payload
 - **build-and-check shall name when mutation is skipped: docs, config, prose, the trivial
   lane, and a project that declares no mutation command.**
@@ -140,8 +141,9 @@ Each payload row pins a sentence in a skill, never that a session obeys it.
 - **forge.md shall put the mutation run in the terminal video where the project declares
   one.**
   Proof: scripts/check-payload
-- **The work-reviewer shall report as a finding a survivor neither killed nor justified, or a
-  score under the floor.**
+- **The work-reviewer shall re-run the mutation command on the touched files itself, and
+  report as a finding a survivor neither killed nor justified on its box, or a score under
+  the floor.**
   Proof: scripts/check-payload
 
 ## Approach

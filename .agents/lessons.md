@@ -388,3 +388,18 @@ Said: «Mutation testing: comprobar que los tests son de verdad y no "trampas al
 Did: a green suite was taken as proof; nothing asked whether a test would fail if the code were wrong, and lessons.go and own.go carried 6 and 7 surviving mutants on main
 Resolved: 2026-12-17 · hard rule — build-and-check runs the project's mutation command on touched logic with a floor; here `make mutate` fails a package under 80%
 Check: cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor
+
+## 2026-12-17 · mutation-testing · 6→7
+Outcome 1 names the box's closing line as where a survivor is justified; build-and-check said "in the evidence". Fixed: build-and-check names the closing line of the box that ran it, with a check-payload row.
+
+## 2026-12-17 · mutation-testing · 6→7
+Outcome 3 has the work-reviewer re-run the mutation command; the agent file let it read the builder's evidence instead. Fixed: the work-reviewer runs it itself and reads justifications on the box, with a check-payload row.
+
+## 2026-12-17 · mutation-testing · 6→7
+TestMakeMutatePassesAPackageWithNoMutant could not fail: its fake always exited 0, so the 0/0 case was a comment. Fixed: the script passes a package gremlins reports as "No mutant was tested." even on exit 10, and the test drives that with a fake, seen red on the old script.
+
+## 2026-12-17 · mutation-testing · 6→7
+scripts/mutate filtered files through rg inside a command substitution; with rg missing it printed nothing to mutate and passed. Fixed: the filter is plain bash; checked with PATH=/usr/bin:/bin.
+
+## 2026-12-17 · mutation-testing · 6→7
+"Touches logic" was code the mutation tool can mutate in the contract and any row that asks for a check in the skill. Fixed: the skill now says code the project's mutation tool can mutate, and a script it cannot read is proven by its tests.

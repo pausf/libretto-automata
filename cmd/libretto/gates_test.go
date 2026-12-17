@@ -319,7 +319,7 @@ func runMutate(t *testing.T, dir, failFor string, files ...string) (calls []stri
 	script, _ := filepath.Abs(filepath.Join("..", "..", "scripts", "mutate"))
 	log := filepath.Join(t.TempDir(), "calls")
 	fake := filepath.Join(t.TempDir(), "gremlins")
-	body := "#!/bin/bash\necho \"$*\" >> '" + log + "'\n" +
+	body := "#!/bin/bash\necho \"$*\" >> '" + log + "'\necho \"${FAKE_SAYS:-}\"\n" +
 		"for a in \"$@\"; do [ \"$a\" = '" + failFor + "' ] && exit 10; done\nexit 0\n"
 	if err := os.WriteFile(fake, []byte(body), 0o755); err != nil {
 		t.Fatal(err)
@@ -408,12 +408,18 @@ func TestMakeMutateStaysOutOfTest(t *testing.T) {
 	}
 }
 
-// gremlins v0.9.2 itself exits 0 on a diff with no mutant ("Test efficacy: 0.00% (0/0)",
-// observed 2026-12-17); the script must not turn that into a failure of its own.
+// gremlins v0.9.2 exits 0 on a diff with no mutant ("Test efficacy: 0.00% (0/0)",
+// observed 2026-12-17). A gremlins that fails 0/0 on the floor is simulated here: the
+// script passes that package and still fails a package that was really under it.
 func TestMakeMutatePassesAPackageWithNoMutant(t *testing.T) {
 	dir, _ := mutateRepo(t)
-	calls, out, err := runMutate(t, dir, "")
+	t.Setenv("FAKE_SAYS", "No mutant was tested.")
+	calls, out, err := runMutate(t, dir, "./pkg/a")
 	if err != nil || len(calls) != 2 || strings.Contains(out, "under the floor") {
 		t.Errorf("a package with nothing to mutate failed: err %v, calls %q\n%s", err, calls, out)
+	}
+	t.Setenv("FAKE_SAYS", "Test efficacy: 50.00% (1/2)")
+	if _, out, err := runMutate(t, dir, "./pkg/a"); err == nil {
+		t.Errorf("a package under the floor passed:\n%s", out)
 	}
 }

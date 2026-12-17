@@ -100,11 +100,13 @@ language, fails only when something unrelated moves, and gets deleted by whoever
 annoyed by it first.
 
 **And a green suite is not yet a suite that would go red.** For a change that touches
-logic — any row above that asks for a check — run the project's mutation command on the
-files the change touches only, never the whole tree. The project's `AGENTS.md` declares it
-beside the test command, with its floor: a score, killed over killed plus survived. Every
-surviving mutant is either killed by a better test or justified in one line in the evidence
-— an equivalent mutant, a log string. A score under the floor leaves the box open. Skip it
+logic — code the project's mutation tool can mutate; a script or a Makefile it cannot read
+is proven by its tests alone — run the project's mutation command on the files the change
+touches only, never the whole tree. The project's `AGENTS.md` declares it beside the test
+command, with its floor: a score, killed over killed plus survived. Every
+surviving mutant is either killed by a better test or justified in one line on the closing
+line of the box that ran it, beside the score — an equivalent mutant, a log string. A score
+under the floor leaves the box open. Skip it
 for docs, config, prose and the trivial lane; in a project that declares no mutation
 command, say so in one line and propose adding one, with the floor its first run measures.
 
