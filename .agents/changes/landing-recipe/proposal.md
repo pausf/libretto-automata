@@ -34,10 +34,11 @@ means no question" covers the attended flow only.
 - Q: where does the recipe live? → A: `record-work`'s *Landing a change consolidates it*,
   as `### The landing, in order` — phase 8 owns the landing; FLOW.md points at it (assumed)
 - Q: the order? → A: apply the contract, retire the decisions and delete the folder;
-  spend this change's lessons; `spec-drift --anchors`; `libretto wiki`; stage every part;
-  `libretto land <change>`; commit. Lessons before `--anchors` because a lesson spent as a
-  check can add a test a `Proof:` cites; wiki after `--anchors` because it renders the
-  specs the anchors just checked (assumed)
+  spend this change's lessons; `libretto wiki`; stage every part; `spec-drift --anchors`;
+  `libretto land <change>`; commit. Lessons first because a lesson spent as a check can add
+  a test a `Proof:` cites; `--anchors` after the staging because its `--retired` half
+  compares `HEAD` with the index, and fails a landing whose spec edit is still unstaged —
+  observed landing `refuse-inline-proof` on this branch (amended 2026-12-17)
 - Q: what triggers the local-only end? → A: the repository has no remote, or the
   invocation's arguments carry an explicit instruction not to push — a sentence addressed
   to the run, such as `libretto loop`'s "do not push or open a request". A word inside the
@@ -105,8 +106,8 @@ means no question" covers the attended flow only.
 ## Verification criteria
 
 - The `record-work` skill **shall** hold the landing under `### The landing, in order` as
-  seven numbered steps — apply, retire and delete; spend the lessons; `spec-drift
-  --anchors`; `libretto wiki`; stage; `libretto land`; commit — in that order.
+  seven numbered steps — apply, retire and delete; spend the lessons; `libretto wiki`;
+  stage; `spec-drift --anchors`; `libretto land`; commit — in that order.
   Proof: scripts/check-payload
 - **Where** `docs/FLOW.md` describes the landing, it **shall** point at `The landing, in
   order` and **shall not** restate when `libretto wiki` or `libretto land` runs.
