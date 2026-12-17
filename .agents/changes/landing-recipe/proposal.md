@@ -38,9 +38,18 @@ means no question" covers the attended flow only.
   `libretto land <change>`; commit. Lessons before `--anchors` because a lesson spent as a
   check can add a test a `Proof:` cites; wiki after `--anchors` because it renders the
   specs the anchors just checked (assumed)
-- Q: what triggers the local-only end? → A: the repository has no remote, or the invocation
-  says not to push in any words (`local`, `no push`, `sin push`). The push is then answered
+- Q: what triggers the local-only end? → A: the repository has no remote, or the
+  invocation's arguments carry an explicit instruction not to push — a sentence addressed
+  to the run, such as `libretto loop`'s "do not push or open a request". A word inside the
+  task's own description (`make the cache local`) is not one. The push is then answered
   no, not asked (assumed)
+- Q: does the local-only end land a change with open boxes? → A: no. It lands through the
+  recipe only when no box is left open; otherwise it ends at the commit of the box it
+  closed. That is what a `libretto loop` round already does, so loop's rounds keep their
+  behaviour and its final round, closing the landing box, lands (assumed)
+- Q: the report with no remote? → A: no push command is invented: it says there is no
+  remote and names `git remote add` then `git push -u <remote> <branch>` as the shape. The
+  base is the branch `build-and-check`'s step 0 cut the work from (assumed)
 - Q: what does the local-only report carry? → A: the branch, `git log --oneline
   <base>..HEAD`, the one command that would push and open the request, and everything the
   request's description would have carried — what the invocation answered and every
@@ -63,7 +72,12 @@ means no question" covers the attended flow only.
 
 **Out, named:**
 - `libretto land` itself — what it checks is the `cli` capability's contract, unchanged
-- `forge.md` — read only when a remote exists and the push is yes; nothing there moves
+- `forge.md` — nothing there moves; `record-work`'s trigger for reading it narrows to "a
+  remote exists and the push is yes, asked or answered", so a remote with a stated no-push
+  never sends the reader into a file that assumes yes
+- FLOW.md's command table row for `libretto land` — it says what the command checks, not
+  when it runs in the landing
+- `libretto loop`'s prompt — unchanged; the local-only end is written to match it
 - the README's one-line summary of attacca — a summary, not the rule
 
 ## Constraints
@@ -97,13 +111,26 @@ means no question" covers the attended flow only.
 - **Where** `docs/FLOW.md` describes the landing, it **shall** point at `The landing, in
   order` and **shall not** restate when `libretto wiki` or `libretto land` runs.
   Proof: scripts/check-payload
-- **When** `/libretto-attacca` runs in a repository with no remote, or its invocation says
-  not to push, the command **shall** answer the push no and phase 8 **shall** land locally
-  through the recipe and stop before any push, opening no request and asking no bump.
+- The `record-work` paragraphs on the lessons, `libretto wiki` and `libretto land` **shall
+  not** carry their own ordering phrases — `before the landing commit`, `after everything,
+  including the refreshed wiki, is staged` — pinned by `check_absent` rows.
   Proof: scripts/check-payload
-- **When** phase 8 stops local-only under `/libretto-attacca`, the `record-work` skill
-  **shall** report the branch, the commits not on the base, the command that would push it
-  and open the request, and what the request's description would have carried.
+- **When** `/libretto-attacca` runs in a repository with no remote, or its arguments carry
+  an explicit instruction not to push, the command's table **shall** answer the push no and
+  point at `record-work`. **Ceiling named:** proved as wiring only — a row pins the sentence,
+  never a run.
+  Proof: scripts/check-payload
+- **While** the push is answered no under `/libretto-attacca`, `record-work` **shall**
+  land through the recipe only when no box is left open, and otherwise end at the commit of
+  the box it closed. **Ceiling named:** proved as wiring only.
+  Proof: scripts/check-payload
+- **While** the push is answered no under `/libretto-attacca`, `record-work` **shall not**
+  push, open a request or ask the bump. **Ceiling named:** proved as wiring only.
+  Proof: scripts/check-payload
+- **When** phase 8 ends local-only under `/libretto-attacca`, the `record-work` skill
+  **shall** report the branch, the commits not on the base, the push command — or, with no
+  remote, that there is none and the shape of one — and what the request's description
+  would have carried. **Ceiling named:** proved as wiring only.
   Proof: scripts/check-payload
 
 ## Approach
@@ -127,11 +154,14 @@ FLOW.md's *How an unattended run behaves* name the pushed end.
 Add `### The landing, in order` after the four-part list: seven numbered steps, each one
 line naming its command and its absent-binary rule by reference to the paragraph below it.
 The existing paragraphs stay as the *why* of each step and lose their ordering phrases
-("before the landing commit", "after everything … is staged"), each saying which step it
-explains. FLOW.md's two sentences become one pointer. The attacca table row for phase 8
+("before the landing commit", "after everything … is staged"), each saying which recipe
+step it explains. The four-part list's own references ("Step 3 is the one that gets
+skipped", "step 4 destroys that") become "Part 3" and "part 4", so "step" means the
+recipe's alone. FLOW.md's two sentences become one pointer. The attacca table row for phase 8
 gains the local-only case and points at `record-work`; `record-work`'s push section gains
-one paragraph — the local-only end and its report — beside "no remote means no question".
-FLOW.md's unattended paragraph names the local-only end in one clause.
+one paragraph — the local-only end, when it lands, and its report — beside "no remote
+means no question"; its `forge.md` trigger narrows to a yes; *Output* names the local-only
+report. FLOW.md's unattended paragraph names the local-only end in one clause.
 
 ### The alternatives it beat
 
@@ -154,6 +184,6 @@ Rows written and seen red before the prose. Rollback: one revert.
 
 ## Checklist
 
-- [ ] the numbered landing recipe in record-work, its paragraphs and FLOW.md pointing at it, rows seen red first · Closes: the first two criteria above
-- [ ] attacca's local-only end and record-work's report for it, rows seen red first · Closes: the last two criteria above
-- [ ] land the delta onto payload · waits on boxes 1–2
+- [ ] the numbered landing recipe in record-work, its paragraphs and FLOW.md pointing at it, rows seen red first · Closes: the first three criteria above
+- [ ] attacca's local-only end and record-work's report for it, rows seen red first · Closes: the last four criteria above
+- [ ] land the delta onto payload, rewriting its two "ends at a pushed branch" sentences (the attacca outcome and the unattended-mode claims) to name the local-only end · waits on boxes 1–2
