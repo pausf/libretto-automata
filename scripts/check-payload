@@ -448,6 +448,11 @@ for lens in security design reliability tests intent; do
 done
 check_wiring agents/review-lens-security.md 'critical and high are .blocks.' 'the security lens maps its scale'
 check_wiring agents/review-lens-reliability.md 'critical and high are .blocks.' 'the reliability lens maps its scale'
+# playbooks: a project's commands come from the playbook its AGENTS.md names, overridden
+# key by key there, and the seam and the video read them from it.
+check_wiring skills/build-and-check/SKILL.md '`Playbook: <name>` line in its `AGENTS.md`' 'build-and-check reads the commands from the named playbook'
+check_wiring skills/review-work/SKILL.md 'the project.s commands' 'review-work hands the reviewer the merged commands'
+check_wiring skills/record-work/forge.md '`Record:` line' 'forge.md records the terminal video with the playbook Record: and Gates:'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'

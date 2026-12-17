@@ -4,7 +4,7 @@ description: "Trigger: phase 6 finished and the work has a spec; before present-
 license: MIT
 metadata:
   author: pausf
-  version: "1.3"
+  version: "1.4"
 ---
 
 ## What this does
@@ -37,7 +37,7 @@ phase 2 just waived.
 
 ## Step 1 — Assemble the reviewer's world
 
-The reviewer gets three things, all paths and ranges, no narration:
+The reviewer gets four things, all paths and ranges, no narration:
 
 - **the contract**: the change document `.agents/changes/<change>/proposal.md` and any
   `spec-<capability>.md` beside it — or, for a change begun in the old layout, its spec
@@ -47,6 +47,9 @@ The reviewer gets three things, all paths and ranges, no narration:
   repository rather than assuming it
 - **the folder**: the change directory, for the ask and the approach — `## Approach`, or
   an old-layout `plan.md` — if the reviewer wants the stated intent
+- **the project's commands**: the playbook its `AGENTS.md` names, with that file's
+  overrides — `libretto playbook` prints them merged where the binary is on PATH — so the
+  reviewer runs the same test and mutation commands the builder did
 
 What it never gets: this conversation, the session's summary of what was built, or
 any hint of which findings would be welcome. Telling the reviewer what to expect is

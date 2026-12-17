@@ -4,7 +4,7 @@ description: "Trigger: a checklist exists and a task is ready to implement; writ
 license: MIT
 metadata:
   author: pausf
-  version: "1.4"
+  version: "1.5"
 ---
 
 ## What this does
@@ -83,6 +83,16 @@ habit survives.
 cheap question, **not** the place the decision belongs: by phase 8 the work already
 exists, and a check that can only say "too late" is not a check.
 
+## The project's commands
+
+Test, lint, typecheck, the gates in order, mutation with its floor, and how to record: a
+project names them once, with a `Playbook: <name>` line in its `AGENTS.md`. The playbook is
+`playbooks/<name>.md` beside this file — `go`, `typescript-pnpm`, `rust`, `python` — seven
+`Key: value` lines; a column-0 line of the same key in `AGENTS.md` overrides it, and
+`libretto playbook` prints the merged list where the binary is on PATH. Angle brackets in a
+value are filled with what the change touched. A project with no `Playbook:` line keeps its
+commands in `AGENTS.md`, read as before.
+
 ## How much to check
 
 Proportionate. The smallest thing that fails when the logic fails — not a suite per
@@ -102,8 +112,9 @@ annoyed by it first.
 **And a green suite is not yet a suite that would go red.** For a change that touches
 logic — code the project's mutation tool can mutate; a script or a Makefile it cannot read
 is proven by its tests alone — run the project's mutation command on the files the change
-touches only, never the whole tree. The project's `AGENTS.md` declares it beside the test
-command, with its floor: a score, killed over killed plus survived. Every
+touches only, never the whole tree. The playbook's `Mutation:` and `Floor:` declare it —
+or the project's `AGENTS.md`, beside the test command: the floor is a score, killed over
+killed plus survived. Every
 surviving mutant is either killed by a better test or justified in one line on the closing
 line of the box that ran it, beside the score — an equivalent mutant, a log string. A score
 under the floor leaves the box open. Skip it

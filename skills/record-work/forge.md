@@ -187,7 +187,9 @@ Two kinds, the functional video first:
 | **terminal video** | always, including a change with no runnable surface | the change's `Proof:` commands and the project's gates going green — and, where the project declares a mutation command and the change touches logic, its run on the touched files with the score — chained in one `bash -c '… && …'` so the first red ends it on screen |
 
 A CLI change gets both: the functional video runs the feature's own commands, the terminal
-one the gates. A change that is only prose — a skill, a doc — gets the terminal one alone.
+one the gates. Where the project names a playbook, the terminal video is its `Record:` line
+with `<Gates>` filled from `Gates:` — the order the gates run in — and, for logic, the
+filled `Mutation:` chained after. A change that is only prose — a skill, a doc — gets the terminal one alone.
 
 `libretto proof record --out <name>.mp4 -- <cmd…>` records a terminal run as mp4 + gif,
 and exits non-zero when the recorded command did; `libretto proof host <file…>` uploads
