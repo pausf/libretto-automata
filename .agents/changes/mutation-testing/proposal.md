@@ -193,8 +193,9 @@ Seen red before the script exists. Rollback: one revert.
 
 ## Checklist
 
-- [ ] payload prose and its check-payload rows · Closes: the five scripts/check-payload criteria above
-- [ ] `scripts/mutate` and `make mutate` · Closes: TestMakeMutateTargetsChangedPackages, TestMakeMutateFailsBelowTheFloor, TestMakeMutatePassesAPackageWithNoMutant, TestMakeMutateStaysOutOfTest
-- [ ] kill the survivors in `lessons.go` and `own.go`, re-run `make mutate FILES=…`; closes when every survivor measured on `main` is killed or justified on this box's last line · waits on box 2
-- [ ] AGENTS.md declares `make mutate` and the floor and chains it into the terminal recipe; the ledger entry · waits on box 2 · Closes: TestRepoLedgerHasNoDebt
+- [x] payload prose and its check-payload rows · Closes: the five scripts/check-payload criteria above
+- [x] `scripts/mutate` and `make mutate` · Closes: TestMakeMutateTargetsChangedPackages, TestMakeMutateFailsBelowTheFloor, TestMakeMutatePassesAPackageWithNoMutant, TestMakeMutateStaysOutOfTest
+- [x] kill the survivors in `lessons.go` and `own.go`, re-run `make mutate FILES=…`; closes when every survivor measured on `main` is killed or justified on this box's last line · waits on box 2
+  lessons.go 80.00% (24/30) → 100.00% (30/30); own.go 80.00% (32/40) → 97.50% (39/40). Justified: own.go:119:30 `64*1024`→`64/1024` is equivalent — a zero-capacity first buffer grows to the same 1 MiB bound
+- [x] AGENTS.md declares `make mutate` and the floor and chains it into the terminal recipe; the ledger entry · waits on box 2 · Closes: TestRepoLedgerHasNoDebt
 - [ ] land the deltas onto payload and ci; `scripts/mutate` moves to ci's `Governs:` · waits on boxes 1–4
