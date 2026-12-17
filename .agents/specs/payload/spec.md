@@ -249,6 +249,15 @@ repository is a skill that works for nobody.
   `build-and-check` commits the change folder before anything else touches it and keeps
   `.agents/user-map.md` true; `write-spec` reads the map for a change a user can see.
 
+- **Review findings are classified, and fixed in that order** (`review-classification`,
+  2026-12-17). The `work-reviewer` opens every finding with `<severity> · <frequency> ·
+  <healing>` — `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`,
+  `self-heals`/`sticks`; `review-work` fixes by severity, then frequency, then `sticks`
+  first, and writes `Class:` into every 6→7 ledger entry. Only a `nit · rare · self-heals`
+  finding may be accepted instead of fixed, with an `Accepted:` reason and never a
+  `Resolved:` line; `present-work` reports it as accepted. The review-project lenses use
+  the same three words (see `review-project`).
+
 - **Work is cut in deployable slices** (`vertical-slices`, 2026-12-17). `write-tasks` cuts
   a box as one use case through every layer it needs, with its test, deployable on its own —
   behind a flag when users must not see it yet; `write-spec` cuts the task breakdown by use
@@ -421,7 +430,7 @@ That is the whole test, and it is what the count is derived from.
 | 5 · write-plan, 5→6 · write-tasks | no | — the approach and the checklist join the same document |
 | before 6 · review-spec | **yes** | the whole change document: contract, approach, order, and what waits on what — with the fresh reviewer's findings on the table |
 | 6 · build-and-check | no | — |
-| 6→7 · review-work | no | — the seam fixes what it finds |
+| 6→7 · review-work | no | — the seam fixes what it finds, but a rare self-healing nit it may accept with a reason |
 | 7 · present-work | no | — |
 | 8 · record-work | **yes, last** | whether the world sees it |
 
@@ -695,6 +704,13 @@ finding, which is the sentence the `readme` capability was created to answer abo
   `Resolved:` and `Check:` lines and changes nothing else.
 - **The user map is prose kept by the flow, with no check** (assumed, 2026-12-17): which
   change is user-visible is a reading, not a path match, and a guess would be noise.
+- **The seam fixes every finding but one class** (`review-classification`, Pau's ask,
+  2026-12-17; narrows "the seam fixes what it finds"). A `nit · rare · self-heals` finding
+  may be accepted with a reason; nothing that blocks or should be fixed ever is. The
+  accepted entry stays open in the ledger — `Resolved:` is retro's — so `libretto lessons`
+  counts it as open, not as debt. `blocks` means a proof fails, an outcome has no code, a
+  never-scoped-out item was trimmed, or data is lost. No CLI parses the classes yet; the
+  `Class:` line keeps that possible.
 - **Mutation testing is a per-change gate on touched logic, not a repository gate**
   (`mutation-testing`, assumed, 2026-12-17). "Logic" is what the project's mutation tool
   can mutate; a script or a Makefile it cannot read is proven by its tests. The project
@@ -2119,6 +2135,26 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
   user can see.**
   Proof: scripts/check-payload
 - **write-spec shall read `.agents/user-map.md` for a change a user can see.**
+  Proof: scripts/check-payload
+
+**From `review-classification`, 2026-12-17.** Proved as wiring only: each row pins a
+sentence, never that a session classifies every finding or follows the order.
+
+- **The work-reviewer shall open every finding with `<severity> · <frequency> · <healing>`
+  from `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks`.**
+  Proof: scripts/check-payload
+- **The work-reviewer shall define `blocks` as a failing proof, an outcome with no code, a
+  trimmed never-scoped-out item, or lost data.**
+  Proof: scripts/check-payload
+- **review-work shall fix findings by severity, then frequency, then `sticks` before
+  `self-heals`.**
+  Proof: scripts/check-payload
+- **review-work shall accept only a `nit · rare · self-heals` finding instead of fixing it,
+  with an `Accepted:` line in its ledger entry and never a `Resolved:` line.**
+  Proof: scripts/check-payload
+- **review-work shall write a `Class:` line in every 6→7 ledger entry.**
+  Proof: scripts/check-payload
+- **present-work shall report an accepted finding as accepted, with its reason.**
   Proof: scripts/check-payload
 
 **From `vertical-slices`, 2026-12-17.** Wiring: each row pins a sentence, a row per clause.

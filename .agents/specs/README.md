@@ -932,6 +932,12 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**build-and-check shall commit the change folder before anything else touches it.** scripts/check-payload }
 - {**build-and-check shall update `.agents/user-map.md` in the same commit as a change a user can see.** scripts/check-payload }
 - {**write-spec shall read `.agents/user-map.md` for a change a user can see.** scripts/check-payload }
+- {**The work-reviewer shall open every finding with `<severity> · <frequency> · <healing>` from `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks`.** scripts/check-payload }
+- {**The work-reviewer shall define `blocks` as a failing proof, an outcome with no code, a trimmed never-scoped-out item, or lost data.** scripts/check-payload }
+- {**review-work shall fix findings by severity, then frequency, then `sticks` before `self-heals`.** scripts/check-payload }
+- {**review-work shall accept only a `nit · rare · self-heals` finding instead of fixing it, with an `Accepted:` line in its ledger entry and never a `Resolved:` line.** scripts/check-payload }
+- {**review-work shall write a `Class:` line in every 6→7 ledger entry.** scripts/check-payload }
+- {**present-work shall report an accepted finding as accepted, with its reason.** scripts/check-payload }
 - {**write-tasks shall require each box to be deployable on its own, behind a flag when users must not see it yet.** scripts/check-payload }
 - {**write-tasks shall name the spec-reviewer and the work-reviewer as the readers that catch a horizontal cut.** scripts/check-payload }
 - {**write-spec shall cut the task breakdown by use case, never by layer.** scripts/check-payload }
@@ -1006,6 +1012,9 @@ Review somebody else's PR/MR without disturbing your own state.
 
 **Governs** `skills/review-project/** skills/review-security/** skills/review-design/** skills/review-reliability/** skills/review-tests/** agents/review-lens-security.md agents/review-lens-design.md agents/review-lens-reliability.md agents/review-lens-tests.md agents/review-lens-intent.md commands/libretto-review.md`
 
+- {**Each lens shall open every finding with `<severity> · <frequency> · <healing> · <file>:<line>`** (`review-classification`, wiring only). scripts/check-payload }
+- {**The security and reliability lenses shall map critical and high to `blocks`, medium to `should-fix`, low to `nit`.** scripts/check-payload }
+- {**Each lens shall carry the definitions of `blocks`, `should-fix` and `nit` that need no change document.** scripts/check-payload }
 - {frontmatter parses; `name:` matches each skill's directory and each agent's filename; every referenced skill resolves, the four lenses included; no uninstalled path is invoked scripts/check-payload }
 
 [full spec](review-project/spec.md)
