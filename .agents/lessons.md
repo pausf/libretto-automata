@@ -403,3 +403,12 @@ scripts/mutate filtered files through rg inside a command substitution; with rg 
 
 ## 2026-12-17 · mutation-testing · 6→7
 "Touches logic" was code the mutation tool can mutate in the contract and any row that asks for a check in the skill. Fixed: the skill now says code the project's mutation tool can mutate, and a script it cannot read is proven by its tests.
+
+## 2026-12-17 · vertical-slices · 6→7
+A criterion's clause "behind a flag" in write-tasks had no check-payload row; the row checked only the first clause. Fixed: a row for the clause.
+
+## 2026-12-17 · vertical-slices · 6→7
+A criterion's clause "or a box of tests alone" in spec-reviewer had no check-payload row; the row checked only the first clause. Fixed: a row for the clause.
+
+## 2026-12-17 · vertical-slices · 6→7
+A criterion's clause "or whose proof arrived in another box" in work-reviewer had no check-payload row; the row checked only the first clause. Fixed: a row for the clause.

@@ -430,6 +430,9 @@ check_wiring skills/write-tasks/SKILL.md 'the spec-reviewer before the stop and 
 check_wiring skills/write-spec/SKILL.md 'by use case, never by layer' 'write-spec cuts the task breakdown by use case'
 check_wiring agents/spec-reviewer.md 'a box cut by layer' 'the spec-reviewer reports a horizontal box as a gap'
 check_wiring agents/work-reviewer.md 'whose code nothing calls yet' 'the work-reviewer reports a closed box nothing calls yet'
+check_wiring skills/write-tasks/SKILL.md 'behind a flag when users must not' 'write-tasks puts an unready slice behind a flag'
+check_wiring agents/spec-reviewer.md 'or a box of tests alone' 'the spec-reviewer reports a box of tests alone as a gap'
+check_wiring agents/work-reviewer.md 'proof arrived in another box' 'the work-reviewer reports a box whose proof came in another'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'
