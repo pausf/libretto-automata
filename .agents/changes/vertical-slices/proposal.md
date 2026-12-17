@@ -2,7 +2,7 @@
 
 Tracker: none
 Targets: payload
-Durable decisions: the ones under Prior decisions below, in payload and cli
+Durable decisions: the ones under Prior decisions below, in payload
 
 ## The ask, verbatim
 
@@ -18,144 +18,129 @@ checklist ordered by layer; a deterministic check if one is reasonable, otherwis
 
 ## Reading
 
-`write-tasks` already says it — *Cut each box so it stands alone*, with the by-layer and
-end-to-end rows — and closes with a ceiling: «nothing here can check a checklist». So the
-rule exists and nobody enforces it. Three gaps: the slice is not said to be *deployable*
-(behind a flag when users must not see it yet); neither cold reader is told to look; and
-the mechanical half of a horizontal cut — a box that is a layer, a box that is only tests —
-is checkable and unchecked. Not a bug: new enforcement of an existing rule.
+`write-tasks` already carries most of it — *Cut each box so it stands alone*, with the
+by-layer and end-to-end rows — and ends on a ceiling: a box cut horizontally «surfaces at
+phase 6 or in the 6→7 review, never in a gate». So the rule exists, but nothing names the
+readers who are supposed to catch it, the slice is never said to be *deployable* (behind a
+flag when users must not see it yet), and `write-plan`'s task breakdown — what the boxes are
+cut against — says nothing about layers. New enforcement of an existing rule, by the two
+cold readers. No deterministic check: see the decision log.
 
 ## Decision log
 
 ### Session 2026-12-17
-- Q: is a deterministic check reasonable? → A: for the mechanical half only. Whether a box
-  merges alone is judgment; but a box titled by a layer ("the model", "all the services")
-  or by tests alone ("add the tests") is a pattern, and a pattern is a check. `libretto
-  slices <change>` names those boxes and exits 1; the rest stays with the readers (assumed)
-- Q: a Go subcommand or a spec-drift mode? → A: a Go subcommand, beside `lessons --check`:
-  it reuses `loop`'s checklist reader, so the two never disagree about which lines are boxes
-  (assumed — rejected: spec-drift is already 900 lines of bash, and a second checklist
-  parser in bash is a second definition of "box")
-- Q: what is a box's title? → A: the box's text up to the first ` · `, lowercased, the
-  checkbox and a leading article dropped (assumed)
-- Q: which titles are layers? → A: a title that is only a layer noun, singular or plural,
-  optionally prefixed by `all`/`every`/`each` and followed by `layer` — model, entity,
-  schema, migration, table, repository, repo, store, dao, service, handler, controller,
-  resolver, route, endpoint, api, view, component, page, ui, dto; or a title beginning
-  `all`/`every` + one of those nouns (assumed)
-- Q: which titles are tests alone? → A: a title that is `tests`, `the tests`, or begins
-  with `add`/`write`/`cover with` followed by `tests`/`unit tests`/`e2e tests`/`the tests`
-  (assumed)
-- Q: where does the flow run it? → A: `write-tasks` after cutting, `spec-reviewer` in its
-  mechanical half, both "where `libretto` is on PATH" (assumed)
-- Q: does the work-reviewer look too? → A: yes, at the commits: a box closed by code that
-  nothing calls yet is a finding against the slice rule (assumed)
-- Q: write-plan? → A: its Task breakdown pillar is a list the checklist is cut against; one
-  sentence there that the breakdown is by use case, not by layer (assumed)
+- Q: is a deterministic check reasonable? → A: no. A box's title naming a layer ("the
+  model", "all the services") is a pattern, and was prototyped as `libretto slices`; it was
+  dropped before landing. payload's Prior decision *Nothing checks a plan's content, and
+  nothing can* already answers this exact question — "the replacement, the day that bites,
+  is a reviewer finding and not a longer regex" — and AGENTS.md asks a defect seen in a real
+  run before a new check, which nobody has seen. A layer vocabulary is per project
+  ("resolver", "use case", "slice" itself), so the regex would be the drift that decision
+  names. The two cold readers are the replacement it names, and this change installs them
+  (from the cold read, which cited both)
+- Q: which decision does the delta amend? → A: *The vertical-slicing rule lands in
+  `write-plan` alone* is stale: the cut moved to `write-tasks` with the checklist on
+  2026-08-17 (`scripts/check-payload` line 331 records it). It is restated as `write-tasks`
+  owning the cut and `write-plan` cutting the breakdown by use case; *Nothing checks a plan's
+  content* stands, with the two readers as the reviewer finding it names. No promise is
+  reversed (assumed)
+- Q: what does a reader do with a horizontal box? → A: the spec-reviewer reports it as a
+  gap in the checklist, before the stop; the work-reviewer reports a box closed by code
+  nothing calls yet, or whose proof came in another box, as a finding against the slice
+  rule; review-work fixes it like any finding — by merging the boxes' work into one
+  slice (assumed)
+- Q: the trial run? → A: one trial run after all four changes on this branch land, covering
+  them together (assumed — four runs of the same throwaway project cost four times and find
+  the same friction)
 
 ## Outcomes
 
 1. `write-tasks` says a box is one use case through every layer it needs, with its test,
    and deployable on its own — behind a flag when users must not see it yet; never "all the
-   controllers, then all the services". Where `libretto` is on PATH it runs
-   `libretto slices <change>` after cutting the boxes.
+   controllers, then all the services". Its ceiling names the two readers that catch a
+   horizontal cut.
 2. `write-plan`'s task breakdown is cut by use case, never by layer.
-3. The `spec-reviewer` runs `libretto slices <change>` in its mechanical half, where the
-   binary is on PATH, and reports a box cut by layer or by tests alone as a gap in the
-   checklist.
+3. The `spec-reviewer` reports a box cut by layer, or a box that is tests alone, as a gap in
+   the checklist.
 4. The `work-reviewer` reports a closed box whose code nothing calls yet, or whose proof
    arrived in another box, as a finding against the slice rule.
-5. `libretto slices <change>` reads the change's checklist — the boxes `loop` reads — and
-   names every box whose title is a layer or tests alone, exiting 1 when there is one; it
-   exits 0 with a count otherwise, and refuses a change with no box. Read-only.
 
 ## Scope boundaries
 
 **In:** `skills/write-tasks/SKILL.md`, `skills/write-plan/SKILL.md`, `agents/spec-reviewer.md`,
-`agents/work-reviewer.md`, `scripts/check-payload`, `cmd/libretto/slices.go` and its test,
-the usage and dispatch, `AGENTS.md`'s command list.
+`agents/work-reviewer.md`, `scripts/check-payload`.
 
 **Out, named:**
-- judging whether a box merges alone — reading, not a pattern; it stays with the readers
+- a deterministic check — why: Decision log
 - feature flags as a mechanism — the payload says "behind a flag", the project owns how
-- a layer vocabulary per project — one fixed list; a project whose layers are called
-  something else is not caught, and that is the ceiling
-- running `slices` inside `loop` or as a gate
 
 ## Constraints
 
-- stdlib only; the checklist boundaries are `loop`'s `checklistScope`, never a second reader.
-- `slices` needs no payload: it reads the project.
+- One `check_wiring` row per new sentence, no other row.
 
 ## Prior decisions
 
-- **The slice rule is enforced in two halves** (assumed, 2026-12-17): the mechanical half —
-  a box titled by a layer or by tests alone — by `libretto slices`; the judgment half —
-  does it merge alone — by the two cold readers. A box can pass `slices` and still be a
-  layer in disguise; the ceiling is named, not hidden.
+- **The slice rule is enforced by the two cold readers** (assumed, 2026-12-17): the
+  spec-reviewer before the stop, the work-reviewer at the seam. No check reads a box's title.
 
 ## Task breakdown
 
-- `libretto slices`: the title rule, the scan, dispatch and usage
-- payload: write-tasks, write-plan, spec-reviewer, work-reviewer, check-payload rows
-- AGENTS.md
+- write-tasks, write-plan, spec-reviewer, work-reviewer, and their wiring rows
 
 ## Verification criteria
 
-Each row pins a sentence in a skill; the command's own criteria are in `spec-cli.md`.
+Each row pins a sentence, never that a session obeys it.
 
 - **write-tasks shall require each box to be deployable on its own, behind a flag when users
-  must not see it yet, and shall name `libretto slices`.**
+  must not see it yet.**
+  Proof: scripts/check-payload
+- **write-tasks shall name the spec-reviewer and the work-reviewer as the readers that catch
+  a horizontal cut.**
   Proof: scripts/check-payload
 - **write-plan shall cut the task breakdown by use case, never by layer.**
   Proof: scripts/check-payload
-- **The spec-reviewer shall run `libretto slices` and report a horizontal box as a gap.**
+- **The spec-reviewer shall report a box cut by layer, or a box of tests alone, as a gap.**
   Proof: scripts/check-payload
-- **The work-reviewer shall report a closed box whose code nothing calls yet as a finding.**
+- **The work-reviewer shall report as a finding a closed box whose code nothing calls yet,
+  or whose proof arrived in another box.**
   Proof: scripts/check-payload
 
 ## Approach
 
 ### Summary
 
-One read-only Go subcommand over `loop`'s checklist reader, and five sentences of prose
-with a wiring row each. `write-tasks`' existing section *Cut each box so it stands alone*
-gets the deployable/flag sentence and loses its ceiling line "nothing here can check a
-checklist", which becomes "the mechanical half is checked by `libretto slices`".
+Four sentences of prose, one wiring row each, in the files that cut and read checklists.
 
 ### Technical context
 
-`cmd/libretto/loop.go`: `checklistPath`, `checklistScope`, `planLine`. Dispatch in
-`main.go`/`root.go`, usage in `usage.go`. Blast radius: the files under *In*.
+`skills/write-tasks/SKILL.md` §*Cut each box so it stands alone*; `write-plan`'s task
+breakdown paragraph; `agents/spec-reviewer.md` §*The checklist, box by box*;
+`agents/work-reviewer.md` §*What you check*.
 
 ### The approach
 
-`slices.go`: `boxTitle(text)` — up to the first ` · `, lowercased, backticks and a leading
-article dropped. `horizontalCut(title)` — tests alone first, then a layer title or an
-`all|every …` sweep. `slices(w, projectDir, args)` walks `checklistPath`'s file; for
-`proposal.md` through `checklistScope`, for an old-layout `tasks.md`/`plan.md` every line
-outside fences.
+Add, never rewrite: the deployable/flag sentence after "Closing a box leaves the tree green
+and mergeable on its own"; the ceiling paragraph names the two readers; spec-reviewer's
+gap list gains "a box cut by layer or of tests alone"; work-reviewer gains a fifth question.
 
 ### The alternatives it beat
 
 | Considered | Why it lost |
 |---|---|
-| a `spec-drift --slices` mode | a second checklist parser in bash, beside Go's |
-| checking that each box carries `Closes:` | landing boxes legitimately close nothing; it would flag every change |
-| a gate | it needs a change name and the gates take none |
+| `libretto slices`, a title regex over the checklist | the recorded decision against content checks; per-project layer names; no defect seen |
+| a `Closes:` required on every box | landing boxes close nothing; it would flag every change |
 
 ### Risks
 
 | Risk | Caught by |
 |---|---|
-| a real slice whose title starts with a layer word is flagged | the layer rule matches the whole title, not its first word: `TestSlicesPassesEndToEndBoxes` |
+| the readers miss a horizontal cut | nothing mechanical — the named ceiling |
 
 ### Validation and rollback
 
-Tests seen red before `slices.go` exists. Rollback: one revert.
+check-payload rows seen red before the prose. Rollback: one revert.
 
 ## Checklist
 
-- [ ] `libretto slices <change>`, its dispatch and usage · Closes: TestSlicesFlagsAHorizontalCut, TestSlicesPassesEndToEndBoxes, TestSlicesReadsOnlyTheChecklist
-- [ ] payload prose and its check-payload rows; AGENTS.md's command list · waits on box 1 · Closes: the four scripts/check-payload criteria above
-- [ ] land the deltas onto payload and cli · waits on boxes 1–2
+- [ ] write-tasks, write-plan, spec-reviewer, work-reviewer prose and their check-payload rows · Closes: the five scripts/check-payload criteria above
+- [ ] land the delta onto payload · waits on box 1
