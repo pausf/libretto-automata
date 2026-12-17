@@ -963,6 +963,9 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**build-and-check shall require the project's mutation command, run on the touched files only, for a change that touches logic.** scripts/check-payload }
 - {**build-and-check shall require every surviving mutant to be killed by a better test or justified in one line on the closing line of the box that ran it, and a score at or above the project's floor.** scripts/check-payload }
 - {**build-and-check shall name when mutation is skipped: docs, config, prose, the trivial lane, and a project that declares no mutation command.** scripts/check-payload }
+- {The `write-tasks` skill **shall** show a `- [x]` box line immediately followed by a line indented two spaces that opens with `Evidence:` and carries `Mutation:` with a score written `<pct>% (<killed>/<killed+survived>, floor <n>)`. **Ceiling named:** the multiline row pins those two lines together; it does not pin that they sit inside the shape's fence. scripts/check-payload }
+- {The `write-tasks` skill **shall** name the `Mutation: not run — <why>` form for a box that touched no logic, and `no survivor` for a score with nothing to justify. scripts/check-payload }
+- {The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format where it says a survivor is justified on that line. scripts/check-payload }
 - {**forge.md shall put the mutation run in the terminal video where the project declares one.** scripts/check-payload }
 - {**The work-reviewer shall re-run the mutation command on the touched files itself, and report as a finding a survivor neither killed nor justified on its box, or a score under the floor.** scripts/check-payload }
 

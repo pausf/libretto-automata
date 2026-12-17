@@ -285,7 +285,11 @@ repository is a skill that works for nobody.
   on the closing line of the box that ran it; a score under the floor leaves the box open.
   Docs, config, prose and the trivial lane skip it; a project with no command says so and is
   offered one. `forge.md` puts the run in the terminal video; the `work-reviewer` re-runs it
-  and reports an unhandled survivor or a score under the floor.
+  and reports an unhandled survivor or a score under the floor. **The closing line has one
+  shown format** (`box-closing-line`, 2026-12-17): `write-tasks` shows a closed box with an
+  indented `Evidence:` line under it carrying `Mutation:` — the score as `<pct>%
+  (<killed>/<killed+survived>, floor <n>)` and each survivor's justification, `no survivor`,
+  or `not run — <why>` — and `build-and-check` points at that example.
 
 - **No request leaves phase 8 without a proof video** (`add-proof-video`, 2026-12-17).
   `record-work`'s `forge.md` holds the rule: a functional video of the change doing what
@@ -1263,6 +1267,11 @@ finding, which is the sentence the `readme` capability was created to answer abo
   What would reopen it: reviewer cost measured per change, and a predictor that names in
   advance which reviews come back empty — neither exists here, and ten changes is a small
   sample. Prompted by comparing the flow with gentle-ai's risk-tiered verification.
+- **A closed box's evidence is one indented line under it: `Evidence:` and `Mutation:` with
+  the score, the floor and each survivor's justification** (2026-12-17, assumed; a trial
+  run wrote it on the box's own line because no file showed it). Unparsed on purpose: no
+  tool reads it, and a format nobody reads gains nothing from a validator. If wrong: a
+  parser in `libretto metrics`, and a check beside it.
 - **A `Proof:` citation lives on its own line under its criterion; one written inline is
   refused, not read** (2026-12-17, assumed; a trial run's change document cited all three
   of its proofs inline and `--anchors` went green having resolved none). Reading it would
@@ -2244,6 +2253,18 @@ sentence, never that a session classifies every finding or follows the order.
   Proof: scripts/check-payload
 - **build-and-check shall name when mutation is skipped: docs, config, prose, the trivial
   lane, and a project that declares no mutation command.**
+  Proof: scripts/check-payload
+- The `write-tasks` skill **shall** show a `- [x]` box line immediately followed by a line
+  indented two spaces that opens with `Evidence:` and carries `Mutation:` with a score
+  written `<pct>% (<killed>/<killed+survived>, floor <n>)`. **Ceiling named:** the
+  multiline row pins those two lines together; it does not pin that they sit inside the
+  shape's fence.
+  Proof: scripts/check-payload
+- The `write-tasks` skill **shall** name the `Mutation: not run — <why>` form for a box
+  that touched no logic, and `no survivor` for a score with nothing to justify.
+  Proof: scripts/check-payload
+- The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format
+  where it says a survivor is justified on that line.
   Proof: scripts/check-payload
 - **forge.md shall put the mutation run in the terminal video where the project declares
   one.**
