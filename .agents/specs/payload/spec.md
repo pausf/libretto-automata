@@ -240,6 +240,15 @@ Installing this repository gives a working flow on a machine that has nothing el
 **Every skill is self-sufficient once installed.** A skill that only works inside this
 repository is a skill that works for nobody.
 
+- **A correction that recurs or states a hard rule is spent as a check** (`enforce-checks`,
+  2026-12-17). `retro` lands a test, lint rule, hook or CLI refusal for it and appends a
+  `Check: <path> [<test>]` line under the entry; `record-work` spends the change's own
+  lessons before landing; `libretto lessons --check` reports a prose-only resolution as
+  debt. `forge.md` names `libretto guard install` as the enforcement of the Demo rule and
+  says `proof host` deletes what it hosted, so videos are recorded outside the repository.
+  `build-and-check` commits the change folder before anything else touches it and keeps
+  `.agents/user-map.md` true; `write-spec` reads the map for a change a user can see.
+
 - **No request leaves phase 8 without a proof video** (`add-proof-video`, 2026-12-17).
   `record-work`'s `forge.md` holds the rule: a functional video of the change doing what
   its criteria say whenever it has user-visible behaviour, and a terminal video of its
@@ -261,7 +270,9 @@ third-party items and their attribution.
   required: nothing fails without them, and `prune`/`uninstall` removes them like
   any other item.
 - **the companions' always-on mode.** As plugins both can inject themselves into
-  every session via hooks; this payload does not manage `settings.json` or hooks.
+  every session via hooks; this payload does not manage `settings.json` or hooks for
+  them. The one hook it ships is its own `libretto guard`, installed only by `libretto
+  guard install` (see `cli`).
   The vendored skills activate when the flow invokes them and when their
   descriptions trigger. The upstream plugin remains the path to always-on, and the
   two copies coexist by namespace.
@@ -660,6 +671,14 @@ capability's `Governs:` claimed it. A path nobody owns is a path where drift is 
 finding, which is the sentence the `readme` capability was created to answer about `README.md`.
 
 ## Prior decisions
+
+- **A correction that recurs or states a hard rule is spent as a check, not as prose**
+  (Pau, 2026-12-17, after Lauren's «every correction becomes an automatic check»). The
+  one-off class survives: not every mistake is worth a test. A flow defect's check lives in
+  the payload's repository, so its entry is exempt in a project ledger. `retro` appends
+  `Resolved:` and `Check:` lines and changes nothing else.
+- **The user map is prose kept by the flow, with no check** (assumed, 2026-12-17): which
+  change is user-visible is a reading, not a path match, and a guess would be noise.
 
 - **No request without a proof video** (Pau, 2026-12-17). A request opened or updated by
   the flow carries a functional video when the change has user-visible behaviour, and a
@@ -2053,6 +2072,29 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
   where the project has none, to add one.**
   Proof: scripts/check-payload
 - **present-work shall name the proof videos among the evidence.**
+  Proof: scripts/check-payload
+
+**From `enforce-checks`, 2026-12-17.** Every row is wiring: it pins a sentence in a skill, never that a session obeys it.
+
+- **retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that
+  recurs or states a hard rule, and a `Check:` line naming it.**
+  Proof: scripts/check-payload
+- **retro shall name `libretto lessons --check` as the debt report.**
+  Proof: scripts/check-payload
+- **record-work shall ask whether the change's ledger entries need a check before the
+  landing.**
+  Proof: scripts/check-payload
+- **forge.md shall name `libretto guard install` as the enforcement of the Demo rule.**
+  Proof: scripts/check-payload
+- **forge.md shall say that `proof host` deletes the files it hosted and that videos are
+  recorded outside the repository.**
+  Proof: scripts/check-payload
+- **build-and-check shall commit the change folder before anything else touches it.**
+  Proof: scripts/check-payload
+- **build-and-check shall update `.agents/user-map.md` in the same commit as a change a
+  user can see.**
+  Proof: scripts/check-payload
+- **write-spec shall read `.agents/user-map.md` for a change a user can see.**
   Proof: scripts/check-payload
 
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is

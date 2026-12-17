@@ -399,8 +399,8 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**`land` shall run with no payload installed** — it reads the project, not the tree. cmd/libretto/land_test.go TestLandWorksWithNoPayload}
 - {**If the working directory is not inside a git repository, then `land` shall exit non-zero with an error naming git**, never an empty report. cmd/libretto/land_test.go TestLandOutsideARepositoryFails}
 - {**`help` shall name `land`**, or the feature was not delivered. cmd/libretto/main_test.go TestHelpNamesLand}
-- {**When run in a git repository with no `.agents/` layout, `init` shall create `.agents/specs/.gitkeep`, `.agents/changes/.gitkeep` and `.agents/lessons.md` at the repository root, report each as created, and exit zero.** cmd/libretto/init_test.go TestInitBootstrapsAFreshProject}
-- {**When run a second time over its own output, `init` shall create nothing, modify nothing, report all three artifacts as already present, and exit zero.** cmd/libretto/init_test.go TestInitIsIdempotent}
+- {**When run in a git repository with no `.agents/` layout, `init` shall create `.agents/specs/.gitkeep`, `.agents/changes/.gitkeep`, `.agents/lessons.md` and `.agents/user-map.md` at the repository root, report each as created, and exit zero.** cmd/libretto/init_test.go TestInitBootstrapsAFreshProject}
+- {**When run a second time over its own output, `init` shall create nothing, modify nothing, report all four artifacts as already present, and exit zero.** cmd/libretto/init_test.go TestInitIsIdempotent}
 - {**If a partial `.agents/` layout exists, then `init` shall create only the missing artifacts and shall leave every existing file byte-identical** — an existing `lessons.md` with entries in it is the case that matters. cmd/libretto/init_test.go TestInitFillsAPartialLayoutWithoutTouchingWhatExists}
 - {**If a foreign consolidation root is present (`specs`, `openspec`, `docs/specs`, `spec`, `changes`, or `openspec/changes` as a directory), then `init` shall refuse, name what it found, create nothing, and exit non-zero.** cmd/libretto/init_test.go TestInitRefusesAForeignLayoutAndNamesIt}
 - {**If a foreign root and a partial `.agents/` are both present, then `init` shall still refuse and create nothing** — the refusal wins over the fill. cmd/libretto/init_test.go TestInitRefusalWinsOverAPartialLayout}
@@ -438,10 +438,26 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**Where origin is on GitHub, `proof host` shall write to the forge only through `gh api` (reading the repository's name with `gh repo view` is allowed), uploading each file to the branch `libretto-proof` at `<current-branch>/<basename>`, creating the branch as an orphan when absent and advancing it when present.** cmd/libretto/proof_test.go TestProofHostGitHubCreatesTheOrphanBranch}
 - {**Where origin is on GitHub, `proof host` shall print a `![..](…?raw=true)` image line for a gif and a `[..](…?raw=true)` link line for any other file.** cmd/libretto/proof_test.go TestProofHostGitHubPrintsEmbeds}
 - {**Where origin is on GitLab, `proof host` shall upload each file with `glab api projects/:id/uploads` as a multipart body passed by `--input`, and shall print the `markdown` field the forge returned.** One test: the fake asserts the body and returns the markdown printed. cmd/libretto/proof_test.go TestProofHostGitLabUploadsAndPrintsMarkdown}
-- {**`proof host` shall leave the working tree, the index and the current branch unchanged.** cmd/libretto/proof_test.go TestProofHostLeavesTheTreeAlone}
+- {**`proof host` shall leave the working tree, the index and the current branch unchanged** — beyond deleting the files it hosted, which are recorded outside it. cmd/libretto/proof_test.go TestProofHostLeavesTheTreeAlone}
 - {**If origin is neither GitHub nor GitLab, a named file does not exist, or HEAD is detached, then `proof host` shall exit non-zero and shall call no forge.** One test, one subtest per refusal. cmd/libretto/proof_test.go TestProofHostRefusesUnknownForgeOrMissingFile}
 - {**The missing-payload stop shall not apply to `proof`.** cmd/libretto/proof_test.go TestProofNeedsNoPayload}
 - {**The help text shall carry a `proof record` and a `proof host` line.** cmd/libretto/main_test.go TestHelpNamesProof}
+- {**When `gh pr create` or `glab mr create` carries a description with no `## Demo` video link — in any flag order, through gh's `--body`, `--body=`, `-b`, `--body-file`, `-F` or glab's `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr shall name `libretto proof record` and `libretto proof host`.** cmd/libretto/guard_test.go TestGuardBlocksRequestWithoutDemo}
+- {**When the description carries a `## Demo` section linking a video — inline, from a body file, or from a heredoc on `--body-file -` — `libretto guard` shall exit 0.** cmd/libretto/guard_test.go TestGuardAllowsRequestWithDemo}
+- {**When `gh pr edit` or `glab mr update` sets a description without a Demo video, `libretto guard` shall exit 2; when it sets none, it shall exit 0.** cmd/libretto/guard_test.go TestGuardBlocksEditDroppingDemo}
+- {**When `git push` runs on a branch whose open request's description has no Demo video, `libretto guard` shall exit 2; with a Demo, with no open request, or with the forge CLI failing, it shall exit 0.** cmd/libretto/guard_test.go TestGuardChecksOpenRequestOnPush}
+- {**If `rm` or `git rm` would remove `.agents/changes/<c>`, its `proposal.md` or an ancestor while `<c>` has no tree in HEAD, then `libretto guard` shall exit 2 naming the commit to make; once `<c>` is in HEAD it shall exit 0.** cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange}
+- {**If the hook input is malformed, names another tool, or carries an unrelated command, then `libretto guard` shall exit 0 and print nothing.** cmd/libretto/guard_test.go TestGuardIgnoresEverythingElse}
+- {**`libretto guard` shall answer without locating the payload.** cmd/libretto/guard_test.go TestGuardNeedsNoPayload}
+- {**When `libretto guard install` runs, it shall add one Bash PreToolUse group running `libretto guard` to the destination's `settings.json`, keeping every other key, hook and their order; a second run shall change no byte; `guard uninstall` shall remove that group alone.** cmd/libretto/guard_test.go TestGuardInstallMergesAndUninstallReverts}
+- {**If `settings.json` is not a JSON object, then `libretto guard install` shall fail and leave the file unchanged.** cmd/libretto/guard_test.go TestGuardInstallRefusesInvalidSettings}
+- {**When a ledger entry dated 2026-12-17 or later is resolved as anything but one-off or flow defect and carries no `Check:` line, `libretto lessons` shall name it as debt and `--check` shall exit 1; older ones shall count as legacy and never fail.** cmd/libretto/lessons_test.go TestLessonsFlagsProseOnlyAsDebt}
+- {**If a `Check:` line names a file that does not exist, or a test name that file does not contain, then `libretto lessons --check` shall exit 1 naming it.** cmd/libretto/lessons_test.go TestLessonsCheckMustResolve}
+- {**This repository's ledger shall carry today's failure resolved with a `Check:`, and `libretto lessons --check` shall pass on it.** cmd/libretto/lessons_test.go TestRepoLedgerHasNoDebt}
+- {**If `.agents/lessons.md` does not exist, then `libretto lessons --check` shall say so and exit 0.** cmd/libretto/lessons_test.go TestLessonsWithoutLedger}
+- {**When `libretto init` runs, it shall create `.agents/user-map.md` unless one exists.** cmd/libretto/init_test.go TestInitScaffoldsUserMap}
+- {**When `libretto proof host` has hosted every file, it shall delete each local file it hosted; with `--keep` it shall delete none.** cmd/libretto/proof_test.go TestProofHostDeletesWhatItHosted}
+- {**If any upload fails, then `libretto proof host` shall delete no file and its error shall name the file that failed.** cmd/libretto/proof_test.go TestProofHostKeepsEverythingOnFailure}
 - {**When `status`, `doctor`, `metrics` or `queue` runs with `--json`, the command shall write exactly one JSON object to stdout followed by one newline.** cmd/libretto/json_test.go TestJSONIsOneObjectOnStdout}
 - {**The JSON object each command writes shall carry a top-level `schema` key whose value is the integer 1.** cmd/libretto/json_test.go TestJSONCarriesSchemaOne}
 - {**Where `--json` is given, the command shall exit with the same code it exits with on the same state without `--json`.** cmd/libretto/json_test.go TestJSONDoesNotChangeTheExitCode}
@@ -903,6 +919,14 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**record-work's SKILL.md shall point at the proof video before the push question.** scripts/check-payload }
 - {**build-and-check shall tell the agent to use the project's own recording recipe, and where the project has none, to add one.** scripts/check-payload }
 - {**present-work shall name the proof videos among the evidence.** scripts/check-payload }
+- {**retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that recurs or states a hard rule, and a `Check:` line naming it.** scripts/check-payload }
+- {**retro shall name `libretto lessons --check` as the debt report.** scripts/check-payload }
+- {**record-work shall ask whether the change's ledger entries need a check before the landing.** scripts/check-payload }
+- {**forge.md shall name `libretto guard install` as the enforcement of the Demo rule.** scripts/check-payload }
+- {**forge.md shall say that `proof host` deletes the files it hosted and that videos are recorded outside the repository.** scripts/check-payload }
+- {**build-and-check shall commit the change folder before anything else touches it.** scripts/check-payload }
+- {**build-and-check shall update `.agents/user-map.md` in the same commit as a change a user can see.** scripts/check-payload }
+- {**write-spec shall read `.agents/user-map.md` for a change a user can see.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 
