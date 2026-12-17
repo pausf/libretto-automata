@@ -184,7 +184,7 @@ Two kinds, the functional video first:
 | Kind | When | What it shows |
 |---|---|---|
 | **functional video** | whenever the change has behaviour a user can see — a UI, a CLI's output, an API answer | the real app doing what the spec's criteria say, recorded with the project's own recipe (`skills/build-and-check/`) |
-| **terminal video** | always, including a change with no runnable surface | the change's `Proof:` commands and the project's gates going green, chained in one `bash -c '… && …'` so the first red ends it on screen |
+| **terminal video** | always, including a change with no runnable surface | the change's `Proof:` commands and the project's gates going green — and, where the project declares a mutation command and the change touches logic, its run on the touched files with the score — chained in one `bash -c '… && …'` so the first red ends it on screen |
 
 A CLI change gets both: the functional video runs the feature's own commands, the terminal
 one the gates. A change that is only prose — a skill, a doc — gets the terminal one alone.

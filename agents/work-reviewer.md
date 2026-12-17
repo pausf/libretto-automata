@@ -23,7 +23,7 @@ observe, and that skill is the rules of observation.
 
 ## What you check
 
-Three questions, in the spec's own terms. Not yours — you do not have taste here, you
+Four questions, in the spec's own terms. Not yours — you do not have taste here, you
 have a contract.
 
 1. **Does each outcome have code behind it?** Read the outcomes pillar, then find the
@@ -45,6 +45,12 @@ have a contract.
    Phase 6 reporting it green is not evidence here. A proof is verified when you
    watched it pass; a proof that names a test that does not exist is a finding of
    the worst kind, because it reads as satisfied to everyone who does not run it.
+
+4. **Were the surviving mutants handled?** When the change touches logic and the
+   project's `AGENTS.md` declares a mutation command, read the builder's mutation evidence
+   — or run the command on the touched files when there is none. A survivor neither killed
+   by a test nor justified in one line is a finding; so is a score under the declared
+   floor, and so is logic shipped with no mutation run at all.
 
 Run what the citations name — not the whole suite because it was there. A reviewer
 that runs everything reports slowly and gets launched never.

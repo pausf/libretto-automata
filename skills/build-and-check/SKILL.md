@@ -99,6 +99,15 @@ That last row is not laziness. A test for a change with no logic in it tests the
 language, fails only when something unrelated moves, and gets deleted by whoever is
 annoyed by it first.
 
+**And a green suite is not yet a suite that would go red.** For a change that touches
+logic — any row above that asks for a check — run the project's mutation command on the
+files the change touches only, never the whole tree. The project's `AGENTS.md` declares it
+beside the test command, with its floor: a score, killed over killed plus survived. Every
+surviving mutant is either killed by a better test or justified in one line in the evidence
+— an equivalent mutant, a log string. A score under the floor leaves the box open. Skip it
+for docs, config, prose and the trivial lane; in a project that declares no mutation
+command, say so in one line and propose adding one, with the floor its first run measures.
+
 **And one check no table row covers: if judging the change means looking at it,
 render it and look — before the review seam.** A palette, a layout, a panel row, an
 image all qualify; a flag whose output is read, not looked at, does not. Use the
