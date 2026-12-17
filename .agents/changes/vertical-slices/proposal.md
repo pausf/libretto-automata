@@ -142,5 +142,5 @@ check-payload rows seen red before the prose. Rollback: one revert.
 
 ## Checklist
 
-- [ ] write-tasks, write-spec, spec-reviewer, work-reviewer prose and their check-payload rows · Closes: the five scripts/check-payload criteria above
+- [x] write-tasks, write-spec, spec-reviewer, work-reviewer prose and their check-payload rows · Closes: the five scripts/check-payload criteria above
 - [ ] land the delta onto payload · waits on box 1
