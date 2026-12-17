@@ -169,7 +169,9 @@ behaviour in prose.
 - **Module path is `github.com/pausf/libretto-automata`**, confirmed against the
   real repository. It had been `pausanchezv`, a guess that would have broken
   `go install` and every import for anyone but us.
-- **Out of scope:** `CLAUDE.md` and `settings.json` (other tooling rewrites them);
+- **Out of scope:** `CLAUDE.md` and `settings.json` (other tooling rewrites them) —
+  **narrowed 2026-12-17** at Pau's ask: `libretto guard install|uninstall` merges and
+  removes one PreToolUse hook group it can identify, and touches nothing else;
   requiring `ponytail` or `caveman` (called when
   present, reported by `doctor`, never required); migrating the author's existing
   skills out of `~/.claude` (only after `libretto install` is proven).

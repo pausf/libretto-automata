@@ -69,6 +69,10 @@ libretto wiki           # render this project's specs into <specs-dir>/README.md
                         # behind a marker; refuses a README it did not generate.
                         # Also refreshes a wiki.html it generated, when one exists.
 libretto wiki --html    # the same specs as one self-contained viewer, <specs-dir>/wiki.html
+libretto lessons        # how much of .agents/lessons.md became a check; --check fails on debt
+libretto guard install  # the Claude Code hook: refuses a request without a ## Demo video and
+                        # the removal of an uncommitted change folder. --project for <cwd>/.claude
+libretto guard uninstall
 
 libretto update         # install the newest version and relink; pulls in a checkout
 libretto install --project   # <cwd>/.claude instead of ~/.claude
@@ -101,10 +105,10 @@ recordings, made with this repository's own binary and `vhs` (`brew install vhs`
 ```bash
 go build -o /tmp/libretto ./cmd/libretto     # the code under review, not the installed one
 # functional: the feature's own commands doing what the criteria say
-/tmp/libretto proof record --out functional.mp4 -- /tmp/libretto <the commands the change touches>
+/tmp/libretto proof record --out "$TMPDIR/functional.mp4" -- /tmp/libretto <the commands the change touches>
 # terminal: the six gates, chained so the first red ends the video
-/tmp/libretto proof record --out gates.mp4 -- bash -c 'gofmt -l . && go vet ./... && go test ./... -count=1 && scripts/check-payload && skills/record-work/spec-drift --self-test && skills/record-work/spec-drift --anchors'
-/tmp/libretto proof host functional.gif functional.mp4 gates.gif gates.mp4   # markdown for ## Demo
+/tmp/libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'gofmt -l . && go vet ./... && go test ./... -count=1 && scripts/check-payload && skills/record-work/spec-drift --self-test && skills/record-work/spec-drift --anchors'
+/tmp/libretto proof host "$TMPDIR"/functional.gif "$TMPDIR"/functional.mp4 "$TMPDIR"/gates.gif "$TMPDIR"/gates.mp4   # ## Demo markdown; deletes them
 ```
 
 The panel needs a TTY, and `proof record` gives it one: `-- /tmp/libretto` records it
@@ -438,8 +442,9 @@ The same holds for anything that launches an unattended agent: `libretto loop`, 
 - **follow a symlink when removing it.** Remove the link. Never its destination.
 - accept, store, echo or write an API token. `jira init` puts it in the OS keyring and
   the user runs that themselves.
-- commit `CLAUDE.md` or `settings.json` handling — other tooling rewrites them and this
-  is out of scope by decision.
+- commit `CLAUDE.md` handling, or `settings.json` handling beyond `libretto guard
+  install|uninstall` — other tooling rewrites both. The guard's one hook group is the
+  exception Pau asked for on 2026-12-17: merged, never a rewrite, and removable.
 - put `𝄞` anywhere a terminal will see it. README only: it is outside the BMP and
   renders as tofu. `♩♪♫♬` are banned too — ambiguous width tears the layout.
 - reference `scripts/` or `docs/` from a skill. Those are not installed, so the skill
