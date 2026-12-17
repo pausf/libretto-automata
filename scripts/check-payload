@@ -488,6 +488,8 @@ check_absent skills/write-spec/SKILL.md 'brief\.md'                       'phase
 check_absent skills/write-spec/SKILL.md 'decisions\.md'                   'phase 2 writes no separate decision log'
 check_wiring skills/write-spec/SKILL.md 'spec-<capability>\.md'           'an extra capability gets its own spec-<capability>.md beside proposal.md'
 check_wiring skills/write-spec/SKILL.md 'context cannot hold'             'a fan-out writer is launched only when context cannot hold the research'
+check_wiring skills/write-spec/SKILL.md 'on its own line under'           'a Proof: citation goes on its own line under its criterion'
+check_wiring skills/write-spec/SKILL.md 'fails one written inline'        'spec-drift --anchors fails a citation written inline'
 check_wiring skills/write-plan/SKILL.md '## Approach'                     'phase 5 writes ## Approach into the change document'
 check_wiring skills/write-tasks/SKILL.md '## Checklist., the change document.s last section' 'the checklist is the change document'"'"'s last section'
 check_wiring skills/write-tasks/SKILL.md 'The session owns the checklist' 'one writer: the session marks the boxes'

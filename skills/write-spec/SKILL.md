@@ -4,7 +4,7 @@ description: "Trigger: a task has been read and needs a specification; writing o
 license: MIT
 metadata:
   author: pausf
-  version: "2.4"
+  version: "2.5"
 ---
 
 ## What this does
@@ -335,6 +335,9 @@ Write citations in a form a tool can check:
 ```
 Proof: internal/link/apply_test.go TestApplyIsIdempotent
 ```
+
+The citation goes on its own line under its criterion, never at the end of its sentence:
+`--anchors` fails one written inline rather than pass a citation it never resolved.
 
 `spec-drift --anchors` — the script beside the sibling `record-work` skill, at
 `<skill-base>/../record-work/spec-drift` from this skill's announced base
