@@ -4,7 +4,7 @@ description: "Trigger: a task is finished and needs committing; writing a commit
 license: MIT
 metadata:
   author: pausf
-  version: "1.8"
+  version: "1.9"
 ---
 
 ## What this does
@@ -212,8 +212,8 @@ recommendation first — and wait for the answer. That fallback holds everywhere
 document says `AskUserQuestion`, and everywhere another skill in this flow does.
 
 **When the repository has a remote, read `forge.md` beside this file** before asking:
-it carries the `/libretto-attacca` exception, the return to the base branch, the bump
-question and which forge to use.
+it carries the proof video no request goes out without, the `/libretto-attacca`
+exception, the return to the base branch, the bump question and which forge to use.
 
 **No remote at all means no question.** There is nothing to push to, so the phase ends
 at the commit and says so in one line.

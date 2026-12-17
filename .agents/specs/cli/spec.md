@@ -664,6 +664,15 @@ equivalent. It goes when `libretto install` has been verified against a real
 
 ## Prior decisions
 
+- **`proof record` drives `vhs` with a generated tape** (2026-12-17, assumed). The tape
+  types the command visibly; a hidden setup line sources a script that sets `PS1='$ '` and
+  a `PROMPT_COMMAND` printing `exit <n>` and writing `<n>` to a temp file, which is how the
+  binary learns the recorded command's status — vhs reports only its own. Ceiling: a
+  command containing a backtick is refused; one running past 15 minutes fails the wait.
+- **`proof host` never touches the working tree or the current branch** (Pau, 2026-12-17).
+  GitHub: git-data API (blobs, tree, commit, ref) onto the orphan branch `libretto-proof`,
+  path `<current-branch>/<basename>`; GitLab: `projects/:id/uploads`.
+
 - **`metrics` reads churn with one `git log` call per file name, never one pathspec
   covering several.** The checklist was renamed from `plan.md` to `tasks.md` on 2026-08-17,
   and this report is retroactive over changes whose folders are already deleted — so the
@@ -2686,6 +2695,49 @@ same scan, so the two always list the same changes.
   Proof: cmd/libretto/queue_test.go TestQueueNeedsNoPayload
 - **The help text shall carry a `queue` line saying it lists queued ideas, read-only.**
   Proof: cmd/libretto/main_test.go TestHelpNamesQueue
+
+### `proof` — videos for the request
+
+- **When `libretto proof record --out <name>.mp4 -- <cmd...>` runs, the command shall run
+  `vhs` on a tape that outputs `<name>.mp4` and `<name>.gif` and types the arguments
+  joined by spaces, each argument holding anything but `[A-Za-z0-9_./:=@%+,-]`
+  single-quoted.**
+  Proof: cmd/libretto/proof_test.go TestProofRecordRunsVhsOnATapeTypingTheCommand
+- **If the recorded command exits non-zero, then `proof record` shall exit non-zero naming
+  that status, and shall leave the video files in place.**
+  Proof: cmd/libretto/proof_test.go TestProofRecordFailsWhenTheRecordedCommandFails
+- **If `vhs` is not on `PATH`, then `proof record` shall exit non-zero naming
+  `brew install vhs`, and shall run nothing.**
+  Proof: cmd/libretto/proof_test.go TestProofRecordWithoutVhsNamesTheInstall
+- **If `--out` is missing or does not end in `.mp4`, the command after `--` is missing, or
+  the command contains a backtick, then `proof record` shall exit non-zero and shall run
+  nothing.** One test, one subtest per refusal.
+  Proof: cmd/libretto/proof_test.go TestProofRecordRefusesBadArguments
+- **Where origin is on GitHub, `proof host` shall write to the forge only through `gh api`
+  (reading the repository's name with `gh repo view` is allowed), uploading each file to
+  the branch `libretto-proof` at `<current-branch>/<basename>`, creating the
+  branch as an orphan when absent and advancing it when present.**
+  Proof: cmd/libretto/proof_test.go TestProofHostGitHubCreatesTheOrphanBranch
+  Proof: cmd/libretto/proof_test.go TestProofHostGitHubAdvancesAnExistingBranch
+- **Where origin is on GitHub, `proof host` shall print a `![..](…?raw=true)` image line
+  for a gif and a `[..](…?raw=true)` link line for any other file.**
+  Proof: cmd/libretto/proof_test.go TestProofHostGitHubPrintsEmbeds
+- **Where origin is on GitLab, `proof host` shall upload each file with
+  `glab api projects/:id/uploads` as a multipart body passed by `--input`, and shall print
+  the `markdown` field the forge returned.** One test: the fake asserts the body and
+  returns the markdown printed.
+  Proof: cmd/libretto/proof_test.go TestProofHostGitLabUploadsAndPrintsMarkdown
+- **`proof host` shall leave the working tree, the index and the current branch
+  unchanged.**
+  Proof: cmd/libretto/proof_test.go TestProofHostLeavesTheTreeAlone
+- **If origin is neither GitHub nor GitLab, a named file does not exist, or HEAD is
+  detached, then `proof host` shall exit non-zero and shall call no forge.** One test, one
+  subtest per refusal.
+  Proof: cmd/libretto/proof_test.go TestProofHostRefusesUnknownForgeOrMissingFile
+- **The missing-payload stop shall not apply to `proof`.**
+  Proof: cmd/libretto/proof_test.go TestProofNeedsNoPayload
+- **The help text shall carry a `proof record` and a `proof host` line.**
+  Proof: cmd/libretto/main_test.go TestHelpNamesProof
 
 ### `--json` — the read-only reports, machine-readable
 

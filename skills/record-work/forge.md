@@ -171,6 +171,37 @@ not built for a case that has not happened.
 present and watching; the red check ambushes nobody there. The user's call, 2026-08-13 —
 back the day an attended run pays the same round trip.
 
+## No request without a proof video
+
+**A request is neither opened nor updated without a video showing the change works.**
+Before `gh pr create` / `glab mr create`, and before a push to a branch that already has
+an open request — `gh pr view --json number` or `glab mr view` answers without an error on
+the current branch — the videos exist on disk and have been watched. A green report is a
+claim; a video is the thing the reviewer can see happen without re-running anything.
+
+Two kinds, the functional video first:
+
+| Kind | When | What it shows |
+|---|---|---|
+| **functional video** | whenever the change has behaviour a user can see — a UI, a CLI's output, an API answer | the real app doing what the spec's criteria say, recorded with the project's own recipe (`skills/build-and-check/`) |
+| **terminal video** | always, including a change with no runnable surface | the change's `Proof:` commands and the project's gates going green, chained in one `bash -c '… && …'` so the first red ends it on screen |
+
+A CLI change gets both: the functional video runs the feature's own commands, the terminal
+one the gates. A change that is only prose — a skill, a doc — gets the terminal one alone.
+
+`libretto proof record --out <name>.mp4 -- <cmd…>` records a terminal run as mp4 + gif,
+and exits non-zero when the recorded command did; `libretto proof host <file…>` uploads
+the files without touching the working tree and prints one markdown line per file. Where
+the binary is absent, record with any tool and attach the files by hand — the rule is the
+video, not the tool.
+
+**The description opens with a `## Demo` section**: the videos first, one line under each
+naming the criterion it shows. Then the rest of the description below.
+
+**No video, no request.** Say which video is missing and why — no recipe, the app would not
+start, the recorder failed — and stop on the branch. Under `/libretto-attacca` this is the
+same stop as a failing gate: the push consent never covered a request without proof.
+
 ## Which forge, and whether there is one
 
 Derive it. Do not assume, and do not ask what the repository can answer:

@@ -431,6 +431,17 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**If the command is given any argument other than `--json`, then it shall exit non-zero naming the argument, and shall print no queue.** cmd/libretto/queue_test.go TestQueueRefusesArguments}
 - {**The missing-payload stop shall not apply to `queue`.** cmd/libretto/queue_test.go TestQueueNeedsNoPayload}
 - {**The help text shall carry a `queue` line saying it lists queued ideas, read-only.** cmd/libretto/main_test.go TestHelpNamesQueue}
+- {**When `libretto proof record --out <name>.mp4 -- <cmd...>` runs, the command shall run `vhs` on a tape that outputs `<name>.mp4` and `<name>.gif` and types the arguments joined by spaces, each argument holding anything but `[A-Za-z0-9_./:=@%+,-]` single-quoted.** cmd/libretto/proof_test.go TestProofRecordRunsVhsOnATapeTypingTheCommand}
+- {**If the recorded command exits non-zero, then `proof record` shall exit non-zero naming that status, and shall leave the video files in place.** cmd/libretto/proof_test.go TestProofRecordFailsWhenTheRecordedCommandFails}
+- {**If `vhs` is not on `PATH`, then `proof record` shall exit non-zero naming `brew install vhs`, and shall run nothing.** cmd/libretto/proof_test.go TestProofRecordWithoutVhsNamesTheInstall}
+- {**If `--out` is missing or does not end in `.mp4`, the command after `--` is missing, or the command contains a backtick, then `proof record` shall exit non-zero and shall run nothing.** One test, one subtest per refusal. cmd/libretto/proof_test.go TestProofRecordRefusesBadArguments}
+- {**Where origin is on GitHub, `proof host` shall write to the forge only through `gh api` (reading the repository's name with `gh repo view` is allowed), uploading each file to the branch `libretto-proof` at `<current-branch>/<basename>`, creating the branch as an orphan when absent and advancing it when present.** cmd/libretto/proof_test.go TestProofHostGitHubCreatesTheOrphanBranch}
+- {**Where origin is on GitHub, `proof host` shall print a `![..](…?raw=true)` image line for a gif and a `[..](…?raw=true)` link line for any other file.** cmd/libretto/proof_test.go TestProofHostGitHubPrintsEmbeds}
+- {**Where origin is on GitLab, `proof host` shall upload each file with `glab api projects/:id/uploads` as a multipart body passed by `--input`, and shall print the `markdown` field the forge returned.** One test: the fake asserts the body and returns the markdown printed. cmd/libretto/proof_test.go TestProofHostGitLabUploadsAndPrintsMarkdown}
+- {**`proof host` shall leave the working tree, the index and the current branch unchanged.** cmd/libretto/proof_test.go TestProofHostLeavesTheTreeAlone}
+- {**If origin is neither GitHub nor GitLab, a named file does not exist, or HEAD is detached, then `proof host` shall exit non-zero and shall call no forge.** One test, one subtest per refusal. cmd/libretto/proof_test.go TestProofHostRefusesUnknownForgeOrMissingFile}
+- {**The missing-payload stop shall not apply to `proof`.** cmd/libretto/proof_test.go TestProofNeedsNoPayload}
+- {**The help text shall carry a `proof record` and a `proof host` line.** cmd/libretto/main_test.go TestHelpNamesProof}
 - {**When `status`, `doctor`, `metrics` or `queue` runs with `--json`, the command shall write exactly one JSON object to stdout followed by one newline.** cmd/libretto/json_test.go TestJSONIsOneObjectOnStdout}
 - {**The JSON object each command writes shall carry a top-level `schema` key whose value is the integer 1.** cmd/libretto/json_test.go TestJSONCarriesSchemaOne}
 - {**Where `--json` is given, the command shall exit with the same code it exits with on the same state without `--json`.** cmd/libretto/json_test.go TestJSONDoesNotChangeTheExitCode}
@@ -886,6 +897,12 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**If write-spec's EARS after-example joins two `shall`, then check-payload shall fail.** scripts/check-payload }
 - {**If review-spec, review-work or converge launches its reader "foreground", then check-payload shall fail.** scripts/check-payload }
 - {**review-spec, review-work and converge shall each say that nothing proceeds until the reader's return is read.** scripts/check-payload }
+- {**When the flow is about to open a request or push to a branch with an open request, record-work's forge.md shall require a proof video first, and shall say that without one the request is neither opened nor updated.** scripts/check-payload }
+- {**forge.md shall name the two kinds in priority order — the functional video whenever the change has user-visible behaviour, and the terminal video of the proofs and gates always.** scripts/check-payload }
+- {**forge.md shall require a `## Demo` section at the top of the description, one line per video naming the criterion it shows.** scripts/check-payload }
+- {**record-work's SKILL.md shall point at the proof video before the push question.** scripts/check-payload }
+- {**build-and-check shall tell the agent to use the project's own recording recipe, and where the project has none, to add one.** scripts/check-payload }
+- {**present-work shall name the proof videos among the evidence.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 

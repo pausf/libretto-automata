@@ -4,7 +4,7 @@ description: "Trigger: a task is finished and needs reporting; summarising what 
 license: MIT
 metadata:
   author: pausf
-  version: "1.2"
+  version: "1.3"
 ---
 
 ## What this does
@@ -27,7 +27,8 @@ where an unobserved result becomes a lie.
   spec called it "relative discounts" the report says relative discounts, not
   `DiscountPolicy`. A report that only makes sense to whoever wrote it has not
   reported anything.
-- **where the evidence is** — the run, the test, the commit. Named, not described.
+- **where the evidence is** — the run, the test, the commit, and the proof videos phase 6
+  recorded, each with the criterion it shows. Named, not described.
 - **what was deliberately left out, and the condition that brings it back.**
 
 And when `skills/review-work/` ran in the seam before this phase, a fourth: **the

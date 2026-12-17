@@ -370,3 +370,9 @@ fan-out.md's "same shape as step 4" pointed at a step only SKILL.md has. Fixed: 
 
 ## 2026-10-23 · trim-skill-reading-cost · 6→7
 The Approach and box 2 said status and next "name queue.md", but the decision log, and the code, changed no command. Fixed: the Approach and the box wording now match the code.
+
+## 2026-12-17 · add-proof-video · 6→7
+Box 4 was ticked with the dogfood videos and their ffprobe output outside the tree and named nowhere a reviewer could read. Fixed: the report names their paths and the ffprobe lines.
+
+## 2026-12-17 · add-proof-video · 6→7
+The tape types `source '<tmp>/setup.sh'`, which breaks on a TMPDIR holding a quote. Fixed: proof record refuses such a temp directory, naming TMPDIR.

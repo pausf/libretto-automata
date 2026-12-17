@@ -93,6 +93,24 @@ Never pipe a gate into `head` when the exit code matters: the pipeline reports t
 command's status, so a failure reads as success. Redirect to a file, check `$?`, read
 the file.
 
+## Proof videos — this repository's recipe
+
+No request goes out without them (`skills/record-work/forge.md`). Here both are terminal
+recordings, made with this repository's own binary and `vhs` (`brew install vhs`):
+
+```bash
+go build -o /tmp/libretto ./cmd/libretto     # the code under review, not the installed one
+# functional: the feature's own commands doing what the criteria say
+/tmp/libretto proof record --out functional.mp4 -- /tmp/libretto <the commands the change touches>
+# terminal: the six gates, chained so the first red ends the video
+/tmp/libretto proof record --out gates.mp4 -- bash -c 'gofmt -l . && go vet ./... && go test ./... -count=1 && scripts/check-payload && skills/record-work/spec-drift --self-test && skills/record-work/spec-drift --anchors'
+/tmp/libretto proof host functional.gif functional.mp4 gates.gif gates.mp4   # markdown for ## Demo
+```
+
+The panel needs a TTY, and `proof record` gives it one: `-- /tmp/libretto` records it
+opening. A change that is only payload prose gets the gates video alone. Keep the videos
+out of the tree — record into a directory outside the checkout.
+
 ## Structure
 
 ```

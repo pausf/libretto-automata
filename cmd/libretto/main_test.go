@@ -480,3 +480,15 @@ func TestHelpNamesJSON(t *testing.T) {
 	}
 	t.Fatalf("help has no --json line:\n%s", stderr)
 }
+
+func TestHelpNamesProof(t *testing.T) {
+	_, stderr, err := capture(t, func() error { usage(); return nil })
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"proof record", "proof host"} {
+		if !strings.Contains(stderr, want) {
+			t.Errorf("help does not list %q:\n%s", want, stderr)
+		}
+	}
+}

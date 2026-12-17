@@ -228,6 +228,8 @@ func run(args []string) error {
 		return queue(os.Stdout, os.Stderr, args[1:], projectDir, execGit(projectDir))
 	case "wiki":
 		return wiki(os.Stdout, projectDir, args[1:])
+	case "proof":
+		return proof(os.Stdout, os.Stderr, args[1:], projectDir)
 	default:
 		usage()
 		return fmt.Errorf("unknown command %q", args[0])
@@ -1382,6 +1384,8 @@ func usage() {
   %[2]s wiki          render this project's specs into <specs-dir>/README.md
   %[2]s wiki --html   the same specs as a self-contained viewer, <specs-dir>/wiki.html
   %[2]s wiki --open   write the viewer and open it in the default browser
+  %[2]s proof record --out <file>.mp4 -- <cmd…>   record a terminal run as mp4 + gif (needs vhs)
+  %[2]s proof host <file…>   upload to the forge's libretto-proof store; print markdown for the request
 
   --claude              Claude Code (the default) · ~/.claude or <dir>/.claude
   --codex               Codex CLI, skills only · ~/.agents or <dir>/.agents

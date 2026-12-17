@@ -240,6 +240,16 @@ Installing this repository gives a working flow on a machine that has nothing el
 **Every skill is self-sufficient once installed.** A skill that only works inside this
 repository is a skill that works for nobody.
 
+- **No request leaves phase 8 without a proof video** (`add-proof-video`, 2026-12-17).
+  `record-work`'s `forge.md` holds the rule: a functional video of the change doing what
+  its criteria say whenever it has user-visible behaviour, and a terminal video of its
+  proofs and gates always; the description opens with a `## Demo` section, one line per
+  video naming the criterion it shows. No video, no request — opened or updated — and
+  under `/libretto-attacca` it is the same stop as a failing gate. `build-and-check`
+  records them with the project's own recipe, adding one where the project has none;
+  `present-work` names them as evidence. `libretto proof record` and `proof host` make
+  it two commands (see `cli`).
+
 ## Scope boundaries
 
 **In:** skills, agents, commands, the drift-detection tooling, the vendored
@@ -650,6 +660,35 @@ capability's `Governs:` claimed it. A path nobody owns is a path where drift is 
 finding, which is the sentence the `readme` capability was created to answer about `README.md`.
 
 ## Prior decisions
+
+- **No request without a proof video** (Pau, 2026-12-17). A request opened or updated by
+  the flow carries a functional video when the change has user-visible behaviour, and a
+  terminal video of its proofs and gates always. Missing → the request is not opened or
+  updated, and the agent names what is missing. Reopens if a project's forge cannot hold
+  media at all; then the evidence goes as a linked artifact, never silently omitted.
+- **The recorder is `vhs`, driven by a generated tape** (2026-12-17, assumed). Measured:
+  vhs 2.0.1 renders mp4 + gif in one run; this machine's ffmpeg has no `drawtext`, so a
+  text-to-frames recorder would need a terminal emulator anyway. The command's exit status
+  is read back through a `PROMPT_COMMAND` writing to a temp file, because vhs reports only
+  its own. Ceiling: a command containing a backtick is refused (the tape types it inside a
+  backtick string); a command running past 15 minutes fails the Wait.
+- **Hosting never touches the user's tree.** GitHub: blobs → tree → commit → ref on the
+  orphan branch `libretto-proof`, all through `gh api`; links are blob URLs with
+  `?raw=true`. GitLab: `glab api projects/:id/uploads` with a multipart body via `--input`;
+  its markdown is used as returned. Private-repo links render only for readers with access,
+  which is everyone who can see the request.
+
+**From `add-proof-video`, 2026-12-17 — the assumed answers, each with what changes if wrong:**
+
+- Q: where does the rule live — record-work's SKILL.md, a new sibling, or forge.md? → A: forge.md, which already owns "the request and its description"; one pointer line in SKILL.md's push section (assumed — if wrong, it moves to a `proof.md` sibling with its own "When …, read" line)
+- Q: recorder — vhs, asciinema+agg, or ffmpeg on raw frames? → A: vhs, generating a tape on the fly; brew-installable, writes mp4 and gif in one run, measured working here (vhs 2.0.1) (assumed — ffmpeg here has no drawtext, so rendering text without a terminal emulator is not an option)
+- Q: does `proof record` fail when the recorded command fails? → A: yes, exit non-zero naming the code, files kept — a red video is still evidence, but never of "works" (assumed)
+- Q: for a CLI change, is the functional video the terminal one? → A: no — the functional video records the feature's own commands doing what the criteria say; the gates video is a second recording. Only a change with no runnable surface (docs, prose, a skill) has the gates video alone (assumed — from the cold review's finding 1)
+- Q: how does phase 8 know a request is already open? → A: `gh pr view --json number` / `glab mr view` on the current branch; a non-error answer is an open request (assumed)
+- Q: under /libretto-attacca, what does a missing video do? → A: the same as a failing gate — stop on the branch, no request opened or updated, the report names what is missing; the push consent does not cover a request without proof (assumed)
+- Q: how is "the proofs and the gates" one recording when `proof record` takes one command? → A: one `bash -c '<gate> && <gate> && …'` — or the project's own gate script — so the video shows each in order and stops at the first red (assumed)
+- Q: is Atril in scope? → A: not in this repository. Atril bundles a copy of this payload (`mr-cockpit/resources/libretto`); syncing that copy is Atril's own change, reported in the hand-off (assumed)
+- Q: where on the orphan branch do files go? → A: `<current-branch>/<basename>`, overwritten on re-host (assumed — a hash-named path would grow the branch on every re-run)
 
 - **The finished-and-not-landed signal is the difference between the two scans phase 1
   already runs, never a third command.** A third scan is a third thing to keep in step
@@ -1992,6 +2031,28 @@ repeated trial run is the behavioural check, and it is not a gate.
   Proof: scripts/check-payload
 - **review-spec, review-work and converge shall each say that nothing proceeds until the
   reader's return is read.**
+  Proof: scripts/check-payload
+
+**From `add-proof-video`, 2026-12-17.** Every row below is wiring: it pins a sentence in a skill, never that a session obeys it —
+the same ceiling the bump rows carry. The behavioural check is the trial run after landing.
+
+- **When the flow is about to open a request or push to a branch with an open request,
+  record-work's forge.md shall require a proof video first, and shall say that without
+  one the request is neither opened nor updated.**
+  Proof: scripts/check-payload
+- **forge.md shall name the two kinds in priority order — the functional video whenever
+  the change has user-visible behaviour, and the terminal video of the proofs and gates
+  always.**
+  Proof: scripts/check-payload
+- **forge.md shall require a `## Demo` section at the top of the description, one line per
+  video naming the criterion it shows.**
+  Proof: scripts/check-payload
+- **record-work's SKILL.md shall point at the proof video before the push question.**
+  Proof: scripts/check-payload
+- **build-and-check shall tell the agent to use the project's own recording recipe, and
+  where the project has none, to add one.**
+  Proof: scripts/check-payload
+- **present-work shall name the proof videos among the evidence.**
   Proof: scripts/check-payload
 
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is

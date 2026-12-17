@@ -393,6 +393,13 @@ else
 fi
 check_wiring skills/record-work/forge.md 'the label rides .gh pr create' 'a bump decided before the request rides gh pr create --label'
 check_wiring skills/write-spec/SKILL.md 'a leading .!. excludes' 'write-spec names the Governs: exclusion'
+# add-proof-video: no request leaves phase 8 without a video showing the change works.
+check_wiring skills/record-work/forge.md 'neither opened nor updated' 'a request is neither opened nor updated without a proof video'
+check_wiring skills/record-work/forge.md 'functional video.*first' 'the two proof videos, functional first'
+check_wiring skills/record-work/forge.md '## Demo' 'the description opens with a Demo section'
+check_wiring skills/record-work/SKILL.md 'proof video' 'record-work points at the proof video'
+check_wiring skills/build-and-check/SKILL.md 'has none, add one to the file its agents read' 'build-and-check uses or adds the project recording recipe'
+check_wiring skills/present-work/SKILL.md 'proof videos' 'present-work names the proof videos as evidence'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'
