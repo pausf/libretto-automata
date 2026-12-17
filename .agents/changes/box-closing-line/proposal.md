@@ -42,13 +42,17 @@ marks), so the conditional half of the ask does not fire: no validator is added.
 ## Outcomes
 
 1. `write-tasks` shows one closed box with its closing line, where the box's shape is
-   defined, and names the two fields.
+   defined, and names the two fields and the three forms `Mutation:` takes — a score with
+   each survivor's justification, a score with `no survivor`, and `not run — <why>`.
+   Its "record three things" paragraph says the closing line is where the evidence is.
 2. `build-and-check`'s mutation paragraph points at that example for the format.
 
 ## Scope boundaries
 
-**In:** `skills/write-tasks/SKILL.md`, `skills/build-and-check/SKILL.md`,
-`scripts/check-payload`.
+**In:** `skills/write-tasks/SKILL.md` (the shape and the "record three things" paragraph),
+`skills/build-and-check/SKILL.md`, `scripts/check-payload`, and this repository's
+`AGENTS.md`, whose *Mutation* section says "the box's last line" and becomes "the closing
+line under the box".
 
 **Out, named:**
 - a parser or validator for closing lines — nothing reads them; the ask's own condition
@@ -71,9 +75,14 @@ marks), so the conditional half of the ask does not fire: no validator is added.
 
 ## Verification criteria
 
-- The `write-tasks` skill **shall** show, inside the fence where it defines a box, one
-  closed box followed by an indented closing line carrying `Evidence:` and `Mutation:` with
-  a score written `<pct>% (<killed>/<killed+survived>, floor <n>)`.
+- The `write-tasks` skill **shall** show a `- [x]` box line immediately followed by a line
+  indented two spaces that opens with `Evidence:` and carries `Mutation:` with a score
+  written `<pct>% (<killed>/<killed+survived>, floor <n>)`. **Ceiling named:** the
+  multiline row pins those two lines together; it does not pin that they sit inside the
+  shape's fence.
+  Proof: scripts/check-payload
+- The `write-tasks` skill **shall** name the `Mutation: not run — <why>` form for a box
+  that touched no logic, and `no survivor` for a score with nothing to justify.
   Proof: scripts/check-payload
 - The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format
   where it says a survivor is justified on that line.
@@ -100,9 +109,13 @@ Insert a closed box and its indented closing line as the fence's first entry:
   Evidence: make gates green; TestFieldRoundTrips red, then green · Mutation: 91.67% (11/12, floor 80), field.go:40 log string, equivalent
 ```
 
-Then name the fields in two sentences after the fence. build-and-check's sentence gains
-"— its format is the example in `skills/write-tasks/`". Rows pin `Mutation: [0-9.]+% \(` in
-write-tasks and the pointer in build-and-check.
+Then name the fields and the three `Mutation:` forms in sentences after the fence, and
+make the "record three things" paragraph say the evidence is that closing line.
+build-and-check's sentence gains "— its format is the example in `skills/write-tasks/`".
+AGENTS.md's "the box's last line" becomes "the closing line under the box". Rows: one
+multiline `rg -U` check pinning `- [x]` then `  Evidence: … Mutation: <pct>% (<k>/<n>,
+floor <f>)`; one each for `Mutation: not run` and `no survivor` in write-tasks; one for the
+pointer in build-and-check.
 
 ### The alternatives it beat
 
@@ -115,7 +128,7 @@ write-tasks and the pointer in build-and-check.
 
 | Risk | Caught by |
 |---|---|
-| the example's indented line reads as a box to `libretto loop` | it carries no `[ ]`; loop counts `- [ ]` lines only |
+| the example's indented line reads as a box to `libretto loop` | loop matches a box at any indentation, but this line carries no `[ ]` or `[x]` |
 
 ### Validation and rollback
 
@@ -123,5 +136,5 @@ Rows written and seen red before the prose. Rollback: one revert.
 
 ## Checklist
 
-- [ ] the closed-box example and its fields in write-tasks, build-and-check pointing at it, rows seen red first · Closes: both criteria above
+- [ ] the closed-box example, its fields and forms in write-tasks, build-and-check and AGENTS.md pointing at it, rows seen red first · Closes: all three criteria above
 - [ ] land the delta onto payload · waits on box 1
