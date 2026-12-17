@@ -183,5 +183,6 @@ Tests seen red before `playbook.go`. Rollback: one revert.
 
 - [x] the Go playbook, `libretto playbook` merging and refusing, Libretto's AGENTS.md naming it · Closes: TestPlaybookMergesAgentsOverrides, TestPlaybookRefusesAMissingOne, TestPlaybookWithoutALine, TestRepoPlaybookResolves
 - [x] the typescript-pnpm, rust and python playbooks, and `init` suggesting one by language · waits on box 1 · Closes: TestShippedPlaybooksDefineEveryKey, TestInitSuggestsAPlaybook
+  make mutate on the branch's changed Go lines (playbook.go, init.go): 100.00% (13/13), no survivor
 - [x] build-and-check, review-work and forge.md read the playbook, with their check-payload rows · waits on box 1 · Closes: the three scripts/check-payload criteria above
 - [ ] land the deltas onto payload and cli · waits on boxes 1–3
