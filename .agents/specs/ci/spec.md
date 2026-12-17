@@ -1,6 +1,6 @@
 # Continuous Integration
 
-Governs: .github/** Makefile cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go
+Governs: .github/** Makefile scripts/mutate cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go
 
 The six gates, run by a machine that is not the author's, before a request can merge.
 
@@ -34,6 +34,14 @@ skills/record-work/spec-drift --anchors
 - **A request cannot merge until the workflow is green** — that last part is a branch
   protection setting in the repository, not a file, and this change cannot make it
   true. It is named here so it is not mistaken for done.
+
+### `make mutate` holds a change's logic to a mutation floor, and is not a gate
+
+`make mutate` runs `scripts/mutate`: gremlins v0.9.2 over the non-test Go files changed
+since the merge-base with `main`, only their changed lines, one call per package, each held
+to the floor `MUTATE_FLOOR` (default 80, gremlins' test efficacy — killed over killed plus
+lived). `make mutate FILES="a.go b.go"` mutates those files whole. `make test` and `make
+gates` do not run it, and neither does the workflow (`mutation-testing`, 2026-12-17).
 
 ### `--anchors` is a merge gate, and that is the point
 
@@ -202,6 +210,25 @@ before it can merge**.
   workflow, and a `Proof:` may cite a test wherever the test can honestly live.
 
 ## Prior decisions
+
+- **Mutation stays out of the six gates and out of CI** (`mutation-testing`, assumed,
+  2026-12-17): it is scoped to a branch's diff, needs the merge-base, and takes minutes per
+  package — about forty seconds per mutant on a whole `cmd/libretto` run.
+- **The mutation floor is not the coverage threshold refused below.** That decision refuses
+  a repository-wide number in the six gates, because a number to defend produces tests that
+  move it. The floor is held per change, on the lines the change touched, in phase 6 — and a
+  mutant survives exactly when no test would fail, so the only way to move it is a test that
+  checks something. The six stay six.
+- **gremlins v0.9.2 through `env GOTOOLCHAIN=auto go run …@v0.9.2`, floor 80%** (measured
+  2026-12-17 on a6151ef: `cmd/libretto/lessons.go` 80.00%, `internal/link` 82.80%,
+  `internal/link/own.go` 80.00%). No `go.mod` change; the tool's build needs Go ≥ 1.27, the
+  tests run on the PATH `go`. Rejected: zimmski/go-mutesting (last release 2021),
+  avito-tech/go-mutesting (no diff mode, no threshold exit). gremlins matches `-E` against
+  the path relative to the package it was given and walks subdirectories, so the script
+  excludes `/` and each sibling by `^name\.go$`. A run gremlins reports as "No mutant was
+  tested." passes even if a later version fails 0/0 on the floor.
+- **`scripts/mutate` is ci's** (from the cold read): ci contracts its behaviour, so it
+  leaves payload's `Governs: scripts/**` by an exclusion.
 
 - **`push` narrowed to `main`, rather than firing on every branch.** The original read
   "on every push and every pull request", which sounds like more safety and bought none:
@@ -422,3 +449,22 @@ checks: ["gates", "label"]   pr_required: true   strict: false   admins_enforced
   name ci's spec and not cli's. Ceiling named: the self-test proves the rule on a fixture;
   this repository's case was observed once, at landing, with the worktree's spec-drift.
   Proof: skills/record-work/spec-drift --self-test
+
+**From `mutation-testing`, 2026-12-17.** Every gremlins call is a fake that records its
+arguments; the real tool's behaviour was observed and recorded under Prior decisions.
+
+- **When Go files changed since the merge-base with `main`, `make mutate` shall call
+  gremlins once per changed package with `--diff <merge-base>`, `--threshold-efficacy`
+  set to the floor, and an `-E` excluding every other non-test file of that package.**
+  Proof: cmd/libretto/gates_test.go TestMakeMutateTargetsChangedPackages
+- **Where files are named, `make mutate` shall mutate those files whole, without `--diff`;
+  a `_test.go` file, changed or named, shall never be targeted; with no Go change it shall
+  say so and exit 0.**
+  Proof: cmd/libretto/gates_test.go TestMakeMutateTargetsChangedPackages
+- **If a package has no mutant on the changed lines, then `make mutate` shall pass it.**
+  Proof: cmd/libretto/gates_test.go TestMakeMutatePassesAPackageWithNoMutant
+- **If gremlins fails for any package, then `make mutate` shall still run the remaining
+  packages and exit non-zero.**
+  Proof: cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor
+- **The `test` and `gates` targets shall not run mutation.**
+  Proof: cmd/libretto/gates_test.go TestMakeMutateStaysOutOfTest

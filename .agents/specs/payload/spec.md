@@ -1,6 +1,6 @@
 # Payload
 
-Governs: skills/** commands/** agents/** scripts/** THIRD-PARTY.md licenses/**
+Governs: skills/** commands/** agents/** scripts/** !scripts/mutate THIRD-PARTY.md licenses/**
 
 The reason the project exists. Everything else is delivery.
 
@@ -248,6 +248,15 @@ repository is a skill that works for nobody.
   says `proof host` deletes what it hosted, so videos are recorded outside the repository.
   `build-and-check` commits the change folder before anything else touches it and keeps
   `.agents/user-map.md` true; `write-spec` reads the map for a change a user can see.
+
+- **Logic is held to a mutation floor** (`mutation-testing`, 2026-12-17). For a change that
+  touches code the project's mutation tool can mutate, `build-and-check` runs the project's
+  mutation command — declared in its `AGENTS.md` beside the test command, with a floor — on
+  the touched files only; every survivor is killed by a better test or justified in one line
+  on the closing line of the box that ran it; a score under the floor leaves the box open.
+  Docs, config, prose and the trivial lane skip it; a project with no command says so and is
+  offered one. `forge.md` puts the run in the terminal video; the `work-reviewer` re-runs it
+  and reports an unhandled survivor or a score under the floor.
 
 - **No request leaves phase 8 without a proof video** (`add-proof-video`, 2026-12-17).
   `record-work`'s `forge.md` holds the rule: a functional video of the change doing what
@@ -679,6 +688,11 @@ finding, which is the sentence the `readme` capability was created to answer abo
   `Resolved:` and `Check:` lines and changes nothing else.
 - **The user map is prose kept by the flow, with no check** (assumed, 2026-12-17): which
   change is user-visible is a reading, not a path match, and a guess would be noise.
+- **Mutation testing is a per-change gate on touched logic, not a repository gate**
+  (`mutation-testing`, assumed, 2026-12-17). "Logic" is what the project's mutation tool
+  can mutate; a script or a Makefile it cannot read is proven by its tests. The project
+  names its mutation command and floor in its `AGENTS.md`; the payload names no tool,
+  because which tool is a property of the language.
 
 - **No request without a proof video** (Pau, 2026-12-17). A request opened or updated by
   the flow carries a functional video when the change has user-visible behaviour, and a
@@ -2095,6 +2109,26 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
   user can see.**
   Proof: scripts/check-payload
 - **write-spec shall read `.agents/user-map.md` for a change a user can see.**
+  Proof: scripts/check-payload
+
+**From `mutation-testing`, 2026-12-17.** Wiring again: each row pins a sentence.
+
+- **build-and-check shall require the project's mutation command, run on the touched files
+  only, for a change that touches logic.**
+  Proof: scripts/check-payload
+- **build-and-check shall require every surviving mutant to be killed by a better test or
+  justified in one line on the closing line of the box that ran it, and a score at or above
+  the project's floor.**
+  Proof: scripts/check-payload
+- **build-and-check shall name when mutation is skipped: docs, config, prose, the trivial
+  lane, and a project that declares no mutation command.**
+  Proof: scripts/check-payload
+- **forge.md shall put the mutation run in the terminal video where the project declares
+  one.**
+  Proof: scripts/check-payload
+- **The work-reviewer shall re-run the mutation command on the touched files itself, and
+  report as a finding a survivor neither killed nor justified on its box, or a score under
+  the floor.**
   Proof: scripts/check-payload
 
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is

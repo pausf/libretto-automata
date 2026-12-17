@@ -5,7 +5,7 @@
 | Capability | Governs | What it promises |
 |---|---|---|
 | [agent-models](agent-models/spec.md) | `internal/agentmodel/**` | Choose which model each payload agent runs on, and how hard that model thinks, so the work that is pattern-matching over prose stops being billed at the rate of the work that is not. |
-| [ci](ci/spec.md) | `.github/** Makefile cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go` | The six gates, run by a machine that is not the author's, before a request can merge. |
+| [ci](ci/spec.md) | `.github/** Makefile scripts/mutate cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go` | The six gates, run by a machine that is not the author's, before a request can merge. |
 | [cli](cli/spec.md) | `cmd/libretto/** install.sh !cmd/libretto/readme_test.go !cmd/libretto/release_workflow_test.go !cmd/libretto/label_workflow_test.go !cmd/libretto/gates_test.go` | The command surface. |
 | [contributing](contributing/spec.md) | `CONTRIBUTING.md` | The contributor's door. |
 | [distribution](distribution/spec.md) | `internal/dist/**` | Finding the payload an installed copy links from, and asking for a newer one. |
@@ -13,7 +13,7 @@
 | [linking](linking/spec.md) | `internal/link/plan.go internal/link/apply.go internal/link/plan_test.go internal/link/apply_test.go` | The only code in the program that writes. |
 | [ownership](ownership/spec.md) | `internal/link/own.go internal/link/own_test.go` | Deciding whether an entry in a target directory belongs to this repository — a symlink by its destination, a generated file by a marker it carries. |
 | [panel](panel/spec.md) | `internal/ui/**` | The interactive surface: logo, palette, layout, menu. |
-| [payload](payload/spec.md) | `skills/** commands/** agents/** scripts/** THIRD-PARTY.md licenses/**` | The reason the project exists. |
+| [payload](payload/spec.md) | `skills/** commands/** agents/** scripts/** !scripts/mutate THIRD-PARTY.md licenses/**` | The reason the project exists. |
 | [readme](readme/spec.md) | `README.md cmd/libretto/readme_test.go` | The front door. |
 | [repo-sync](repo-sync/spec.md) | `internal/repo/**` | Getting the repository the tool lives in, refreshing it, deciding when the compiled binary has been invalidated by what arrived, and knowing whether a newer release exists. |
 | [review-project](review-project/spec.md) | `skills/review-project/** skills/review-security/** skills/review-design/** skills/review-reliability/** skills/review-tests/** agents/review-lens-security.md agents/review-lens-design.md agents/review-lens-reliability.md agents/review-lens-tests.md agents/review-lens-intent.md commands/libretto-review.md` | Review somebody else's PR/MR without disturbing your own state. |
@@ -84,7 +84,7 @@ Choose which model each payload agent runs on, and how hard that model thinks, s
 
 The six gates, run by a machine that is not the author's, before a request can merge.
 
-**Governs** `.github/** Makefile cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go`
+**Governs** `.github/** Makefile scripts/mutate cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go`
 
 - {**the `gofmt` step fails on an unformatted file**, rather than passing because `gofmt -l` exits zero cmd/libretto/gates_test.go TestGofmtStepFailsOnUnformattedOutput}
 - {**every gate named in `AGENTS.md` appears in the workflow**, so the two cannot drift apart silently cmd/libretto/gates_test.go TestWorkflowRunsEveryGateAgentsNames}
@@ -112,6 +112,11 @@ The six gates, run by a machine that is not the author's, before a request can m
 - {the workflow never checks out contributor code cmd/libretto/label_workflow_test.go TestLabelWorkflowNeedsNoCheckout}
 - {no `run:` script expands a label inline cmd/libretto/label_workflow_test.go TestLabelWorkflowNeverExpandsUntrustedTextInsideAScript}
 - {**When** `cmd/libretto/gates_test.go` is staged alone, spec-drift's default mode **shall** name ci's spec and not cli's. Ceiling named: the self-test proves the rule on a fixture; this repository's case was observed once, at landing, with the worktree's spec-drift. skills/record-work/spec-drift --self-test}
+- {**When Go files changed since the merge-base with `main`, `make mutate` shall call gremlins once per changed package with `--diff <merge-base>`, `--threshold-efficacy` set to the floor, and an `-E` excluding every other non-test file of that package.** cmd/libretto/gates_test.go TestMakeMutateTargetsChangedPackages}
+- {**Where files are named, `make mutate` shall mutate those files whole, without `--diff`; a `_test.go` file, changed or named, shall never be targeted; with no Go change it shall say so and exit 0.** cmd/libretto/gates_test.go TestMakeMutateTargetsChangedPackages}
+- {**If a package has no mutant on the changed lines, then `make mutate` shall pass it.** cmd/libretto/gates_test.go TestMakeMutatePassesAPackageWithNoMutant}
+- {**If gremlins fails for any package, then `make mutate` shall still run the remaining packages and exit non-zero.** cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor}
+- {**The `test` and `gates` targets shall not run mutation.** cmd/libretto/gates_test.go TestMakeMutateStaysOutOfTest}
 
 [full spec](ci/spec.md)
 
@@ -780,7 +785,7 @@ The interactive surface: logo, palette, layout, menu. The part of this project w
 
 The reason the project exists. Everything else is delivery. The flow itself — its eight phases and its reasoning — is [docs/FLOW.md](../../../docs/FLOW.md). This spec is the contract the payload's *artifacts* have to satisfy.
 
-**Governs** `skills/** commands/** agents/** scripts/** THIRD-PARTY.md licenses/**`
+**Governs** `skills/** commands/** agents/** scripts/** !scripts/mutate THIRD-PARTY.md licenses/**`
 
 - {**When** a change folder's checklist — `proposal.md`'s `## Checklist`, else `tasks.md`, else `plan.md` — holds at least one box and none of those boxes open, phase 1 **shall** report that change as finished and not landed, naming it — and the status command **shall** carry the same report by delegating to that scan. **Where** the folder holds no checklist box, it **shall not** be reported that way: a captured idea is not an unlanded change. The plan skill **shall** state that a `Durable decisions:` line is a claim about whether the list is empty and not the list itself. **Ceiling named:** the gate proves each mandate is *present* in its file, never that a session obeyed it — that is behaviour, checked by running it, and it surfaces in the 6→7 review or not at all. scripts/check-payload }
 - {**If** a staged commit deletes a change's `plan.md` and no capability spec's *Prior decisions* section differs between `HEAD` and the index, **then** `spec-drift` **shall** fail and name the change being landed — **where** the deleted plan declared `Durable decisions: none`, it **shall** pass instead. **When** no such deletion is staged, it **shall** report nothing and **shall not** fail. Driven through real temporary repositories, because a fixture made of strings would prove the awk and not the git plumbing, and the plumbing is where a gate goes silent — which reads as green. The three old-layout cases kept their expected exit codes, unedited, when the change document arrived. skills/record-work/spec-drift --self-test}
@@ -927,6 +932,11 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**build-and-check shall commit the change folder before anything else touches it.** scripts/check-payload }
 - {**build-and-check shall update `.agents/user-map.md` in the same commit as a change a user can see.** scripts/check-payload }
 - {**write-spec shall read `.agents/user-map.md` for a change a user can see.** scripts/check-payload }
+- {**build-and-check shall require the project's mutation command, run on the touched files only, for a change that touches logic.** scripts/check-payload }
+- {**build-and-check shall require every surviving mutant to be killed by a better test or justified in one line on the closing line of the box that ran it, and a score at or above the project's floor.** scripts/check-payload }
+- {**build-and-check shall name when mutation is skipped: docs, config, prose, the trivial lane, and a project that declares no mutation command.** scripts/check-payload }
+- {**forge.md shall put the mutation run in the terminal video where the project declares one.** scripts/check-payload }
+- {**The work-reviewer shall re-run the mutation command on the touched files itself, and report as a finding a survivor neither killed nor justified on its box, or a score under the floor.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 
