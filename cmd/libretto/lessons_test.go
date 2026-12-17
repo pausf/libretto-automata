@@ -100,14 +100,14 @@ func TestLessonsReadsTheEdgesOfAnEntry(t *testing.T) {
 	dir := landInit(t)
 	writeLand(t, dir, "x_test.go", "func TestX(t *testing.T) {}\n")
 	writeLand(t, dir, ".agents/lessons.md", ledgerHead+
-		"## 2026-12-18 · wrapped · build-and-check\nSaid: a\nDid: b\nResolved: 2026-12-18 · not worth a check:\n  one-off\n\n"+
+		"## 2026-12-18 · wrapped · build-and-check\nSaid: a\nDid: b\nResolved: 2026-12-18 · a flow\n  defect, proposed against write-spec\n\n"+
 		"## 2026-12-18 · fileonly · build-and-check\nSaid: c\nDid: d\nResolved: 2026-12-18 · hard rule\nCheck: x_test.go\n\n"+
 		"## "+lessonsCheckSince+" · cutoff · build-and-check\nSaid: e\nDid: f\nResolved: "+lessonsCheckSince+" · convention\n")
 	out, err := runLessons(t, dir)
 	if err != nil {
 		t.Fatalf("lessons: %v\n%s", err, out)
 	}
-	if !strings.Contains(out, "lessons: 0 open · 1 one-off · 0 flow defect · 1 checked · 1 debt · 0 broken · 0 legacy prose") {
+	if !strings.Contains(out, "lessons: 0 open · 0 one-off · 1 flow defect · 1 checked · 1 debt · 0 broken · 0 legacy prose") {
 		t.Errorf("counts:\n%s", out)
 	}
 	if !strings.Contains(out, "DEBT    "+lessonsCheckSince+" · cutoff") {
