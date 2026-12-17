@@ -4,7 +4,7 @@ description: "Trigger: a checklist exists and a task is ready to implement; writ
 license: MIT
 metadata:
   author: pausf
-  version: "1.2"
+  version: "1.3"
 ---
 
 ## What this does
@@ -62,6 +62,12 @@ git branch --show-current
 git checkout -b <type>/<description> <base>
 ```
 
+**And the change folder is committed before anything else touches it.** Phase 1 commits
+`proposal.md`; if this phase finds `.agents/changes/<change>/` untracked, commit it now,
+before the first edit to code. A folder HEAD has never seen is one `rm` away from gone with
+nothing to recover it from — that happened, and only `libretto land` noticed, at the very
+end. `libretto guard`, where installed, refuses that `rm`.
+
 Not before the first commit — before the first **write**. The two look
 interchangeable and are not: `git checkout -b` carries uncommitted work along, so
 editing on the base branch and branching at commit time appears to work, and keeps
@@ -111,7 +117,13 @@ the project's own recording recipe — its run skill, `CLAUDE.md` or `AGENTS.md`
 to screen-record its app: CDP `Page.startScreencast` frames into ffmpeg for Electron or
 a web page, `adb shell screenrecord` for Android, `libretto proof record` for a CLI or
 TUI. Where the project has none, add one to the file its agents read, in the same
-change — the next change needs it too.
+change — the next change needs it too. Record into a temporary directory, never inside
+the repository: `libretto proof host` deletes what it uploads.
+
+**Keep the user map true.** `.agents/user-map.md` lists every screen or command a user can
+reach, how to get there and what is on it. A change a user can see updates its rows in the
+same commit; a project without one gets it from `libretto init`, or by hand in the same
+shape.
 
 **Proportion is about how many, never about how honest.** A test that exists is never
 weakened, skipped, deleted or wrapped in a false condition to get a green run. When

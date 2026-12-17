@@ -4,7 +4,7 @@ description: "Trigger: a task has been read and needs a specification; writing o
 license: MIT
 metadata:
   author: pausf
-  version: "2.2"
+  version: "2.3"
 ---
 
 ## What this does
@@ -124,6 +124,9 @@ So read the code first. Specifically:
 - the conventions actually in use — naming, layout, error shape, test style
 - what will break if this change is naive
 - whether a decision recorded elsewhere already settles part of this
+- **for a change a user can see, `.agents/user-map.md`** — the screens or commands it
+  touches, how a user reaches them and what is already on them. Outcomes written from the
+  user's side name the place on the map they change
 
 Read the code inline — a research sub-agent for a change you can hold in your head is a
 round trip for nothing. **The writing stays here too.** The session that read the code and

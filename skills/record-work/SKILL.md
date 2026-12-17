@@ -4,7 +4,7 @@ description: "Trigger: a task is finished and needs committing; writing a commit
 license: MIT
 metadata:
   author: pausf
-  version: "1.9"
+  version: "1.10"
 ---
 
 ## What this does
@@ -115,6 +115,14 @@ run `libretto wiki` before the landing commit**, so the refreshed index rides th
 same commit as the delta that changed it — a generated view left behind by a landing
 is drift wearing a marker comment. Where the binary is absent, say the wiki may be
 stale and continue; a missing convenience never blocks a landing.
+
+**Before the landing, spend this change's own lessons.** Read the entries
+`.agents/lessons.md` gained during this change and ask whether each needs a check: one
+that repeats an earlier entry, or states a hard rule, lands its check in this change — a
+test, a lint rule, a hook or a CLI refusal — with a `Check: <path> [<test>]` line under
+the entry; the rest wait for `retro`. Where `libretto` is on PATH, `libretto lessons
+--check` names every entry resolved as prose. A correction spent as a sentence is paid
+again the next time an agent skips the sentence.
 
 **Where `libretto` is on PATH, run `libretto land` before the landing commit** — after
 everything, including the refreshed wiki, is staged; it verifies the staged index. On a

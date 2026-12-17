@@ -299,5 +299,5 @@ long descriptions.
 - [x] `libretto lessons [--check]`, this repo's ledger entry for today's failure · waits on box 1 · Closes: TestLessonsFlagsProseOnlyAsDebt, TestLessonsCheckMustResolve, TestRepoLedgerHasNoDebt
 - [x] `libretto init` scaffolds `.agents/user-map.md`; this repo's own user map · Closes: TestInitScaffoldsUserMap
 - [x] `proof host` deletes what it hosted, `--keep` · Closes: TestProofHostDeletesWhatItHosted, TestProofHostKeepsEverythingOnFailure
-- [ ] payload prose and check-payload rows (spec-payload.md) · waits on boxes 1–5 · Closes: every row of spec-payload.md
+- [x] payload prose and check-payload rows (spec-payload.md) · waits on boxes 1–5 · Closes: every row of spec-payload.md
 - [ ] usage, AGENTS.md, STATE.md; land the deltas onto cli and payload · waits on boxes 1–6

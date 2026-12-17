@@ -400,6 +400,18 @@ check_wiring skills/record-work/forge.md '## Demo' 'the description opens with a
 check_wiring skills/record-work/SKILL.md 'proof video' 'record-work points at the proof video'
 check_wiring skills/build-and-check/SKILL.md 'has none, add one to the file its agents read' 'build-and-check uses or adds the project recording recipe'
 check_wiring skills/present-work/SKILL.md 'proof videos' 'present-work names the proof videos as evidence'
+# enforce-checks: a correction that recurs or is a hard rule is spent as a check, the
+# Demo rule is enforced by a hook, and the flow keeps a user map.
+check_wiring skills/retro/SKILL.md 'recurs or states a hard rule is spent as a check' 'retro spends a recurring or hard-rule lesson as a check'
+check_wiring skills/retro/SKILL.md 'libretto lessons --check' 'retro names the lessons debt report'
+check_wiring skills/record-work/SKILL.md 'spend this change.s own lessons' 'record-work spends the change lessons before the landing'
+check_wiring skills/record-work/forge.md 'libretto guard$' 'forge.md names the guard hook'
+check_wiring skills/record-work/forge.md 'install. adds a Claude Code PreToolUse hook' 'forge.md names libretto guard install as the enforcement'
+check_wiring skills/record-work/forge.md 'deletes the files it hosted' 'forge.md says proof host deletes what it hosted'
+check_wiring skills/record-work/forge.md 'never inside$' 'forge.md records videos outside the repository'
+check_wiring skills/build-and-check/SKILL.md 'change folder is committed before anything else touches it' 'build-and-check commits the change folder first'
+check_wiring skills/build-and-check/SKILL.md 'same commit; a project without one gets it' 'build-and-check keeps the user map in the same commit'
+check_wiring skills/write-spec/SKILL.md 'for a change a user can see, .\.agents/user-map\.md' 'write-spec reads the user map'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'

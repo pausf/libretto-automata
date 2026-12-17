@@ -198,6 +198,16 @@ video, not the tool.
 **The description opens with a `## Demo` section**: the videos first, one line under each
 naming the criterion it shows. Then the rest of the description below.
 
+**`proof host` deletes the files it hosted** once every upload succeeded — the copy that
+matters is on the forge — so record into a temporary directory (`$TMPDIR`), never inside
+the repository; `--keep` keeps them, and a failed upload deletes nothing and names the file.
+
+**Where the guard is installed, this rule is enforced, not only stated.** `libretto guard
+install` adds a Claude Code PreToolUse hook that refuses `gh pr create` / `glab mr create`
+without a `## Demo` section linking a video, an edit that drops it, and a push to a branch
+whose open request lacks it. It is the user's to install; a refusal from it is this rule
+arriving, never a reason to route around it.
+
 **No video, no request.** Say which video is missing and why — no recipe, the app would not
 start, the recorder failed — and stop on the branch. Under `/libretto-attacca` this is the
 same stop as a failing gate: the push consent never covered a request without proof.
