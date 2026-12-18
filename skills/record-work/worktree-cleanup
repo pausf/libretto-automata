@@ -28,14 +28,16 @@ orca_knows() {  # $1: path — asks Orca about that one path; its list is capped
 }
 
 cleanup() {
-  local base=$1 ref=$2 current path branch removed_git=0 status=0
+  local base=$1 ref=$2 current path branch ahead removed_git=0 status=0
+  git rev-parse --verify --quiet "$base" >/dev/null || { echo "unknown base: $base" >&2; return 2; }
   git rev-parse --verify --quiet "$ref" >/dev/null || { echo "unknown ref: $ref" >&2; return 2; }
   current=$(git rev-parse --show-toplevel)
   while IFS=$'\t' read -r path branch; do
     [ -n "$branch" ] || continue
     [ "$path" = "$current" ] && continue
     [ "$branch" = "$base" ] && continue
-    [ "$(git rev-list --count "$base..$branch")" -gt 0 ] || continue
+    ahead=$(git rev-list --count "$base..$branch") || { status=1; continue; }
+    [ "$ahead" -gt 0 ] || continue
     git merge-base --is-ancestor "$branch" "$ref" || continue
     if [ -n "$(git -C "$path" status --porcelain)" ]; then echo "left $path"; continue; fi
     if orca_knows "$path"; then
@@ -58,7 +60,6 @@ self_test() {
   local t fails=0 out
   t=$(mktemp -d) || return 1
   trap 'rm -rf "$t"' RETURN
-  export ORCA_CLI_COMMAND=false  # forces the git path: the self-test has no Orca
   expect() {  # $1 name, $2 condition (eval'd)
     if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; fails=$((fails + 1)); fi
   }
@@ -79,10 +80,24 @@ self_test() {
     wt unpushed task-unpushed; c unpushed
     wt empty task-empty                        # no commits beyond main
     wt self task-self; c self                  # the one cleanup runs in
-    git -c user.name=t -c user.email=t@t merge -q --no-edit task-safe task-dirty task-self
+    wt stale task-stale; c stale               # unpushed, and its directory goes missing
+    wt viaorca task-orca; c viaorca            # the one the fake Orca knows
+    git -c user.name=t -c user.email=t@t merge -q --no-edit task-safe task-dirty task-self task-orca
     git push -q -u origin feat/x
     git worktree add -q ../on-base main         # a linked worktree on the base branch
+    rm -rf ../stale
   ) >/dev/null 2>&1 || { echo "FAIL  fixture setup"; return 1; }
+  # A fake Orca: knows only viaorca, and removes it the way an older host does, branch and all.
+  cat > "$t/orca" <<'ORCA'
+#!/usr/bin/env bash
+p=${4#path:}
+case "$2" in
+  show) case "$p" in */viaorca) echo '{"ok":true}' ;; *) echo '{"ok":false}'; exit 1 ;; esac ;;
+  rm) git worktree remove "$p" && git branch -qD task-orca ;;
+esac
+ORCA
+  chmod +x "$t/orca"
+  export ORCA_CLI_COMMAND="$t/orca"
   out=$(cd "$t/self" && cleanup main origin/feat/x)
   expect 'the pushed clean worktree is removed'           '[ ! -d "$t/safe" ] && rg -q "^removed .*/safe$" <<< "$out"'
   expect 'a dirty candidate is left and reported'         '[ -d "$t/dirty" ] && rg -q "^left .*/dirty$" <<< "$out"'
@@ -91,7 +106,9 @@ self_test() {
   expect 'the worktree it runs in stays'                  '[ -d "$t/self" ]'
   expect 'the main checkout and a base worktree stay'     '[ -d "$t/repo" ] && [ -d "$t/on-base" ]'
   expect 'branches are kept'                              'git -C "$t/repo" show-ref --verify --quiet refs/heads/task-safe'
-  expect 'prune ran: no stale entry for the removed one'  '! rg -q "/safe " <<< "$(git -C "$t/repo" worktree list)"'
+  expect 'prune ran: the missing worktree is no longer listed' '! rg -q "/stale " <<< "$(git -C "$t/repo" worktree list)"'
+  expect 'Orca removes the path it knows, and a lost branch is reported' '[ ! -d "$t/viaorca" ] && rg -q "^branch-gone task-orca$" <<< "$out"'
+  expect 'an unknown base fails instead of reporting nothing' '! (cd "$t/repo" && cleanup nosuchbase origin/feat/x 2>/dev/null)'
   [ "$fails" -eq 0 ] && echo 'worktree-cleanup: self-test passed'
   return "$fails"
 }

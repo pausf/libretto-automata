@@ -473,3 +473,23 @@ The cleanup section was inserted above return-to-base's closing paragraph, which
 ## 2026-12-18 · route-worktrees-through-orca · 6→7
 Class: nit · always · sticks
 Box 2's commit reworded box 1's visibility sentence without any box naming it. Fixed: box 1's closing line records the reword and why.
+
+## 2026-12-18 · ship-skill-scripts-as-tools · 6→7
+Class: should-fix · always · sticks
+The worktree-cleanup self-test forced the git path, so the `branch-gone` criterion cited a proof that never reached it. Fixed with a fake Orca in the self-test; forced red by deleting the line.
+
+## 2026-12-18 · ship-skill-scripts-as-tools · 6→7
+Class: should-fix · always · sticks
+The "prune ran" case passed with prune replaced by `true`: `git worktree remove` already drops the entry. Now proved on a worktree whose directory went missing; forced red.
+
+## 2026-12-18 · ship-skill-scripts-as-tools · 6→7
+Class: should-fix · rare · sticks
+worktree-cleanup exited 0 on an unknown base, with `rev-list` failing silently per candidate. Now the base is verified (exit 2) and a failed `rev-list` sets a non-zero exit; a self-test case covers it.
+
+## 2026-12-18 · ship-skill-scripts-as-tools · 6→7
+Class: should-fix · always · sticks
+The scan self-test compared output only and never built changes with no checklist. It now checks the exit code and has that case.
+
+## 2026-12-18 · ship-skill-scripts-as-tools · 6→7
+Class: nit · always · sticks
+scan used `sed` against the bash/git/awk/rg constraint. Replaced by a bash read loop.

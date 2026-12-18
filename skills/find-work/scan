@@ -29,17 +29,19 @@ count() {  # $1: ' ' for open boxes, 'xX' for closed ones; prints "<file>:<n>" p
 }
 
 scan() {
-  count ' ' | sed 's/^/open /'
-  count xX | sed 's/^/closed /'
+  local l
+  while read -r l; do echo "open $l"; done < <(count ' ')
+  while read -r l; do echo "closed $l"; done < <(count xX)
 }
 
 self_test() {
   local root fails=0 got want
   root=$(mktemp -d) || return 1
   trap 'rm -rf "$root"' RETURN
-  check() {  # $1 name, $2 expected output
-    got=$(cd "$root" && scan)
-    if [ "$got" = "$2" ]; then echo "ok    $1"
+  check() {  # $1 name, $2 expected output; the exit is always 0
+    local rc
+    got=$(cd "$root" && scan); rc=$?
+    if [ "$got" = "$2" ] && [ "$rc" -eq 0 ]; then echo "ok    $1"
     else echo "FAIL  $1"; printf '  want:\n%s\n  got:\n%s\n' "$2" "$got"; fails=$((fails + 1)); fi
   }
 
@@ -48,6 +50,8 @@ self_test() {
   check 'an empty changes directory prints nothing' ''
 
   mk() { mkdir -p "$root/.agents/changes/$1"; printf '%s\n' "${@:3}" > "$root/.agents/changes/$1/$2"; }
+  mk q-only proposal.md '# q' 'Queued: 2026-12-18'
+  check 'changes with no checklist print nothing' ''
   mk a-mixed proposal.md '# a' '## Task breakdown' '- [ ] not a task, outside the checklist' \
     '## Checklist' '- [x] one' '- [ ] two' '  * [ ] three' '## After' '- [ ] not counted'
   mk b-done proposal.md '# b' '## Checklist' '- [x] one' '- [X] two'
