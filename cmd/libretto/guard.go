@@ -255,6 +255,7 @@ var (
 	proofHeading = regexp.MustCompile(`(?i)^\s*##\s+(?:[^\pL\s]+\s+)?(evidence|demo)\b`)
 	otherHeading = regexp.MustCompile(`^\s*#{1,2}\s`)
 	topItem      = regexp.MustCompile(`^(?:[-*]|\d+\.) `)
+	fence        = regexp.MustCompile("^\\s*```")
 	videoLink    = regexp.MustCompile(`(?i)(\]\(|https?://)[^\s)]*\.(gif|mp4|mov|webm)(\?[^\s)]*)?(\)|\s|$)`)
 )
 
@@ -266,8 +267,16 @@ const evidenceFloor = 4
 func hasProof(body string) bool {
 	section := ""
 	evidence, evidenceVideo, demoVideo := false, false, false
-	items := 0
+	items, fenced := 0, false
 	for _, line := range strings.Split(body, "\n") {
+		// A fenced line is never a heading, an item or a rendered link: command output is evidence too.
+		if fence.MatchString(line) {
+			fenced = !fenced
+			continue
+		}
+		if fenced {
+			continue
+		}
 		if m := proofHeading.FindStringSubmatch(line); m != nil {
 			section = strings.ToLower(m[1])
 			evidence = evidence || section == "evidence"

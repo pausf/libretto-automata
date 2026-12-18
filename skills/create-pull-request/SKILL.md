@@ -160,21 +160,28 @@ Then, in this order: `## Why`, `## What changes`, `## What the invocation answer
 Plain headings. The phase 7 report already holds most of this; the description is that
 report written for somebody who was not there.
 
-## Open it, or update it
+## Open it, or update it — and push in this order
 
-Open:
+**A request already open: update, then push.** The guard on the push reads the open
+request, so the description goes first:
 
 ```
-gh pr create --title "<title>" --body "<description>"
+gh pr edit <n> --body-file <file>            # or: glab mr update <n> --description "<description>"
+git push
+```
+
+**No request yet: push, then open.** The forge cannot open a request on a branch it does not
+have:
+
+```
+git push -u <remote> <branch>
+gh pr create --title "<title>" --body-file <file>
 glab mr create --title "<title>" --description "<description>"
 ```
 
-Update, before the push to its branch:
-
-```
-gh pr edit <n> --body "<description>"
-glab mr update <n> --description "<description>"
-```
+Write the description to a file first and give its absolute path, written out: a guard
+reads the path as typed, so a shell variable in it, or a file the same command creates,
+is a description it cannot see.
 
 **When the bump is decided before the request exists, the label rides `gh pr create`** —
 `gh pr create --label release:<bump>`, never a second `gh pr edit` after it. The user named

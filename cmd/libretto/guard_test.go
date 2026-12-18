@@ -556,3 +556,14 @@ func TestGuardCountsOnlyTopLevelItems(t *testing.T) {
 		}
 	}
 }
+
+func TestGuardReadsAFenceAsPartOfTheSection(t *testing.T) {
+	fenced := "## Evidence\n- ![g](https://x.io/g.gif)\n- go vet output:\n  ```\n# github.com/o/r\n  ```\n- three\n- four\n"
+	if !hasProof(fenced) {
+		t.Error("a fenced # line ended the Evidence section")
+	}
+	short := "## Evidence\n- ![g](https://x.io/g.gif)\n- two\n- three\n```\n- fenced, not an item\n```\n"
+	if hasProof(short) {
+		t.Error("a fenced list line counted as an evidence")
+	}
+}
