@@ -95,7 +95,7 @@ Out, named:
   moved as is from forge.md.
 - Template choice: the first existing of the paths below, in order; in a directory of several,
   the one named `default.md`, else the alphabetically first. Template paths: GitHub `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/*.md`,
-  `docs/pull_request_template.md`, `pull_request_template.md`; GitLab
+  `pull_request_template.md` under `docs` (the skill words it so, since a skill names no `docs/` path), `pull_request_template.md`; GitLab
   `.gitlab/merge_request_templates/*.md`.
 - A skill names no `scripts/` or `docs/` path; the command delegates and restates nothing.
 
@@ -251,5 +251,6 @@ its next push.
 
 ## Checklist
 
-- [ ] `create-pull-request` and `/libretto-pr`, forge.md and record-work invoking it, present-work's four evidences, the Demo→Evidence lines in AGENTS.md, and the check-payload rows · Closes: the sixteen criteria above
+- [x] `create-pull-request` and `/libretto-pr`, forge.md and record-work invoking it, present-work's four evidences, the Demo→Evidence lines in AGENTS.md, and the check-payload rows · Closes: the sixteen criteria above
+  Evidence: 33 new check-payload rows and 10 retargeted ones red first (43 FAIL), then check-payload exit 0; gofmt, vet, go test, spec-drift --self-test exit 0; spec-drift --anchors exit 1 only on the nine spec-cli.md citations box 2 writes · Mutation: not run — prose only
 - [ ] the guard's floor under `## Evidence`, the legacy `## Demo` rule, the refusal text, for create, edit and push, with tests and mutation · waits on box 1 · Closes: the criteria in spec-cli.md
