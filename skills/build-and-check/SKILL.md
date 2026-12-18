@@ -179,8 +179,8 @@ first:
 1. Resolve its executable: `$ORCA_CLI_COMMAND` when set, else `orca-ide` on Linux, else `orca`.
    Never bare `orca` on Linux — there it is the GNOME screen reader, and it starts talking.
 2. Run `<orca> worktree current --json`. `"ok": true` means the repository sits in an Orca
-   workspace. A missing command, a non-zero exit, `"ok": false` — anything else, and
-   `using-git-worktrees` runs as written, its own fallback included.
+   workspace. A missing command, a non-zero exit, `"ok": false` —
+   anything else, and `using-git-worktrees` runs as written, its own fallback included.
 3. When it is `"ok": true`, the native tool for Step 1a is `<orca> worktree create`:
 
    ```
