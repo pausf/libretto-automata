@@ -22,6 +22,9 @@ plain command.
 | `models` | list every agent with the model it runs on and the effort it runs at, read-only |
 | `models set <model> <agent>…` | write that model into each named agent; `--all` for every one |
 | `models effort <level> <agent>…` | write that effort level into each named agent; `--all` for every one |
+| `lessons [--check]` | how much of `.agents/lessons.md` became a check; `--check` fails on debt |
+| `guard` | a Claude Code PreToolUse hook: reads the hook JSON on stdin, exits 2 to refuse |
+| `guard install` · `guard uninstall` | add or remove that hook's group in `settings.json` |
 | `version`, `help` | say so |
 
 `status`, `doctor`, `metrics` and `queue` also answer with `--json`: one JSON object on
@@ -380,6 +383,16 @@ opens a TUI it cannot drive.
 **Help names the command it was invoked as.** The binary can be linked under any name,
 so help that hardcodes one lies to everyone using another.
 
+**`libretto playbook` prints the project's commands, merged** (`playbooks`). It reads the
+repository root's `AGENTS.md`, finds its column-0 `Playbook: <name>` line outside fences,
+reads `skills/build-and-check/playbooks/<name>.md` from the payload, and prints seven keys —
+`Test`, `Lint`, `Typecheck`, `Gates`, `Mutation`, `Floor`, `Record` — each column-0 line of
+the same key in `AGENTS.md` overriding the playbook and marked `(AGENTS.md)`. Read-only: it
+prints, the agent runs. A name the payload does not ship exits 1 naming the ones it has; no
+`AGENTS.md` or no `Playbook:` line exits 0 saying so; outside a repository, or given an
+argument, it exits 1. `init` prints the `Playbook:` line for the language it detects, when
+`AGENTS.md` names none, and writes nothing more.
+
 ## Scope boundaries
 
 **In:** argument parsing, dispatch, output formatting, exit codes, environment
@@ -416,7 +429,7 @@ prerequisite report, `init`'s bootstrap of a project's `.agents/` layout, and th
   `--anchors`' to fail.
 - **a `--commit <sha>` mode for `land`.** The staged index is the default, and the
   decision log records that a commit mode can be added later without moving it.
-- **`init` writing anything beyond its three artifacts** — no sample spec, no
+- **`init` writing anything beyond its four artifacts** — no sample spec, no
   `docs/SPEC.md`, no `CLAUDE.md` or `AGENTS.md`, and never `.agents/specs/README.md`,
   which is `wiki`'s by marker. The list grows one file at a time, if ever.
 - **`init` adopting or migrating a foreign layout**, and any `--layout` flag to do so.
@@ -664,6 +677,52 @@ equivalent. It goes when `libretto install` has been verified against a real
 
 ## Prior decisions
 
+- **A playbook is seven `Key: value` lines in a file inside `build-and-check`, picked by one
+  `Playbook:` line and overridden key by key in `AGENTS.md`** (`playbooks`, assumed,
+  2026-12-17). Only those seven keys, only at column 0, only outside fences — so prose in
+  `AGENTS.md` does not override by accident; the first of each wins. Lost: YAML or TOML (a
+  dependency for seven keys, and markdown carries the notes), playbooks under `docs/` (not
+  installed), `init` writing `AGENTS.md` (breaks its four-artifact contract).
+- **`init` suggests, never writes, the playbook** (`playbooks`, assumed, 2026-12-17).
+  Detection: `go.mod` → go, `pnpm-lock.yaml` → typescript-pnpm, `Cargo.toml` → rust,
+  `pyproject.toml`/`requirements.txt`/`setup.py` → python, first match in that order.
+- **`libretto guard` is a Claude Code PreToolUse hook on the binary, opt-in through
+  `guard install`** (`enforce-checks`, 2026-12-17, Pau's ask relayed: «prohibit, don't
+  instruct»). `install` stays a symlinker and never writes `settings.json` (assumed). Lost:
+  a bash hook script (needs `jq` and a shell lexer in bash), a Claude Code plugin's
+  `hooks/hooks.json` (the queued `package-payload-as-claude-plugin`), a `permissionDecision`
+  JSON answer (exit 2 with stderr is routed the same way).
+- **`settings.json` is written, narrowly.** `guard install` merges one group — matcher
+  `Bash`, command `libretto guard` — decoding the file as ordered pairs, never through a
+  map, so every foreign key keeps its place; arrays are joined by hand because
+  `json.Marshal` would HTML-escape a user's `&&`. Ours is recognised by a command matching
+  `(^|/)libretto(-automata)? guard$`. A file that is not a JSON object is refused and left
+  untouched; the output is re-indented with two spaces. Reverses the old out-of-scope line
+  for this one group.
+- **The guard fails open** (assumed): malformed input, another tool, no remote, no forge
+  CLI, a forge error — all allow. Ceiling: a command built in a variable, `bash -c` of one,
+  `mv`, `cd x && rm …` relative to `x`, a push naming another branch, and a direct forge API
+  call are not seen. Demo detection: a `## Demo` heading, then before the next level-1 or
+  level-2 heading a `](…)` link or bare `http(s)://` URL ending in
+  `.gif`/`.mp4`/`.mov`/`.webm`. gh's description flags are `--body`/`-b`/`--body-file`/`-F`
+  (`-d` is `--draft` there); glab's `--description`/`-d`.
+- **Lesson debt is dated** (assumed): an entry resolved before 2026-12-17 is legacy and
+  never fails; one-off and flow-defect resolutions are exempt; anything else needs
+  `Check: <path> [<test>]`, resolved against the repository root. `lessons --check` is not a
+  seventh gate — the count "six" lives in ten places.
+- **`proof host` deletes what it hosted** (Pau, relayed 2026-12-17: «cuando se suba el
+  vídeo a la MR y todo, que se borre»): all or nothing, after the last markdown line;
+  `--keep` opts out; a failed upload deletes nothing and names the file.
+
+- **`proof record` drives `vhs` with a generated tape** (2026-12-17, assumed). The tape
+  types the command visibly; a hidden setup line sources a script that sets `PS1='$ '` and
+  a `PROMPT_COMMAND` printing `exit <n>` and writing `<n>` to a temp file, which is how the
+  binary learns the recorded command's status — vhs reports only its own. Ceiling: a
+  command containing a backtick is refused; one running past 15 minutes fails the wait.
+- **`proof host` never touches the working tree or the current branch** (Pau, 2026-12-17).
+  GitHub: git-data API (blobs, tree, commit, ref) onto the orphan branch `libretto-proof`,
+  path `<current-branch>/<basename>`; GitLab: `projects/:id/uploads`.
+
 - **`metrics` reads churn with one `git log` call per file name, never one pathspec
   covering several.** The checklist was renamed from `plan.md` to `tasks.md` on 2026-08-17,
   and this report is retroactive over changes whose folders are already deleted — so the
@@ -854,9 +913,9 @@ equivalent. It goes when `libretto install` has been verified against a real
   empty. The diff base is ordinary `HEAD`; in-progress merges are out of scope. One
   exit code covers every failure kind — distinct codes wait for a caller that needs
   them. All three assumed 2026-08-21, attacca run.
-- **`init` creates the `.agents/` layout and nothing else: two keep-files and the lessons
-  ledger.** Retired from `add-init-command`, assumed 2026-08-21. Guided onboarding content —
-  a sample spec, `docs/SPEC.md`, `CLAUDE.md` — lost to ponytail: three artifacts are the
+- **`init` creates the `.agents/` layout and nothing else: two keep-files, the lessons
+  ledger and, since `enforce-checks` (2026-12-17, assumed), the user map.** Retired from `add-init-command`, assumed 2026-08-21. Guided onboarding content —
+  a sample spec, `docs/SPEC.md`, `CLAUDE.md` — lost to ponytail: four artifacts are the
   whole contract, and the list grows one file at a time when someone asks.
 - **A `.gitkeep`, never a placeholder `README.md`, carries `changes/` through git.** Retired
   from `add-init-command`'s plan, 2026-08-21. A README must say something, be maintained,
@@ -2546,7 +2605,7 @@ project's `changes/` directory implicitly, and point here instead (see `payload`
 it the layout appears only as a side effect of the first change, and git drops the empty
 `changes/` on every fresh checkout — which is how a queued idea was lost.
 
-Run inside a git repository, it ends with three artifacts present at the **repository
+Run inside a git repository, it ends with four artifacts present at the **repository
 root** — never the cwd, the bug `metrics` records having had:
 
 | Artifact | Content |
@@ -2554,10 +2613,11 @@ root** — never the cwd, the bug `metrics` records having had:
 | `.agents/specs/.gitkeep` | empty — a keep-file so git carries the directory |
 | `.agents/changes/.gitkeep` | empty — the same, and the fix for the vanishing queue |
 | `.agents/lessons.md` | the standard append-only header: a `# Lessons` heading and the paragraph saying entries are spent by `libretto-retro`, gain a `Resolved:` line there, and are never edited otherwise |
+| `.agents/user-map.md` | a `# User map` heading, one paragraph saying it lists every screen or command a user can reach and that the flow keeps it, and an empty `\| Where \| How to get there \| What is on it \|` table |
 
 Only what is missing is created; everything already present is left byte-identical. The
 report names the root it acted on, then one line per artifact saying `created` or
-`exists`, plain text with no escape codes. A second run reports all three as present and
+`exists`, plain text with no escape codes. A second run reports all four as present and
 exits zero.
 
 **Two refusals**, each an error on stderr with exit 1 and nothing created:
@@ -2574,11 +2634,11 @@ exits zero.
 `CLAUDE_HOME`, no `~/.claude` — so it runs on a machine with nothing installed.
 
 - **When run in a git repository with no `.agents/` layout, `init` shall create
-  `.agents/specs/.gitkeep`, `.agents/changes/.gitkeep` and `.agents/lessons.md` at
-  the repository root, report each as created, and exit zero.**
+  `.agents/specs/.gitkeep`, `.agents/changes/.gitkeep`, `.agents/lessons.md` and
+  `.agents/user-map.md` at the repository root, report each as created, and exit zero.**
   Proof: cmd/libretto/init_test.go TestInitBootstrapsAFreshProject
 - **When run a second time over its own output, `init` shall create nothing, modify
-  nothing, report all three artifacts as already present, and exit zero.**
+  nothing, report all four artifacts as already present, and exit zero.**
   Proof: cmd/libretto/init_test.go TestInitIsIdempotent
 - **If a partial `.agents/` layout exists, then `init` shall create only the missing
   artifacts and shall leave every existing file byte-identical** — an existing
@@ -2686,6 +2746,109 @@ same scan, so the two always list the same changes.
   Proof: cmd/libretto/queue_test.go TestQueueNeedsNoPayload
 - **The help text shall carry a `queue` line saying it lists queued ideas, read-only.**
   Proof: cmd/libretto/main_test.go TestHelpNamesQueue
+
+### `proof` — videos for the request
+
+- **When `libretto proof record --out <name>.mp4 -- <cmd...>` runs, the command shall run
+  `vhs` on a tape that outputs `<name>.mp4` and `<name>.gif` and types the arguments
+  joined by spaces, each argument holding anything but `[A-Za-z0-9_./:=@%+,-]`
+  single-quoted.**
+  Proof: cmd/libretto/proof_test.go TestProofRecordRunsVhsOnATapeTypingTheCommand
+- **If the recorded command exits non-zero, then `proof record` shall exit non-zero naming
+  that status, and shall leave the video files in place.**
+  Proof: cmd/libretto/proof_test.go TestProofRecordFailsWhenTheRecordedCommandFails
+- **If `vhs` is not on `PATH`, then `proof record` shall exit non-zero naming
+  `brew install vhs`, and shall run nothing.**
+  Proof: cmd/libretto/proof_test.go TestProofRecordWithoutVhsNamesTheInstall
+- **If `--out` is missing or does not end in `.mp4`, the command after `--` is missing, or
+  the command contains a backtick, then `proof record` shall exit non-zero and shall run
+  nothing.** One test, one subtest per refusal.
+  Proof: cmd/libretto/proof_test.go TestProofRecordRefusesBadArguments
+- **Where origin is on GitHub, `proof host` shall write to the forge only through `gh api`
+  (reading the repository's name with `gh repo view` is allowed), uploading each file to
+  the branch `libretto-proof` at `<current-branch>/<basename>`, creating the
+  branch as an orphan when absent and advancing it when present.**
+  Proof: cmd/libretto/proof_test.go TestProofHostGitHubCreatesTheOrphanBranch
+  Proof: cmd/libretto/proof_test.go TestProofHostGitHubAdvancesAnExistingBranch
+- **Where origin is on GitHub, `proof host` shall print a `![..](…?raw=true)` image line
+  for a gif and a `[..](…?raw=true)` link line for any other file.**
+  Proof: cmd/libretto/proof_test.go TestProofHostGitHubPrintsEmbeds
+- **Where origin is on GitLab, `proof host` shall upload each file with
+  `glab api projects/:id/uploads` as a multipart body passed by `--input`, and shall print
+  the `markdown` field the forge returned.** One test: the fake asserts the body and
+  returns the markdown printed.
+  Proof: cmd/libretto/proof_test.go TestProofHostGitLabUploadsAndPrintsMarkdown
+- **`proof host` shall leave the working tree, the index and the current branch
+  unchanged** — beyond deleting the files it hosted, which are recorded outside it.
+  Proof: cmd/libretto/proof_test.go TestProofHostLeavesTheTreeAlone
+- **If origin is neither GitHub nor GitLab, a named file does not exist, or HEAD is
+  detached, then `proof host` shall exit non-zero and shall call no forge.** One test, one
+  subtest per refusal.
+  Proof: cmd/libretto/proof_test.go TestProofHostRefusesUnknownForgeOrMissingFile
+- **The missing-payload stop shall not apply to `proof`.**
+  Proof: cmd/libretto/proof_test.go TestProofNeedsNoPayload
+- **The help text shall carry a `proof record` and a `proof host` line.**
+  Proof: cmd/libretto/main_test.go TestHelpNamesProof
+
+### `guard`, `lessons` — checks instead of prose
+
+From `enforce-checks`, 2026-12-17. A rule the payload only states is a rule an agent can
+skip; these make two of them refusals, and make the lessons ledger count how many
+corrections became a check.
+
+- **When `gh pr create` or `glab mr create` carries a description with no `## Demo` video
+  link — in any flag order, through gh's `--body`, `--body=`, `-b`, `--body-file`, `-F`
+  or glab's `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr
+  shall name `libretto proof record` and `libretto proof host`.**
+  Proof: cmd/libretto/guard_test.go TestGuardBlocksRequestWithoutDemo
+- **When the description carries a `## Demo` section linking a video — inline, from a
+  body file, or from a heredoc on `--body-file -` — `libretto guard` shall exit 0.**
+  Proof: cmd/libretto/guard_test.go TestGuardAllowsRequestWithDemo
+- **When `gh pr edit` or `glab mr update` sets a description without a Demo video,
+  `libretto guard` shall exit 2; when it sets none, it shall exit 0.**
+  Proof: cmd/libretto/guard_test.go TestGuardBlocksEditDroppingDemo
+- **When `git push` runs on a branch whose open request's description has no Demo video,
+  `libretto guard` shall exit 2; with a Demo, with no open request, or with the forge CLI
+  failing, it shall exit 0.**
+  Proof: cmd/libretto/guard_test.go TestGuardChecksOpenRequestOnPush
+- **If `rm` or `git rm` would remove `.agents/changes/<c>`, its `proposal.md` or an
+  ancestor while `<c>` has no tree in HEAD, then `libretto guard` shall exit 2 naming the
+  commit to make; once `<c>` is in HEAD it shall exit 0.**
+  Proof: cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange
+- **If the hook input is malformed, names another tool, or carries an unrelated command,
+  then `libretto guard` shall exit 0 and print nothing.**
+  Proof: cmd/libretto/guard_test.go TestGuardIgnoresEverythingElse
+- **`libretto guard` shall answer without locating the payload.**
+  Proof: cmd/libretto/guard_test.go TestGuardNeedsNoPayload
+- **When `libretto guard install` runs, it shall add one Bash PreToolUse group running
+  `libretto guard` to the destination's `settings.json`, keeping every other key, hook
+  and their order; a second run shall change no byte; `guard uninstall` shall remove that
+  group alone.**
+  Proof: cmd/libretto/guard_test.go TestGuardInstallMergesAndUninstallReverts
+- **If `settings.json` is not a JSON object, then `libretto guard install` shall fail and
+  leave the file unchanged.**
+  Proof: cmd/libretto/guard_test.go TestGuardInstallRefusesInvalidSettings
+- **When a ledger entry dated 2026-12-17 or later is resolved as anything but one-off or
+  flow defect and carries no `Check:` line, `libretto lessons` shall name it as debt and `--check` shall
+  exit 1; older ones shall count as legacy and never fail.**
+  Proof: cmd/libretto/lessons_test.go TestLessonsFlagsProseOnlyAsDebt
+- **If a `Check:` line names a file that does not exist, or a test name that file does
+  not contain, then `libretto lessons --check` shall exit 1 naming it.**
+  Proof: cmd/libretto/lessons_test.go TestLessonsCheckMustResolve
+- **This repository's ledger shall carry today's failure resolved with a `Check:`, and
+  `libretto lessons --check` shall pass on it.**
+  Proof: cmd/libretto/lessons_test.go TestRepoLedgerHasNoDebt
+- **If `.agents/lessons.md` does not exist, then `libretto lessons --check` shall say so
+  and exit 0.**
+  Proof: cmd/libretto/lessons_test.go TestLessonsWithoutLedger
+- **When `libretto init` runs, it shall create `.agents/user-map.md` unless one exists.**
+  Proof: cmd/libretto/init_test.go TestInitScaffoldsUserMap
+- **When `libretto proof host` has hosted every file, it shall delete each local file it
+  hosted; with `--keep` it shall delete none.**
+  Proof: cmd/libretto/proof_test.go TestProofHostDeletesWhatItHosted
+- **If any upload fails, then `libretto proof host` shall delete no file and its error
+  shall name the file that failed.**
+  Proof: cmd/libretto/proof_test.go TestProofHostKeepsEverythingOnFailure
 
 ### `--json` — the read-only reports, machine-readable
 
@@ -3001,3 +3164,33 @@ The shared criteria run one row per command.
 - **While no `.agents/changes/` exists at the repository root, the report shall omit
   `dispatched`.**
   Proof: cmd/libretto/queue_test.go TestQueueJSONWithoutAChangesDirIsEmpty
+
+### `playbook` — the project's commands, merged
+
+From `playbooks`, 2026-12-17.
+
+- **When AGENTS.md names a playbook the payload has, `libretto playbook` shall print all
+  seven keys, each AGENTS.md override in place of the playbook's value and marked
+  `(AGENTS.md)`; a key inside a fence or indented shall not override.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookMergesAgentsOverrides
+- **If AGENTS.md names a playbook the payload does not have, then `libretto playbook` shall
+  exit 1 naming the playbooks it has.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookRefusesAMissingOne
+- **If there is no AGENTS.md or no `Playbook:` line, then `libretto playbook` shall say so
+  and exit 0.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookWithoutALine
+- **If `libretto playbook` runs outside a git repository or is given an argument, then it
+  shall exit 1 saying which.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookRefusesOutsideARepoAndArguments
+- **When a key appears twice at column 0, the first shall win.**
+  Proof: cmd/libretto/playbook_test.go TestPlaybookFirstKeyWins
+- **Each shipped playbook shall define all seven keys at column 0, and go,
+  typescript-pnpm, rust and python shall ship.**
+  Proof: cmd/libretto/playbook_test.go TestShippedPlaybooksDefineEveryKey
+- **This repository's AGENTS.md shall name `Playbook: go`, overriding Test, Gates and
+  Mutation with its make targets.**
+  Proof: cmd/libretto/playbook_test.go TestRepoPlaybookResolves
+- **When `init` finds a language marker and AGENTS.md names no playbook, it shall print the
+  `Playbook:` line for that language, naming a playbook the payload ships; with a `Playbook:`
+  line present it shall print none.**
+  Proof: cmd/libretto/init_test.go TestInitSuggestsAPlaybook

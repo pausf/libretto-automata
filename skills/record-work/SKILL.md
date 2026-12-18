@@ -4,7 +4,7 @@ description: "Trigger: a task is finished and needs committing; writing a commit
 license: MIT
 metadata:
   author: pausf
-  version: "1.8"
+  version: "1.13"
 ---
 
 ## What this does
@@ -74,8 +74,25 @@ describing the same capability, and the next reader has no way to tell which one
 current. A change folder deleted without applying the delta loses the work
 outright.
 
-**Step 3 is the one that gets skipped, and it is gated.** The approach holds why the
-change was built the way it was — and the alternatives it beat — and step 4 destroys that.
+### The landing, in order
+
+One recipe, and the only place its order is written — every other mention points here:
+
+1. **Apply, retire, delete** — the four parts above: any code left, the contract onto
+   each capability spec, the durable decisions into *Prior decisions*, the change folder
+   removed.
+2. **Spend this change's lessons** — the lessons paragraph below.
+3. **`libretto wiki`**, where the binary is on PATH and the project holds a specs
+   directory — absent, say the wiki may be stale and go on.
+4. **Stage every part** — the code left, the specs, the deletion, the refreshed index.
+5. **`<skill-base>/spec-drift --anchors`** — its `--retired` half compares `HEAD` with the
+   index, so it runs on what step 4 staged, never before it.
+6. **`libretto land <change>`**, where the binary is on PATH — a part it names is fixed,
+   then back to step 4; absent or too old, say the landing is unverified.
+7. **Commit** — one commit, the whole landing.
+
+**Part 3 is the one that gets skipped, and it is gated.** The approach holds why the
+change was built the way it was — and the alternatives it beat — and part 4 destroys that.
 It survives in git history, which is to say nobody reads it again.
 
 So before deleting: read the approach's *alternatives* and the contract's *prior
@@ -96,9 +113,9 @@ the existing numbering, `Governs:` gains any new paths, `Proof:` citations come
 across, and contradicted sentences are rewritten rather than left beside their
 replacement.
 
-Then verify the anchors before the commit lands. `<skill-base>` below is this
-skill's base directory, announced when the skill is invoked — the script is a
-sibling of this file, wherever the payload was installed:
+Recipe step 5 verifies the anchors. `<skill-base>` below is this skill's base
+directory, announced when the skill is invoked — the script is a sibling of this file,
+wherever the payload was installed:
 
 ```
 <skill-base>/spec-drift --anchors
@@ -110,16 +127,23 @@ common way this goes wrong.
 If a change spans several capabilities, every contract is applied in that same commit.
 Half-consolidated is the one state with no honest description.
 
-**Where `libretto` is on PATH and the project holds a consolidated specs directory,
-run `libretto wiki` before the landing commit**, so the refreshed index rides the
-same commit as the delta that changed it — a generated view left behind by a landing
-is drift wearing a marker comment. Where the binary is absent, say the wiki may be
+**Recipe step 3 runs `libretto wiki`** where `libretto` is on PATH and the project
+holds a consolidated specs directory, so the refreshed index rides the same commit as
+the delta that changed it — a generated view left behind by a landing is drift wearing
+a marker comment. Where the binary is absent, say the wiki may be
 stale and continue; a missing convenience never blocks a landing.
 
-**Where `libretto` is on PATH, run `libretto land` before the landing commit** — after
-everything, including the refreshed wiki, is staged; it verifies the staged index. On a
-non-zero exit naming a missing part, fix that part and re-run — never commit past it. A
-binary too old to know `land` fails with *unknown command* and names no part; that is
+**Recipe step 2: spend this change's own lessons.** Read the entries
+`.agents/lessons.md` gained during this change and ask whether each needs a check: one
+that repeats an earlier entry, or states a hard rule, lands its check in this change — a
+test, a lint rule, a hook or a CLI refusal — with a `Check: <path> [<test>]` line under
+the entry; the rest wait for `retro`. Where `libretto` is on PATH, `libretto lessons
+--check` names every entry resolved as prose. A correction spent as a sentence is paid
+again the next time an agent skips the sentence.
+
+**Recipe step 6 runs `libretto land`** where `libretto` is on PATH; it verifies the
+staged index. On a non-zero exit naming a missing part, fix that part and re-run — never
+commit past it. A binary too old to know `land` fails with *unknown command* and names no part; that is
 the absent case, not a blocked landing. Where the binary is absent, say the landing is
 unverified and continue — the same rule as the wiki above.
 
@@ -211,12 +235,25 @@ native prompt does not exist, ask the same question in conversation — options 
 recommendation first — and wait for the answer. That fallback holds everywhere this
 document says `AskUserQuestion`, and everywhere another skill in this flow does.
 
-**When the repository has a remote, read `forge.md` beside this file** before asking:
-it carries the `/libretto-attacca` exception, the return to the base branch, the bump
+**When the push is not answered no, read `forge.md` beside this file** — only where
+the repository has a remote — before asking: it carries the proof video no request goes
+out without, the `/libretto-attacca` exception, the return to the base branch, the bump
 question and which forge to use.
 
 **No remote at all means no question.** There is nothing to push to, so the phase ends
 at the commit and says so in one line.
+
+**Under `/libretto-attacca` with no remote, or with an explicit instruction not to push in
+its arguments**, the push is answered no, not asked. The instruction is a sentence
+addressed to the run — `libretto loop`'s "do not push or open a request" is one — never a
+word inside the task's own description. Phase 8 then lands through *The landing, in
+order* only when no box is left open, and otherwise ends at the commit of the box it
+closed. It never pushes, opens a request or asks the bump. Its report carries
+what the request would have carried: the branch; `git log --oneline <base>..HEAD`, with
+`<base>` the branch `build-and-check` cut the work from; the command that would push it
+and open the request — or, with no remote, that there is none and the shape
+`git remote add <name> <url>` then `git push -u <name> <branch>`; what the invocation
+answered; and every assumption the run made.
 
 ## Before the last word
 
@@ -235,4 +272,5 @@ Then one line per task: what it was, its commit, where its evidence is.
 What was committed, on what branch, and whether the spec moved with it.
 
 Then the one question — push and open the request — or, with no remote, the line that
-says there is nowhere to push. Then stop.
+says there is nowhere to push; under `/libretto-attacca` answered no, the local-only
+report above. Then stop.

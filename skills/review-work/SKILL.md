@@ -4,7 +4,7 @@ description: "Trigger: phase 6 finished and the work has a spec; before present-
 license: MIT
 metadata:
   author: pausf
-  version: "1.2"
+  version: "1.4"
 ---
 
 ## What this does
@@ -37,7 +37,7 @@ phase 2 just waived.
 
 ## Step 1 — Assemble the reviewer's world
 
-The reviewer gets three things, all paths and ranges, no narration:
+The reviewer gets four things, all paths and ranges, no narration:
 
 - **the contract**: the change document `.agents/changes/<change>/proposal.md` and any
   `spec-<capability>.md` beside it — or, for a change begun in the old layout, its spec
@@ -47,6 +47,9 @@ The reviewer gets three things, all paths and ranges, no narration:
   repository rather than assuming it
 - **the folder**: the change directory, for the ask and the approach — `## Approach`, or
   an old-layout `plan.md` — if the reviewer wants the stated intent
+- **the project's commands**: the playbook its `AGENTS.md` names, with that file's
+  overrides — `libretto playbook` prints them merged where the binary is on PATH — so the
+  reviewer runs the same test and mutation commands the builder did
 
 What it never gets: this conversation, the session's summary of what was built, or
 any hint of which findings would be welcome. Telling the reviewer what to expect is
@@ -83,18 +86,29 @@ reviewer, next to the builder's own account:
 already be fixed — and a report showing only the repaired state hides that the builder
 got it wrong. What was wrong is part of the record even when it is no longer true.
 
-## Step 4 — Fix every one of them, and ask nothing
+## Step 4 — Fix them, in order, and ask nothing
 
-The findings do not go to the user as a question. They get fixed, here, in this pass.
+The findings do not go to the user as a question. They get fixed, here, in this pass —
+every one but the single kind that may be accepted, below.
 
 Sending a defect back to the user to authorise its own repair is a round trip that buys
 nothing: a finding cites a pillar or a proof by contract, so it is a defect against a
 contract the user already agreed to. There is no version of "yes, leave it broken" worth
 a stop.
 
-Per finding, in the order they came back:
+**The order is the reviewer's three words**: by severity, then frequency, then `sticks`
+before `self-heals` — `blocks · always · sticks` first, `nit · rare · self-heals` last.
+A finding without the words came from an older reviewer: classify it yourself before
+sorting, and say so.
 
-1. fix it — `skills/build-and-check/` governs how much, the same as any phase 6 work
+**Only a `nit · rare · self-heals` finding may be accepted instead of fixed** — real,
+rarely reached, and repaired by the next event with nobody acting. Accepting one is a
+decision with a reason, written down, never a way to skip a `blocks` or a `should-fix`.
+
+Per finding, in that order:
+
+1. fix it — `skills/build-and-check/` governs how much, the same as any phase 6 work. An
+   accepted one goes straight to step 4
 2. re-run **the proofs that finding touched**, in the foreground, and read the output.
    Not the whole suite unless the fix reaches that far
 3. record what changed, one line, for phase 7 to carry beside the finding
@@ -103,7 +117,11 @@ Per finding, in the order they came back:
 
    ```
    ## <date> · <change> · 6→7
+   Class: <severity> · <frequency> · <healing>
    ```
+
+   An accepted finding adds `Accepted: <reason>`, one line. Never `Resolved:` — that is
+   `retro`'s, and the entry stays open until retro spends it.
 
    One entry per finding, fixed or not. This is what makes findings countable:
    `libretto metrics` reads that phase value to say *where* corrections surface,
@@ -133,7 +151,7 @@ One line when declining. Otherwise, in this order:
 
 - the reviewer's proof verdicts and findings, relayed as returned
 - what was done about each: fixed with its re-run, or stopped with what failed, or
-  reported-not-fixed because the decision was not ours
+  reported-not-fixed because the decision was not ours, or accepted — with its reason
 
 Then carry straight into phase 7. Presenting is phase 7's job, but it is not another
 turn — nothing here is waiting on the user.

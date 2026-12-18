@@ -50,6 +50,10 @@ func main() {
 	version = buildVersion(version)
 
 	if err := run(os.Args[1:]); err != nil {
+		var code exitCode
+		if errors.As(err, &code) {
+			os.Exit(int(code))
+		}
 		fmt.Fprintf(os.Stderr, "%s: %v\n", invokedAs(), err)
 		os.Exit(1)
 	}
@@ -137,6 +141,8 @@ func run(args []string) error {
 		case "help", "-h", "--help":
 			usage()
 			return nil
+		case "guard":
+			return guardCmd(os.Stdin, os.Stdout, os.Stderr, args[1:], tool, scope)
 		}
 		// Asked after a subcommand too, before it runs: init and update read no flags,
 		// so `init --help` used to bootstrap the directory it was asked to describe.
@@ -228,6 +234,12 @@ func run(args []string) error {
 		return queue(os.Stdout, os.Stderr, args[1:], projectDir, execGit(projectDir))
 	case "wiki":
 		return wiki(os.Stdout, projectDir, args[1:])
+	case "proof":
+		return proof(os.Stdout, os.Stderr, args[1:], projectDir)
+	case "lessons":
+		return lessons(os.Stdout, args[1:], execGit(projectDir))
+	case "playbook":
+		return playbookCmd(os.Stdout, root, execGit(projectDir), args[1:])
 	default:
 		usage()
 		return fmt.Errorf("unknown command %q", args[0])
@@ -1382,6 +1394,13 @@ func usage() {
   %[2]s wiki          render this project's specs into <specs-dir>/README.md
   %[2]s wiki --html   the same specs as a self-contained viewer, <specs-dir>/wiki.html
   %[2]s wiki --open   write the viewer and open it in the default browser
+  %[2]s proof record --out <file>.mp4 -- <cmd…>   record a terminal run as mp4 + gif (needs vhs)
+  %[2]s proof host [--keep] <file…>   upload to the forge, print markdown for the request, delete the files
+  %[2]s lessons [--check]   how much of .agents/lessons.md became a check; --check fails on debt
+  %[2]s playbook      the project's test, lint, typecheck, gates, mutation and record commands
+  %[2]s guard install   add the Claude Code hook that refuses a request without a Demo video
+                        or removing an uncommitted change folder; --project for <cwd>/.claude
+  %[2]s guard uninstall   take that hook back out of settings.json
 
   --claude              Claude Code (the default) · ~/.claude or <dir>/.claude
   --codex               Codex CLI, skills only · ~/.agents or <dir>/.agents

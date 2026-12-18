@@ -516,9 +516,8 @@ The third part is the one that gets skipped, so it is gated: `spec-drift --retir
 change that retires nothing says `Durable decisions: none` at the top of its document,
 written with the approach, never added to get past the gate.
 
-Before that commit, where the binary is on PATH: `libretto wiki` refreshes the specs index
-so it rides the same commit, and `libretto land <change>` checks the staged landing — the
-folder gone, the capability spec moved — and names any part that is missing.
+The commands that refresh and check that commit, and their order, are one numbered list —
+*The landing, in order*, in `skills/record-work/SKILL.md` — and are not restated here.
 
 This is the whole of Spec-Anchored, and it is one question before each commit: did
 this change teach the spec anything?
@@ -591,7 +590,7 @@ only the door.
 | 5→6 · the checklist | no | — agreed below, in the same decision |
 | before 6 · the change document, after the cold read | **yes** | the whole change document: contract, approach, order |
 | 6 · build | no | — |
-| 6→7 · review | no | — the seam fixes what it finds |
+| 6→7 · review | no | — the seam fixes what it finds, but a rare self-healing nit it may accept with a reason |
 | 7 · present | no | — |
 | 8 · commit | **yes, last** | whether the world sees it |
 
@@ -657,7 +656,9 @@ arrive, not a phase boundary asking to be blessed.
 ### How an unattended run behaves
 
 `/libretto-attacca` — the score's instruction to go on to the next movement without
-pausing — runs the same phases and ends at a pushed branch with a request open on it. A
+pausing — runs the same phases and ends at a pushed branch with a request open on it, or,
+with no remote or an explicit instruction not to push, at a local branch and a report of
+what to push — `record-work` says when that end lands the change. A
 failing gate still stops the run, twice on one task still stops the task, a missing
 credential still stops the phase, and no run reaches for `--force` or a weakened test. A run
 that stops opens no request: there is nothing reviewable to put in one.

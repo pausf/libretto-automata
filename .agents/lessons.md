@@ -370,3 +370,106 @@ fan-out.md's "same shape as step 4" pointed at a step only SKILL.md has. Fixed: 
 
 ## 2026-10-23 · trim-skill-reading-cost · 6→7
 The Approach and box 2 said status and next "name queue.md", but the decision log, and the code, changed no command. Fixed: the Approach and the box wording now match the code.
+
+## 2026-12-17 · add-proof-video · 6→7
+Box 4 was ticked with the dogfood videos and their ffprobe output outside the tree and named nowhere a reviewer could read. Fixed: the report names their paths and the ffprobe lines.
+
+## 2026-12-17 · add-proof-video · 6→7
+The tape types `source '<tmp>/setup.sh'`, which breaks on a TMPDIR holding a quote. Fixed: proof record refuses such a temp directory, naming TMPDIR.
+
+## 2026-12-17 · - · record-work
+Said: (relayed by the coordinating session) an agent deleted an uncommitted change folder and only `libretto land` noticed at the very end — «no change folder named X in HEAD»
+Did: the change folder was removed before any commit carried it, so nothing in git held the work and the landing check could only report it after the fact
+Resolved: 2026-12-17 · hard rule — `libretto guard` refuses `rm`/`git rm` of a change folder HEAD has never seen, telling the agent which commit to make
+Check: cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange
+
+## 2026-12-17 · mutation-testing · build-and-check
+Said: «Mutation testing: comprobar que los tests son de verdad y no "trampas al solitario" — No lo tenemos. Es el hueco grande» (relayed by the coordinating session)
+Did: a green suite was taken as proof; nothing asked whether a test would fail if the code were wrong, and lessons.go and own.go carried 6 and 7 surviving mutants on main
+Resolved: 2026-12-17 · hard rule — build-and-check runs the project's mutation command on touched logic with a floor; here `make mutate` fails a package under 80%
+Check: cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor
+
+## 2026-12-17 · mutation-testing · 6→7
+Outcome 1 names the box's closing line as where a survivor is justified; build-and-check said "in the evidence". Fixed: build-and-check names the closing line of the box that ran it, with a check-payload row.
+
+## 2026-12-17 · mutation-testing · 6→7
+Outcome 3 has the work-reviewer re-run the mutation command; the agent file let it read the builder's evidence instead. Fixed: the work-reviewer runs it itself and reads justifications on the box, with a check-payload row.
+
+## 2026-12-17 · mutation-testing · 6→7
+TestMakeMutatePassesAPackageWithNoMutant could not fail: its fake always exited 0, so the 0/0 case was a comment. Fixed: the script passes a package gremlins reports as "No mutant was tested." even on exit 10, and the test drives that with a fake, seen red on the old script.
+
+## 2026-12-17 · mutation-testing · 6→7
+scripts/mutate filtered files through rg inside a command substitution; with rg missing it printed nothing to mutate and passed. Fixed: the filter is plain bash; checked with PATH=/usr/bin:/bin.
+
+## 2026-12-17 · mutation-testing · 6→7
+"Touches logic" was code the mutation tool can mutate in the contract and any row that asks for a check in the skill. Fixed: the skill now says code the project's mutation tool can mutate, and a script it cannot read is proven by its tests.
+
+## 2026-12-17 · vertical-slices · 6→7
+A criterion's clause "behind a flag" in write-tasks had no check-payload row; the row checked only the first clause. Fixed: a row for the clause.
+
+## 2026-12-17 · vertical-slices · 6→7
+A criterion's clause "or a box of tests alone" in spec-reviewer had no check-payload row; the row checked only the first clause. Fixed: a row for the clause.
+
+## 2026-12-17 · vertical-slices · 6→7
+A criterion's clause "or whose proof arrived in another box" in work-reviewer had no check-payload row; the row checked only the first clause. Fixed: a row for the clause.
+
+## 2026-12-17 · review-classification · 6→7
+Class: should-fix · always · sticks
+Outcome 2's phase 7 half had no code: present-work's repair list had no accepted case. Fixed: present-work names it in its repair list and its closing line.
+
+## 2026-12-17 · review-classification · 6→7
+Class: should-fix · always · sticks
+The stop table's "the seam fixes what it finds" also lives in docs/FLOW.md and review-project's spec, outside the landing. Fixed: FLOW.md's row narrowed now; review-project's sentence at landing.
+
+## 2026-12-17 · review-classification · 6→7
+Class: nit · sometimes · sticks
+review-work's fallback for a finding without the three words had no decision behind it. Fixed: the decision log records it.
+
+## 2026-12-17 · playbooks · 6→7
+Class: should-fix · always · sticks
+spec-cli promised exit 1 outside a git repository with no test behind it. Fixed: TestPlaybookRefusesOutsideARepoAndArguments, and a criterion.
+
+## 2026-12-17 · playbooks · 6→7
+Class: nit · always · sticks
+playbookCmd refused an argument no outcome named. Fixed: the outcome and the criterion name it.
+
+## 2026-12-17 · playbooks · 6→7
+Class: nit · always · sticks
+spec-cli's outcomes were numbered 1, 2, 4, 3. Fixed: renumbered.
+
+## 2026-12-17 · playbooks · 6→7
+Class: nit · rare · sticks
+"First of each key wins" had no test; gremlins made no mutant for it. Fixed: TestPlaybookFirstKeyWins.
+
+## 2026-12-17 · playbooks · trial run
+Said: the go playbook's Mutation line ran `git merge-base HEAD main` and failed in a project
+whose base is `master`.
+Did: `<base>` placeholder in the go and rust playbooks, named in their notes.
+
+## 2026-12-17 · refuse-inline-proof · 6→7
+Class: nit · always · sticks
+The approach described the predicate as a pipe into rg -q after the code moved to a here-string. Fixed: the approach names the here-string and why.
+
+## 2026-12-17 · refuse-inline-proof · 6→7
+Class: nit · rare · sticks
+The self-test matched only the INLINE PROOF prefix and only under --ears, not the file it promises to name. Fixed: it matches the exact file under both flags.
+
+## 2026-12-17 · landing-recipe · 6→7
+Class: should-fix · rare · sticks
+FLOW.md's no-restatement criterion was pinned for libretto wiki only, not libretto land. Fixed: a check_absent row on the old land sentence.
+
+## 2026-12-17 · landing-recipe · 6→7
+Class: nit · always · sticks
+Recipe step 1 said "the four parts above" and listed three. Fixed: it names the code left too.
+
+## 2026-12-17 · landing-recipe · 6→7
+Class: nit · rare · sticks
+The local-only report's branch and commit list were unpinned. Fixed: one row each.
+
+## 2026-12-18 · route-worktrees-through-orca · 6→7
+Class: nit · always · sticks
+The cleanup section was inserted above return-to-base's closing paragraph, which then read as the cleanup's reason. Fixed: the section moved below it.
+
+## 2026-12-18 · route-worktrees-through-orca · 6→7
+Class: nit · always · sticks
+Box 2's commit reworded box 1's visibility sentence without any box naming it. Fixed: box 1's closing line records the reword and why.

@@ -29,6 +29,15 @@ const lessonsHeader = "# Lessons\n\n" +
 	"Append-only. Entries are spent by `libretto-retro` and gain a `Resolved:` line there;\n" +
 	"they are never edited otherwise.\n"
 
+// userMapHeader opens a project's map of itself as its users meet it. write-spec reads it
+// for a change a user can see, and build-and-check keeps it true in the same commit.
+const userMapHeader = "# User map\n\n" +
+	"Every screen or command a user can reach, how to get there, and what is on it — the app\n" +
+	"from the user's side. The flow reads it before specifying a change a user can see and\n" +
+	"updates it in the same commit as that change.\n\n" +
+	"| Where | How to get there | What is on it |\n" +
+	"|---|---|---|\n"
+
 // initCmd creates what is missing of the .agents/ layout at the repository root.
 // Named to dodge the `init` keyword; wired as `libretto init`.
 func initCmd(w io.Writer, git gitRunner) error {
@@ -66,6 +75,7 @@ func initCmd(w io.Writer, git gitRunner) error {
 		{filepath.Join(".agents", "specs", ".gitkeep"), ""},
 		{filepath.Join(".agents", "changes", ".gitkeep"), ""},
 		{filepath.Join(".agents", "lessons.md"), lessonsHeader},
+		{filepath.Join(".agents", "user-map.md"), userMapHeader},
 	}
 	for _, a := range artifacts {
 		path := filepath.Join(root, a.rel)
@@ -88,6 +98,11 @@ func initCmd(w io.Writer, git gitRunner) error {
 			return werr
 		}
 		fmt.Fprintf(w, "  created  %s\n", filepath.ToSlash(a.rel))
+	}
+	// A suggestion, never a write: AGENTS.md is the user's, and init's artifacts are four.
+	agents, _ := os.ReadFile(filepath.Join(root, "AGENTS.md"))
+	if name := detectPlaybook(root); name != "" && playbookName(string(agents)) == "" {
+		fmt.Fprintf(w, "  playbook add `Playbook: %s` to AGENTS.md — its commands, overridable key by key\n", name)
 	}
 	return nil
 }

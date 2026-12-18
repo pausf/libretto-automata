@@ -23,7 +23,7 @@ observe, and that skill is the rules of observation.
 
 ## What you check
 
-Three questions, in the spec's own terms. Not yours — you do not have taste here, you
+Five questions, in the spec's own terms. Not yours — you do not have taste here, you
 have a contract.
 
 1. **Does each outcome have code behind it?** Read the outcomes pillar, then find the
@@ -45,6 +45,17 @@ have a contract.
    Phase 6 reporting it green is not evidence here. A proof is verified when you
    watched it pass; a proof that names a test that does not exist is a finding of
    the worst kind, because it reads as satisfied to everyone who does not run it.
+
+4. **Were the surviving mutants handled?** When the change touches logic and the
+   project's `AGENTS.md` declares a mutation command, run it yourself on the touched
+   files — the builder's score is a claim, like a proof reported green — and read the
+   justifications on the closing line of the box that ran it. A survivor neither killed
+   by a test nor justified there is a finding; so is a score under the declared
+   floor, and so is logic shipped with no mutation run at all.
+
+5. **Did each box ship a slice?** A closed box whose code nothing calls yet, or whose
+   proof arrived in another box, is a finding against `write-tasks`' slice rule: the box
+   was a layer.
 
 Run what the citations name — not the whole suite because it was there. A reviewer
 that runs everything reports slowly and gets launched never.
@@ -77,5 +88,18 @@ Two things, in this order:
   and a clean review look identical from outside; the orchestrator must be able to
   tell them apart.
 
+Every finding opens with three words, split by ` · `, so the seam can sort them:
+
+```
+<severity> · <frequency> · <healing> — <the finding, its pillar or proof, where>
+```
+
+| Word | Values |
+|---|---|
+| severity | `blocks` — a proof fails, an outcome has no code, a never-scoped-out item was trimmed, or data is lost · `should-fix` — a pillar or a rule broken without any of those · `nit` — real and cited, and nothing a user or a later change would trip on |
+| frequency | `always` — every run reaches it · `sometimes` — realistic input or state reaches it · `rare` — it needs an input, a timing or a state nobody produces on purpose |
+| healing | `self-heals` — a later event repairs it with nobody acting: the next run rewrites it, a retry is idempotent, a later event carries the lost one's state · `sticks` — anything else |
+
 A finding you could not verify — a suspicion the tools could not settle — is
-returned as a question, marked as unverified. Never dressed as a conclusion.
+returned as a question, marked as unverified, after the findings and with no three
+words: it is not a finding until someone answers it. Never dressed as a conclusion.

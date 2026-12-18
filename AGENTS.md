@@ -33,6 +33,9 @@ No test framework beyond the standard library. No linter beyond `gofmt` and `go 
 ```bash
 make build              # -ldflags stamps the version from git describe
 make test               # go test ./...
+make mutate             # mutation testing (gremlins) on the Go lines this branch changed
+                        # since its merge-base with main; floor 80% test efficacy.
+                        # FILES="a.go b.go" mutates whole files. Not a gate, not in `test`.
 make test-short         # skips real-git integration and teatest flows
 make fmt vet
 make preview            # print the panel once, colour forced
@@ -69,11 +72,27 @@ libretto wiki           # render this project's specs into <specs-dir>/README.md
                         # behind a marker; refuses a README it did not generate.
                         # Also refreshes a wiki.html it generated, when one exists.
 libretto wiki --html    # the same specs as one self-contained viewer, <specs-dir>/wiki.html
+libretto lessons        # how much of .agents/lessons.md became a check; --check fails on debt
+libretto playbook       # the project's commands: its AGENTS.md playbook, overridden key by key
+libretto guard install  # the Claude Code hook: refuses a request without a ## Demo video and
+                        # the removal of an uncommitted change folder. --project for <cwd>/.claude
+libretto guard uninstall
 
 libretto update         # install the newest version and relink; pulls in a checkout
 libretto install --project   # <cwd>/.claude instead of ~/.claude
 libretto install --global    # the default; both flags at once is an error
 ```
+
+## Playbook
+
+The Go playbook (`skills/build-and-check/playbooks/go.md`), with this repository's own
+commands where they differ. `libretto playbook` prints the merged list.
+
+Playbook: go
+Test: make test
+Gates: make gates
+Mutation: make mutate
+Record: /tmp/libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'make gates && make mutate'
 
 ## Gates — all six pass before any commit
 
@@ -86,12 +105,41 @@ skills/record-work/spec-drift --self-test
 skills/record-work/spec-drift --anchors          # Proof: resolves · delta criteria are EARS · no plan retired silently
 ```
 
+## Mutation — the floor, per change
+
+```bash
+make mutate                                      # Mutation: floor 80% (gremlins test efficacy)
+```
+
+For a change that touches Go logic, `make mutate` runs before the work-reviewer and every
+surviving mutant is killed or justified on the closing line under the box — `build-and-check` says
+how. It is not a seventh gate: it runs on the changed lines, not the tree. Measured on
+`main` 2026-12-17: `cmd/libretto/lessons.go` 80.00%, `internal/link` 82.80%.
+
 `spec-drift` with no flag warns about staged code whose spec did not move. It never
 blocks — run it, read it, answer the question out loud.
 
 Never pipe a gate into `head` when the exit code matters: the pipeline reports the last
 command's status, so a failure reads as success. Redirect to a file, check `$?`, read
 the file.
+
+## Proof videos — this repository's recipe
+
+No request goes out without them (`skills/record-work/forge.md`). Here both are terminal
+recordings, made with this repository's own binary and `vhs` (`brew install vhs`):
+
+```bash
+go build -o /tmp/libretto ./cmd/libretto     # the code under review, not the installed one
+# functional: the feature's own commands doing what the criteria say
+/tmp/libretto proof record --out "$TMPDIR/functional.mp4" -- /tmp/libretto <the commands the change touches>
+# terminal: the six gates, chained so the first red ends the video
+/tmp/libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'gofmt -l . && go vet ./... && go test ./... -count=1 && scripts/check-payload && skills/record-work/spec-drift --self-test && skills/record-work/spec-drift --anchors && make mutate'
+/tmp/libretto proof host "$TMPDIR"/functional.gif "$TMPDIR"/functional.mp4 "$TMPDIR"/gates.gif "$TMPDIR"/gates.mp4   # ## Demo markdown; deletes them
+```
+
+The panel needs a TTY, and `proof record` gives it one: `-- /tmp/libretto` records it
+opening. A change that is only payload prose gets the gates video alone. Keep the videos
+out of the tree — record into a directory outside the checkout.
 
 ## Structure
 
@@ -420,8 +468,9 @@ The same holds for anything that launches an unattended agent: `libretto loop`, 
 - **follow a symlink when removing it.** Remove the link. Never its destination.
 - accept, store, echo or write an API token. `jira init` puts it in the OS keyring and
   the user runs that themselves.
-- commit `CLAUDE.md` or `settings.json` handling — other tooling rewrites them and this
-  is out of scope by decision.
+- commit `CLAUDE.md` handling, or `settings.json` handling beyond `libretto guard
+  install|uninstall` — other tooling rewrites both. The guard's one hook group is the
+  exception Pau asked for on 2026-12-17: merged, never a rewrite, and removable.
 - put `𝄞` anywhere a terminal will see it. README only: it is outside the BMP and
   renders as tofu. `♩♪♫♬` are banned too — ambiguous width tears the layout.
 - reference `scripts/` or `docs/` from a skill. Those are not installed, so the skill

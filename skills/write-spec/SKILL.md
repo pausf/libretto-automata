@@ -4,7 +4,7 @@ description: "Trigger: a task has been read and needs a specification; writing o
 license: MIT
 metadata:
   author: pausf
-  version: "2.2"
+  version: "2.5"
 ---
 
 ## What this does
@@ -124,6 +124,9 @@ So read the code first. Specifically:
 - the conventions actually in use — naming, layout, error shape, test style
 - what will break if this change is naive
 - whether a decision recorded elsewhere already settles part of this
+- **for a change a user can see, `.agents/user-map.md`** — the screens or commands it
+  touches, how a user reaches them and what is already on them. Outcomes written from the
+  user's side name the place on the map they change
 
 Read the code inline — a research sub-agent for a change you can hold in your head is a
 round trip for nothing. **The writing stays here too.** The session that read the code and
@@ -268,7 +271,8 @@ decision that should not be rediscovered from scratch.
 ### Task breakdown
 
 Atomic units. Each one independently assignable, each one small enough that a
-single failure does not take the rest with it.
+single failure does not take the rest with it. Cut by use case, never by layer: "refund
+an order", not "the models" then "the services".
 
 **This is not the checklist and it is not the approach.** It is the input phase 5 reasons
 about and the checklist is cut against — both of which are free to arrive at different
@@ -331,6 +335,9 @@ Write citations in a form a tool can check:
 ```
 Proof: internal/link/apply_test.go TestApplyIsIdempotent
 ```
+
+The citation goes on its own line under its criterion, never at the end of its sentence:
+`--anchors` fails one written inline rather than pass a citation it never resolved.
 
 `spec-drift --anchors` — the script beside the sibling `record-work` skill, at
 `<skill-base>/../record-work/spec-drift` from this skill's announced base

@@ -110,7 +110,8 @@ restoration, launching the lens subagents, relaying findings.
   a comment on the PR/MR is the user's action, offered never assumed.
 - stashing. Deciding what to do with the user's uncommitted work is theirs.
 - a fix loop, or acting on findings. **This is where the two reviewers part.** The
-  internal seam fixes what it finds without asking, because a finding there is a breach
+  internal seam fixes what it finds without asking — all but a rare self-healing nit it
+  may accept with a reason — because a finding there is a breach
   of a contract the user agreed to at phase 2. Here there is no contract and the
   repository is not ours — reporting is not a limitation, it is the whole job.
 - more lenses. Accessibility, performance-as-its-own-lens and docs stay out until
@@ -193,6 +194,14 @@ every exit path.
   2026-08-10 after the security lens traced it on this very change. The first version
   ran it by default, which is arbitrary code execution as the user on the say-so of
   whoever opened the PR.
+- **Lenses classify; the relay does not reorder** (`review-classification`, assumed,
+  2026-12-17). Every finding opens `<severity> · <frequency> · <healing> · <file>:<line>`
+  — `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks` — on
+  three definitions that need no change document: `blocks`, the change should not merge
+  with it; `should-fix`, a real defect that can wait for a follow-up; `nit`, real and
+  marginal. Security and reliability map their scale: critical and high `blocks`, medium
+  `should-fix`, low `nit`. "Never reranked against each other" stands — a class inside a
+  lens is not a ranking across lenses.
 - **Ideas taken, text not copied** — the lens skills draw on published review
   skills (confidence-gated security findings à la Sentry, non-reranked axes à la
   Pocock, judgment-call principles à la code-quality-principles) and are written
@@ -200,6 +209,15 @@ every exit path.
 
 ## Verification criteria
 
+- **Each lens shall open every finding with `<severity> · <frequency> · <healing> ·
+  <file>:<line>`** (`review-classification`, wiring only).
+  Proof: scripts/check-payload
+- **The security and reliability lenses shall map critical and high to `blocks`, medium to
+  `should-fix`, low to `nit`.**
+  Proof: scripts/check-payload
+- **Each lens shall carry the definitions of `blocks`, `should-fix` and `nit` that need no
+  change document.**
+  Proof: scripts/check-payload
 - frontmatter parses; `name:` matches each skill's directory and each agent's
   filename; every referenced skill resolves, the four lenses included; no uninstalled
   path is invoked

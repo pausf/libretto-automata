@@ -47,6 +47,8 @@ answer for building it:
 - a criterion with no proof that says what closes it
 - two statements that cannot both hold
 - a boundary that does not say which side something falls on
+- a box cut by layer — "the model", "all the services" — or a box of tests alone: a slice
+  is one use case through every layer with its test, per `write-tasks`
 
 Name the gap and the part of the document that should have answered it. **Never propose
 the answer.** A guess written in a review reads as a decision to everybody who acts on it,

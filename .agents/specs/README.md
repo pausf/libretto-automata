@@ -5,7 +5,7 @@
 | Capability | Governs | What it promises |
 |---|---|---|
 | [agent-models](agent-models/spec.md) | `internal/agentmodel/**` | Choose which model each payload agent runs on, and how hard that model thinks, so the work that is pattern-matching over prose stops being billed at the rate of the work that is not. |
-| [ci](ci/spec.md) | `.github/** Makefile cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go` | The six gates, run by a machine that is not the author's, before a request can merge. |
+| [ci](ci/spec.md) | `.github/** Makefile scripts/mutate cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go` | The six gates, run by a machine that is not the author's, before a request can merge. |
 | [cli](cli/spec.md) | `cmd/libretto/** install.sh !cmd/libretto/readme_test.go !cmd/libretto/release_workflow_test.go !cmd/libretto/label_workflow_test.go !cmd/libretto/gates_test.go` | The command surface. |
 | [contributing](contributing/spec.md) | `CONTRIBUTING.md` | The contributor's door. |
 | [distribution](distribution/spec.md) | `internal/dist/**` | Finding the payload an installed copy links from, and asking for a newer one. |
@@ -13,7 +13,7 @@
 | [linking](linking/spec.md) | `internal/link/plan.go internal/link/apply.go internal/link/plan_test.go internal/link/apply_test.go` | The only code in the program that writes. |
 | [ownership](ownership/spec.md) | `internal/link/own.go internal/link/own_test.go` | Deciding whether an entry in a target directory belongs to this repository — a symlink by its destination, a generated file by a marker it carries. |
 | [panel](panel/spec.md) | `internal/ui/**` | The interactive surface: logo, palette, layout, menu. |
-| [payload](payload/spec.md) | `skills/** commands/** agents/** scripts/** THIRD-PARTY.md licenses/**` | The reason the project exists. |
+| [payload](payload/spec.md) | `skills/** commands/** agents/** scripts/** !scripts/mutate THIRD-PARTY.md licenses/**` | The reason the project exists. |
 | [readme](readme/spec.md) | `README.md cmd/libretto/readme_test.go` | The front door. |
 | [repo-sync](repo-sync/spec.md) | `internal/repo/**` | Getting the repository the tool lives in, refreshing it, deciding when the compiled binary has been invalidated by what arrived, and knowing whether a newer release exists. |
 | [review-project](review-project/spec.md) | `skills/review-project/** skills/review-security/** skills/review-design/** skills/review-reliability/** skills/review-tests/** agents/review-lens-security.md agents/review-lens-design.md agents/review-lens-reliability.md agents/review-lens-tests.md agents/review-lens-intent.md commands/libretto-review.md` | Review somebody else's PR/MR without disturbing your own state. |
@@ -84,7 +84,7 @@ Choose which model each payload agent runs on, and how hard that model thinks, s
 
 The six gates, run by a machine that is not the author's, before a request can merge.
 
-**Governs** `.github/** Makefile cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go`
+**Governs** `.github/** Makefile scripts/mutate cmd/libretto/release_workflow_test.go cmd/libretto/label_workflow_test.go cmd/libretto/gates_test.go`
 
 - {**the `gofmt` step fails on an unformatted file**, rather than passing because `gofmt -l` exits zero cmd/libretto/gates_test.go TestGofmtStepFailsOnUnformattedOutput}
 - {**every gate named in `AGENTS.md` appears in the workflow**, so the two cannot drift apart silently cmd/libretto/gates_test.go TestWorkflowRunsEveryGateAgentsNames}
@@ -112,6 +112,11 @@ The six gates, run by a machine that is not the author's, before a request can m
 - {the workflow never checks out contributor code cmd/libretto/label_workflow_test.go TestLabelWorkflowNeedsNoCheckout}
 - {no `run:` script expands a label inline cmd/libretto/label_workflow_test.go TestLabelWorkflowNeverExpandsUntrustedTextInsideAScript}
 - {**When** `cmd/libretto/gates_test.go` is staged alone, spec-drift's default mode **shall** name ci's spec and not cli's. Ceiling named: the self-test proves the rule on a fixture; this repository's case was observed once, at landing, with the worktree's spec-drift. skills/record-work/spec-drift --self-test}
+- {**When Go files changed since the merge-base with `main`, `make mutate` shall call gremlins once per changed package with `--diff <merge-base>`, `--threshold-efficacy` set to the floor, and an `-E` excluding every other non-test file of that package.** cmd/libretto/gates_test.go TestMakeMutateTargetsChangedPackages}
+- {**Where files are named, `make mutate` shall mutate those files whole, without `--diff`; a `_test.go` file, changed or named, shall never be targeted; with no Go change it shall say so and exit 0.** cmd/libretto/gates_test.go TestMakeMutateTargetsChangedPackages}
+- {**If a package has no mutant on the changed lines, then `make mutate` shall pass it.** cmd/libretto/gates_test.go TestMakeMutatePassesAPackageWithNoMutant}
+- {**If gremlins fails for any package, then `make mutate` shall still run the remaining packages and exit non-zero.** cmd/libretto/gates_test.go TestMakeMutateFailsBelowTheFloor}
+- {**The `test` and `gates` targets shall not run mutation.** cmd/libretto/gates_test.go TestMakeMutateStaysOutOfTest}
 
 [full spec](ci/spec.md)
 
@@ -399,8 +404,8 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**`land` shall run with no payload installed** — it reads the project, not the tree. cmd/libretto/land_test.go TestLandWorksWithNoPayload}
 - {**If the working directory is not inside a git repository, then `land` shall exit non-zero with an error naming git**, never an empty report. cmd/libretto/land_test.go TestLandOutsideARepositoryFails}
 - {**`help` shall name `land`**, or the feature was not delivered. cmd/libretto/main_test.go TestHelpNamesLand}
-- {**When run in a git repository with no `.agents/` layout, `init` shall create `.agents/specs/.gitkeep`, `.agents/changes/.gitkeep` and `.agents/lessons.md` at the repository root, report each as created, and exit zero.** cmd/libretto/init_test.go TestInitBootstrapsAFreshProject}
-- {**When run a second time over its own output, `init` shall create nothing, modify nothing, report all three artifacts as already present, and exit zero.** cmd/libretto/init_test.go TestInitIsIdempotent}
+- {**When run in a git repository with no `.agents/` layout, `init` shall create `.agents/specs/.gitkeep`, `.agents/changes/.gitkeep`, `.agents/lessons.md` and `.agents/user-map.md` at the repository root, report each as created, and exit zero.** cmd/libretto/init_test.go TestInitBootstrapsAFreshProject}
+- {**When run a second time over its own output, `init` shall create nothing, modify nothing, report all four artifacts as already present, and exit zero.** cmd/libretto/init_test.go TestInitIsIdempotent}
 - {**If a partial `.agents/` layout exists, then `init` shall create only the missing artifacts and shall leave every existing file byte-identical** — an existing `lessons.md` with entries in it is the case that matters. cmd/libretto/init_test.go TestInitFillsAPartialLayoutWithoutTouchingWhatExists}
 - {**If a foreign consolidation root is present (`specs`, `openspec`, `docs/specs`, `spec`, `changes`, or `openspec/changes` as a directory), then `init` shall refuse, name what it found, create nothing, and exit non-zero.** cmd/libretto/init_test.go TestInitRefusesAForeignLayoutAndNamesIt}
 - {**If a foreign root and a partial `.agents/` are both present, then `init` shall still refuse and create nothing** — the refusal wins over the fill. cmd/libretto/init_test.go TestInitRefusalWinsOverAPartialLayout}
@@ -431,6 +436,33 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**If the command is given any argument other than `--json`, then it shall exit non-zero naming the argument, and shall print no queue.** cmd/libretto/queue_test.go TestQueueRefusesArguments}
 - {**The missing-payload stop shall not apply to `queue`.** cmd/libretto/queue_test.go TestQueueNeedsNoPayload}
 - {**The help text shall carry a `queue` line saying it lists queued ideas, read-only.** cmd/libretto/main_test.go TestHelpNamesQueue}
+- {**When `libretto proof record --out <name>.mp4 -- <cmd...>` runs, the command shall run `vhs` on a tape that outputs `<name>.mp4` and `<name>.gif` and types the arguments joined by spaces, each argument holding anything but `[A-Za-z0-9_./:=@%+,-]` single-quoted.** cmd/libretto/proof_test.go TestProofRecordRunsVhsOnATapeTypingTheCommand}
+- {**If the recorded command exits non-zero, then `proof record` shall exit non-zero naming that status, and shall leave the video files in place.** cmd/libretto/proof_test.go TestProofRecordFailsWhenTheRecordedCommandFails}
+- {**If `vhs` is not on `PATH`, then `proof record` shall exit non-zero naming `brew install vhs`, and shall run nothing.** cmd/libretto/proof_test.go TestProofRecordWithoutVhsNamesTheInstall}
+- {**If `--out` is missing or does not end in `.mp4`, the command after `--` is missing, or the command contains a backtick, then `proof record` shall exit non-zero and shall run nothing.** One test, one subtest per refusal. cmd/libretto/proof_test.go TestProofRecordRefusesBadArguments}
+- {**Where origin is on GitHub, `proof host` shall write to the forge only through `gh api` (reading the repository's name with `gh repo view` is allowed), uploading each file to the branch `libretto-proof` at `<current-branch>/<basename>`, creating the branch as an orphan when absent and advancing it when present.** cmd/libretto/proof_test.go TestProofHostGitHubCreatesTheOrphanBranch}
+- {**Where origin is on GitHub, `proof host` shall print a `![..](…?raw=true)` image line for a gif and a `[..](…?raw=true)` link line for any other file.** cmd/libretto/proof_test.go TestProofHostGitHubPrintsEmbeds}
+- {**Where origin is on GitLab, `proof host` shall upload each file with `glab api projects/:id/uploads` as a multipart body passed by `--input`, and shall print the `markdown` field the forge returned.** One test: the fake asserts the body and returns the markdown printed. cmd/libretto/proof_test.go TestProofHostGitLabUploadsAndPrintsMarkdown}
+- {**`proof host` shall leave the working tree, the index and the current branch unchanged** — beyond deleting the files it hosted, which are recorded outside it. cmd/libretto/proof_test.go TestProofHostLeavesTheTreeAlone}
+- {**If origin is neither GitHub nor GitLab, a named file does not exist, or HEAD is detached, then `proof host` shall exit non-zero and shall call no forge.** One test, one subtest per refusal. cmd/libretto/proof_test.go TestProofHostRefusesUnknownForgeOrMissingFile}
+- {**The missing-payload stop shall not apply to `proof`.** cmd/libretto/proof_test.go TestProofNeedsNoPayload}
+- {**The help text shall carry a `proof record` and a `proof host` line.** cmd/libretto/main_test.go TestHelpNamesProof}
+- {**When `gh pr create` or `glab mr create` carries a description with no `## Demo` video link — in any flag order, through gh's `--body`, `--body=`, `-b`, `--body-file`, `-F` or glab's `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr shall name `libretto proof record` and `libretto proof host`.** cmd/libretto/guard_test.go TestGuardBlocksRequestWithoutDemo}
+- {**When the description carries a `## Demo` section linking a video — inline, from a body file, or from a heredoc on `--body-file -` — `libretto guard` shall exit 0.** cmd/libretto/guard_test.go TestGuardAllowsRequestWithDemo}
+- {**When `gh pr edit` or `glab mr update` sets a description without a Demo video, `libretto guard` shall exit 2; when it sets none, it shall exit 0.** cmd/libretto/guard_test.go TestGuardBlocksEditDroppingDemo}
+- {**When `git push` runs on a branch whose open request's description has no Demo video, `libretto guard` shall exit 2; with a Demo, with no open request, or with the forge CLI failing, it shall exit 0.** cmd/libretto/guard_test.go TestGuardChecksOpenRequestOnPush}
+- {**If `rm` or `git rm` would remove `.agents/changes/<c>`, its `proposal.md` or an ancestor while `<c>` has no tree in HEAD, then `libretto guard` shall exit 2 naming the commit to make; once `<c>` is in HEAD it shall exit 0.** cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange}
+- {**If the hook input is malformed, names another tool, or carries an unrelated command, then `libretto guard` shall exit 0 and print nothing.** cmd/libretto/guard_test.go TestGuardIgnoresEverythingElse}
+- {**`libretto guard` shall answer without locating the payload.** cmd/libretto/guard_test.go TestGuardNeedsNoPayload}
+- {**When `libretto guard install` runs, it shall add one Bash PreToolUse group running `libretto guard` to the destination's `settings.json`, keeping every other key, hook and their order; a second run shall change no byte; `guard uninstall` shall remove that group alone.** cmd/libretto/guard_test.go TestGuardInstallMergesAndUninstallReverts}
+- {**If `settings.json` is not a JSON object, then `libretto guard install` shall fail and leave the file unchanged.** cmd/libretto/guard_test.go TestGuardInstallRefusesInvalidSettings}
+- {**When a ledger entry dated 2026-12-17 or later is resolved as anything but one-off or flow defect and carries no `Check:` line, `libretto lessons` shall name it as debt and `--check` shall exit 1; older ones shall count as legacy and never fail.** cmd/libretto/lessons_test.go TestLessonsFlagsProseOnlyAsDebt}
+- {**If a `Check:` line names a file that does not exist, or a test name that file does not contain, then `libretto lessons --check` shall exit 1 naming it.** cmd/libretto/lessons_test.go TestLessonsCheckMustResolve}
+- {**This repository's ledger shall carry today's failure resolved with a `Check:`, and `libretto lessons --check` shall pass on it.** cmd/libretto/lessons_test.go TestRepoLedgerHasNoDebt}
+- {**If `.agents/lessons.md` does not exist, then `libretto lessons --check` shall say so and exit 0.** cmd/libretto/lessons_test.go TestLessonsWithoutLedger}
+- {**When `libretto init` runs, it shall create `.agents/user-map.md` unless one exists.** cmd/libretto/init_test.go TestInitScaffoldsUserMap}
+- {**When `libretto proof host` has hosted every file, it shall delete each local file it hosted; with `--keep` it shall delete none.** cmd/libretto/proof_test.go TestProofHostDeletesWhatItHosted}
+- {**If any upload fails, then `libretto proof host` shall delete no file and its error shall name the file that failed.** cmd/libretto/proof_test.go TestProofHostKeepsEverythingOnFailure}
 - {**When `status`, `doctor`, `metrics` or `queue` runs with `--json`, the command shall write exactly one JSON object to stdout followed by one newline.** cmd/libretto/json_test.go TestJSONIsOneObjectOnStdout}
 - {**The JSON object each command writes shall carry a top-level `schema` key whose value is the integer 1.** cmd/libretto/json_test.go TestJSONCarriesSchemaOne}
 - {**Where `--json` is given, the command shall exit with the same code it exits with on the same state without `--json`.** cmd/libretto/json_test.go TestJSONDoesNotChangeTheExitCode}
@@ -484,6 +516,14 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**If git cannot list branches, then the report shall omit `dispatched`.** cmd/libretto/queue_test.go TestQueueJSONUnreadableBranchesOmitsDispatched}
 - {**While no `.agents/changes/` exists at the repository root, `queued` shall be an empty array.** cmd/libretto/queue_test.go TestQueueJSONWithoutAChangesDirIsEmpty}
 - {**While no `.agents/changes/` exists at the repository root, the report shall omit `dispatched`.** cmd/libretto/queue_test.go TestQueueJSONWithoutAChangesDirIsEmpty}
+- {**When AGENTS.md names a playbook the payload has, `libretto playbook` shall print all seven keys, each AGENTS.md override in place of the playbook's value and marked `(AGENTS.md)`; a key inside a fence or indented shall not override.** cmd/libretto/playbook_test.go TestPlaybookMergesAgentsOverrides}
+- {**If AGENTS.md names a playbook the payload does not have, then `libretto playbook` shall exit 1 naming the playbooks it has.** cmd/libretto/playbook_test.go TestPlaybookRefusesAMissingOne}
+- {**If there is no AGENTS.md or no `Playbook:` line, then `libretto playbook` shall say so and exit 0.** cmd/libretto/playbook_test.go TestPlaybookWithoutALine}
+- {**If `libretto playbook` runs outside a git repository or is given an argument, then it shall exit 1 saying which.** cmd/libretto/playbook_test.go TestPlaybookRefusesOutsideARepoAndArguments}
+- {**When a key appears twice at column 0, the first shall win.** cmd/libretto/playbook_test.go TestPlaybookFirstKeyWins}
+- {**Each shipped playbook shall define all seven keys at column 0, and go, typescript-pnpm, rust and python shall ship.** cmd/libretto/playbook_test.go TestShippedPlaybooksDefineEveryKey}
+- {**This repository's AGENTS.md shall name `Playbook: go`, overriding Test, Gates and Mutation with its make targets.** cmd/libretto/playbook_test.go TestRepoPlaybookResolves}
+- {**When `init` finds a language marker and AGENTS.md names no playbook, it shall print the `Playbook:` line for that language, naming a playbook the payload ships; with a `Playbook:` line present it shall print none.** cmd/libretto/init_test.go TestInitSuggestsAPlaybook}
 
 [full spec](cli/spec.md)
 
@@ -753,7 +793,7 @@ The interactive surface: logo, palette, layout, menu. The part of this project w
 
 The reason the project exists. Everything else is delivery. The flow itself — its eight phases and its reasoning — is [docs/FLOW.md](../../../docs/FLOW.md). This spec is the contract the payload's *artifacts* have to satisfy.
 
-**Governs** `skills/** commands/** agents/** scripts/** THIRD-PARTY.md licenses/**`
+**Governs** `skills/** commands/** agents/** scripts/** !scripts/mutate THIRD-PARTY.md licenses/**`
 
 - {**When** a change folder's checklist — `proposal.md`'s `## Checklist`, else `tasks.md`, else `plan.md` — holds at least one box and none of those boxes open, phase 1 **shall** report that change as finished and not landed, naming it — and the status command **shall** carry the same report by delegating to that scan. **Where** the folder holds no checklist box, it **shall not** be reported that way: a captured idea is not an unlanded change. The plan skill **shall** state that a `Durable decisions:` line is a claim about whether the list is empty and not the list itself. **Ceiling named:** the gate proves each mandate is *present* in its file, never that a session obeyed it — that is behaviour, checked by running it, and it surfaces in the 6→7 review or not at all. scripts/check-payload }
 - {**If** a staged commit deletes a change's `plan.md` and no capability spec's *Prior decisions* section differs between `HEAD` and the index, **then** `spec-drift` **shall** fail and name the change being landed — **where** the deleted plan declared `Durable decisions: none`, it **shall** pass instead. **When** no such deletion is staged, it **shall** report nothing and **shall not** fail. Driven through real temporary repositories, because a fixture made of strings would prove the awk and not the git plumbing, and the plumbing is where a gate goes silent — which reads as green. The three old-layout cases kept their expected exit codes, unedited, when the change document arrived. skills/record-work/spec-drift --self-test}
@@ -763,9 +803,22 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**If** the only staged difference in a `proposal.md` carrying `Targets:` lies inside its `## Checklist` section, **then** default `spec-drift` **shall** still report staged code governed by that capability as code whose specification did not move. **When** anything outside `## Checklist` differs, it **shall** count as the capability moving. skills/record-work/spec-drift --self-test}
 - {**Where** a change document holds `## Verification criteria` followed by a `## Checklist` section of `- [ ]` boxes, `criteria_of` **shall** return the criteria and none of the boxes. skills/record-work/spec-drift --self-test}
 - {**If** a verification criterion carries no EARS `shall`, **then** `spec-drift` **shall** read it as unfailable — **where** emphasis or backticks wrap the keyword, it **shall** still be read as present. **Ceiling named:** the self-test drives the marker through the same `is_ears` the gate calls, so a matcher that breaks fails here. What it does not cover is the hard-on-deltas, soft-on-capabilities asymmetry, which has no fixture and is observed only by running the gate. skills/record-work/spec-drift --self-test}
+- {**If** a verification criterion's text, in a change document or a capability spec, carries `Proof:` at its start or after whitespace followed by a token, **then** `spec-drift --ears` **shall** exit 1 and print an `INLINE PROOF` line naming the file. skills/record-work/spec-drift --self-test}
+- {**When** `spec-drift --ears` fails on an inline citation, `spec-drift --anchors` **shall** exit 1 on the same tree. skills/record-work/spec-drift --self-test}
+- {**Where** every `Proof:` in a criterion's text is immediately preceded by a backtick — the anchor named as `` `Proof:` `` — `spec-drift` **shall not** read it as an inline citation. A `Proof:` after whitespace inside a longer backtick span is read as inline. skills/record-work/spec-drift --self-test}
+- {**If** a capability spec — not a change document — holds a criterion with an inline citation, **then** `spec-drift --ears` **shall** exit 1 on it too, unlike a missing `shall` there, which only warns. skills/record-work/spec-drift --self-test}
+- {The `write-spec` skill **shall** state that a `Proof:` citation goes on its own line under its criterion, pinned by a `check_wiring` row on `on its own line under`. scripts/check-payload }
+- {The `write-spec` skill **shall** state that `--anchors` fails a citation written inline, pinned by a `check_wiring` row on `fails one written inline`. **Ceiling named:** both rows prove the sentences are present, not that a writer follows them; the gate is what holds. scripts/check-payload }
 - {**Where** `libretto` is on PATH and the project holds a consolidated specs directory, the `record-work` skill **shall** instruct the landing step to run `libretto wiki` and include the refreshed index in the landing commit; **where** the binary is absent, it **shall** say the wiki may be stale and move on rather than block the landing. **Ceiling named:** the anchor keeps the instruction findable in its file, never proves a session obeyed prose — the same limit every skill criterion here lives with. skills/record-work/SKILL.md }
 - {**Where** `libretto` is on PATH, the `record-work` skill **shall** instruct the landing step to run `libretto land` before the landing commit; **if** the command exits non-zero naming a missing part, **then** the skill **shall** instruct fixing that part and re-running, never committing past it; **where** the binary is absent — or too old to know `land`, failing with *unknown command* and naming no part — it **shall** say the landing is unverified and continue rather than block. (Assumed 2026-08-21, from a cutter finding: an old binary must not wedge a landing; if wrong, this clause is one sentence to tighten.) **Ceiling named:** the anchor keeps the instruction findable in its file, never proves a session obeyed prose — the same limit the wiki-clause criterion beside it lives with. skills/record-work/SKILL.md }
 - {**When** the `libretto land` clause lands, `scripts/check-payload` **shall** pass: the reference is to a binary on PATH, not an uninstalled repository path, and the guard is what makes that true. This proves the reference is legal, not that the clause is followed. scripts/check-payload }
+- {The `record-work` skill **shall** hold the landing under `### The landing, in order` as seven numbered steps — apply, retire and delete; spend the lessons; `libretto wiki`; stage; `spec-drift --anchors`; `libretto land`; commit — in that order. scripts/check-payload }
+- {**Where** `docs/FLOW.md` describes the landing, it **shall** point at `The landing, in order` and **shall not** restate when `libretto wiki` or `libretto land` runs. scripts/check-payload }
+- {The `record-work` paragraphs on the lessons, `libretto wiki` and `libretto land` **shall not** carry their own ordering phrases — `before the landing commit`, `after everything, including the refreshed wiki, is staged` — pinned by `check_absent` rows. scripts/check-payload }
+- {**When** `/libretto-attacca` runs in a repository with no remote, or its arguments carry an explicit instruction not to push, the command's table **shall** answer the push no and point at `record-work`. **Ceiling named:** proved as wiring only — a row pins the sentence, never a run. scripts/check-payload }
+- {**While** the push is answered no under `/libretto-attacca`, `record-work` **shall** land through the recipe only when no box is left open, and otherwise end at the commit of the box it closed. **Ceiling named:** proved as wiring only. scripts/check-payload }
+- {**While** the push is answered no under `/libretto-attacca`, `record-work` **shall not** push, open a request or ask the bump. **Ceiling named:** proved as wiring only. scripts/check-payload }
+- {**When** phase 8 ends local-only under `/libretto-attacca`, the `record-work` skill **shall** report the branch, the commits not on the base, the push command — or, with no remote, that there is none and the shape of one — and what the request's description would have carried. **Ceiling named:** proved as wiring only. scripts/check-payload }
 - {frontmatter parses, and `name:` matches the directory or filename scripts/check-payload }
 - {no stray file sits where the linker would install it as an item scripts/check-payload }
 - {every referenced skill exists scripts/check-payload }
@@ -886,6 +939,51 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**If write-spec's EARS after-example joins two `shall`, then check-payload shall fail.** scripts/check-payload }
 - {**If review-spec, review-work or converge launches its reader "foreground", then check-payload shall fail.** scripts/check-payload }
 - {**review-spec, review-work and converge shall each say that nothing proceeds until the reader's return is read.** scripts/check-payload }
+- {**When the flow is about to open a request or push to a branch with an open request, record-work's forge.md shall require a proof video first, and shall say that without one the request is neither opened nor updated.** scripts/check-payload }
+- {**forge.md shall name the two kinds in priority order — the functional video whenever the change has user-visible behaviour, and the terminal video of the proofs and gates always.** scripts/check-payload }
+- {**forge.md shall require a `## Demo` section at the top of the description, one line per video naming the criterion it shows.** scripts/check-payload }
+- {**record-work's SKILL.md shall point at the proof video before the push question.** scripts/check-payload }
+- {**build-and-check shall tell the agent to use the project's own recording recipe, and where the project has none, to add one.** scripts/check-payload }
+- {**present-work shall name the proof videos among the evidence.** scripts/check-payload }
+- {**retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that recurs or states a hard rule, and a `Check:` line naming it.** scripts/check-payload }
+- {**retro shall name `libretto lessons --check` as the debt report.** scripts/check-payload }
+- {**record-work shall ask whether the change's ledger entries need a check before the landing.** scripts/check-payload }
+- {**forge.md shall name `libretto guard install` as the enforcement of the Demo rule.** scripts/check-payload }
+- {**forge.md shall say that `proof host` deletes the files it hosted and that videos are recorded outside the repository.** scripts/check-payload }
+- {**build-and-check shall commit the change folder before anything else touches it.** scripts/check-payload }
+- {**build-and-check shall update `.agents/user-map.md` in the same commit as a change a user can see.** scripts/check-payload }
+- {**write-spec shall read `.agents/user-map.md` for a change a user can see.** scripts/check-payload }
+- {**build-and-check shall read the project's commands from the playbook its AGENTS.md names, with AGENTS.md overriding key by key.** scripts/check-payload }
+- {**review-work shall hand the reviewer the merged commands.** scripts/check-payload }
+- {**forge.md shall record the terminal video with the playbook's `Record:` and `Gates:`.** scripts/check-payload }
+- {**The work-reviewer shall open every finding with `<severity> · <frequency> · <healing>` from `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks`.** scripts/check-payload }
+- {**The work-reviewer shall define `blocks` as a failing proof, an outcome with no code, a trimmed never-scoped-out item, or lost data.** scripts/check-payload }
+- {**review-work shall fix findings by severity, then frequency, then `sticks` before `self-heals`.** scripts/check-payload }
+- {**review-work shall accept only a `nit · rare · self-heals` finding instead of fixing it, with an `Accepted:` line in its ledger entry and never a `Resolved:` line.** scripts/check-payload }
+- {**review-work shall write a `Class:` line in every 6→7 ledger entry.** scripts/check-payload }
+- {**present-work shall report an accepted finding as accepted, with its reason.** scripts/check-payload }
+- {**write-tasks shall require each box to be deployable on its own, behind a flag when users must not see it yet.** scripts/check-payload }
+- {**write-tasks shall name the spec-reviewer and the work-reviewer as the readers that catch a horizontal cut.** scripts/check-payload }
+- {**write-spec shall cut the task breakdown by use case, never by layer.** scripts/check-payload }
+- {**The spec-reviewer shall report a box cut by layer, or a box of tests alone, as a gap.** scripts/check-payload }
+- {**The work-reviewer shall report as a finding a closed box whose code nothing calls yet, or whose proof arrived in another box.** scripts/check-payload }
+- {**build-and-check shall require the project's mutation command, run on the touched files only, for a change that touches logic.** scripts/check-payload }
+- {**build-and-check shall require every surviving mutant to be killed by a better test or justified in one line on the closing line of the box that ran it, and a score at or above the project's floor.** scripts/check-payload }
+- {**build-and-check shall name when mutation is skipped: docs, config, prose, the trivial lane, and a project that declares no mutation command.** scripts/check-payload }
+- {The `write-tasks` skill **shall** show a `- [x]` box line immediately followed by a line indented two spaces that opens with `Evidence:` and carries `Mutation:` with a score written `<pct>% (<killed>/<killed+survived>, floor <n>)`. **Ceiling named:** the multiline row pins those two lines together; it does not pin that they sit inside the shape's fence. scripts/check-payload }
+- {The `write-tasks` skill **shall** name the `Mutation: not run — <why>` form for a box that touched no logic, and `no survivor` for a score with nothing to justify. scripts/check-payload }
+- {The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format where it says a survivor is justified on that line. scripts/check-payload }
+- {**forge.md shall put the mutation run in the terminal video where the project declares one.** scripts/check-payload }
+- {**The work-reviewer shall re-run the mutation command on the touched files itself, and report as a finding a survivor neither killed nor justified on its box, or a score under the floor.** scripts/check-payload }
+- {**While `orca worktree current --json` answers `"ok": true`, build-and-check shall name `orca worktree create` as the native tool for `using-git-worktrees` Step 1a.** scripts/check-payload }
+- {**When build-and-check creates an Orca worktree, it shall pass `--parent-worktree active` and `--base-branch` set to the current branch.** scripts/check-payload }
+- {**If `orca worktree current` fails or answers `"ok": false`, then build-and-check shall leave `using-git-worktrees` to its own fallback.** scripts/check-payload }
+- {**If `orca worktree create` fails after `current` answered `"ok": true`, then build-and-check shall stop and report the error rather than fall back to `git worktree add`.** scripts/check-payload }
+- {**While the session is already in a linked worktree inside Orca, build-and-check shall still create the Orca child worktree, overriding `using-git-worktrees` Step 0's already-isolated exit but not its consent question.** scripts/check-payload }
+- {**build-and-check shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on Linux, else `orca`.** scripts/check-payload }
+- {**When the push and the request are both confirmed, forge.md shall remove every linked worktree, other than the current one, whose branch is not the base, has commits beyond it, all of them inside the pushed remote branch, and whose tree is clean.** scripts/check-payload }
+- {**Where Orca knows the worktree's path, forge.md shall remove it with `orca worktree rm`, and otherwise with `git worktree remove` followed by `git worktree prune`.** scripts/check-payload }
+- {**If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing `--force`.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 
@@ -950,6 +1048,9 @@ Review somebody else's PR/MR without disturbing your own state.
 
 **Governs** `skills/review-project/** skills/review-security/** skills/review-design/** skills/review-reliability/** skills/review-tests/** agents/review-lens-security.md agents/review-lens-design.md agents/review-lens-reliability.md agents/review-lens-tests.md agents/review-lens-intent.md commands/libretto-review.md`
 
+- {**Each lens shall open every finding with `<severity> · <frequency> · <healing> · <file>:<line>`** (`review-classification`, wiring only). scripts/check-payload }
+- {**The security and reliability lenses shall map critical and high to `blocks`, medium to `should-fix`, low to `nit`.** scripts/check-payload }
+- {**Each lens shall carry the definitions of `blocks`, `should-fix` and `nit` that need no change document.** scripts/check-payload }
 - {frontmatter parses; `name:` matches each skill's directory and each agent's filename; every referenced skill resolves, the four lenses included; no uninstalled path is invoked scripts/check-payload }
 
 [full spec](review-project/spec.md)

@@ -3,7 +3,10 @@ package link
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
+
+	"github.com/pausf/libretto-automata/internal/target"
 )
 
 func symlink(t *testing.T, oldname, newname string) {
@@ -249,5 +252,41 @@ func TestNormaliseHandlesMissingComponents(t *testing.T) {
 
 	if got != want {
 		t.Errorf("normalise(%q) = %q, want %q", missing, got, want)
+	}
+}
+
+// The edges mutation testing found unguarded in the generated-file marker: ownership is
+// claimed only from an opened frontmatter, only by an absolute path, and a long line under
+// the scanner's bound is still read.
+func TestGeneratedSourceClaimsOnlyFromFrontmatter(t *testing.T) {
+	dir := t.TempDir()
+	marker := target.MarkerKey + ": /repo/agents/a.md\n"
+	cases := map[string]struct {
+		content string
+		ok      bool
+	}{
+		"no opening fence":  {"name: a\n" + marker + "---\n", false},
+		"relative source":   {"---\n" + target.MarkerKey + ": agents/a.md\n---\n", false},
+		"long line, inside": {"---\ndescription: " + strings.Repeat("x", 200*1024) + "\n" + marker + "---\n", true},
+	}
+	for name, c := range cases {
+		_, ok := GeneratedSource(generatedRaw(t, dir, strings.ReplaceAll(name, " ", "-")+".md", c.content))
+		if ok != c.ok {
+			t.Errorf("%s: claimed %v, want %v", name, ok, c.ok)
+		}
+	}
+}
+
+func TestUnquoteYAMLEdges(t *testing.T) {
+	for in, want := range map[string]string{
+		`""`:        "",
+		`"a\"b"`:    `a"b`,
+		`"trail\"`:  `trail\`,
+		`"`:         `"`,
+		`bare/path`: `bare/path`,
+	} {
+		if got := unquoteYAML(in); got != want {
+			t.Errorf("unquoteYAML(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

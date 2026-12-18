@@ -1,6 +1,6 @@
 # Payload
 
-Governs: skills/** commands/** agents/** scripts/** THIRD-PARTY.md licenses/**
+Governs: skills/** commands/** agents/** scripts/** !scripts/mutate THIRD-PARTY.md licenses/**
 
 The reason the project exists. Everything else is delivery.
 
@@ -138,6 +138,10 @@ Installing this repository gives a working flow on a machine that has nothing el
   one line higher up. **Hard on deltas, a warning on capability specs**, because 545
   criteria predate the syntax and rewriting them in one unreviewable diff is 545 chances
   to change a promise that works today. A capability migrates when a delta lands on it.
+  That softness is the marker's alone: **a criterion that cites its `Proof:` inline**, at
+  the end of its own sentence instead of on its own line beneath the bullet, fails
+  `--ears` in a capability spec too — `--anchors` reads only lines that open with
+  `Proof:`, so the citation was never resolved and the criterion passed on its `shall`.
   The gate checks the marker and never the sentence — *"the system shall behave
   correctly"* passes it, and `review-spec` is what asks whether the response is concrete
 - **two promises on one proof are named, never failed.** A criterion carrying two or more
@@ -173,7 +177,9 @@ Installing this repository gives a working flow on a machine that has nothing el
 - **the same flow with its two stops — the one before code and the push — answered in
   advance** — `libretto-attacca`, the
   score's instruction to go on without pausing, running phases 1 to 8 and ending at a
-  pushed branch with a request open on it. It writes everything the attended flow writes;
+  pushed branch with a request open on it — or, with no remote or an explicit instruction
+  not to push in its arguments, at a local branch and a report of what to push
+  (`landing-recipe`, 2026-12-17). It writes everything the attended flow writes;
   what the invocation answers is the waiting. Every question it would have asked becomes an
   `(assumed)` entry in the change document's `## Decision log`, an assumed entry under
   `## Prior decisions`, and a line in the report and the request; because the run authors
@@ -227,7 +233,12 @@ Installing this repository gives a working flow on a machine that has nothing el
   *unknown command* and naming no part — the landing is said to be unverified and the
   step continues: a missing convenience never blocks a landing. The clause names the
   command and reads its exit status; what `land` checks — flags, parts, discovery,
-  output — is the `cli` capability's contract, not this one's
+  output — is the `cli` capability's contract, not this one's. **The order is written
+  once** (`landing-recipe`, 2026-12-17): `record-work`'s `### The landing, in order`, seven
+  numbered steps — apply, retire and delete; spend the lessons; `libretto wiki`; stage;
+  `spec-drift --anchors`; `libretto land`; commit. `--anchors` comes after the staging
+  because its `--retired` half compares `HEAD` with the index. The paragraphs explaining
+  each step carry no ordering of their own, and `docs/FLOW.md` points at the list
 - **the flow learns from its own corrections.** `evidence` captures every user correction
   into `.agents/lessons.md` while the flow runs — a correction is work already done being
   wrong; a changed ask is new work, not a lesson — as append-only entries under the
@@ -240,6 +251,72 @@ Installing this repository gives a working flow on a machine that has nothing el
 **Every skill is self-sufficient once installed.** A skill that only works inside this
 repository is a skill that works for nobody.
 
+- **A correction that recurs or states a hard rule is spent as a check** (`enforce-checks`,
+  2026-12-17). `retro` lands a test, lint rule, hook or CLI refusal for it and appends a
+  `Check: <path> [<test>]` line under the entry; `record-work` spends the change's own
+  lessons before landing; `libretto lessons --check` reports a prose-only resolution as
+  debt. `forge.md` names `libretto guard install` as the enforcement of the Demo rule and
+  says `proof host` deletes what it hosted, so videos are recorded outside the repository.
+  `build-and-check` commits the change folder before anything else touches it and keeps
+  `.agents/user-map.md` true; `write-spec` reads the map for a change a user can see.
+
+- **A project's commands come from a per-language playbook** (`playbooks`, 2026-12-17).
+  `skills/build-and-check/playbooks/` ships `go`, `typescript-pnpm`, `rust` and `python`,
+  seven keys each — test, lint, typecheck, the gates in order, mutation, its floor, the
+  recording recipe. `build-and-check` reads them from the playbook `AGENTS.md` names,
+  overridden key by key; `review-work` hands the reviewer the same commands; `forge.md`
+  records the terminal video with `Record:` and `Gates:`. Angle brackets are filled with
+  what the change touched. A project with no `Playbook:` line keeps its commands in
+  `AGENTS.md` (see `cli` for `libretto playbook`).
+- **Inside Orca, a worktree is Orca's, and a confirmed push takes it away**
+  (`route-worktrees-through-orca`, 2026-12-18). When `build-and-check` decides on a worktree
+  and `orca worktree current --json` answers `"ok": true`, it hands `using-git-worktrees`
+  Step 1a its native tool — `orca worktree create --parent-worktree active --base-branch
+  <change branch>` — so the worktree shows in Orca's sidebar; anywhere else the vendored
+  skill runs as written. After the push and the request are confirmed, `forge.md` removes
+  every linked worktree the push made safe — through `orca worktree rm` when Orca knows the
+  path, `git worktree remove` otherwise — keeping its branch and never forcing. Inside Orca
+  or in a plain terminal alike.
+
+- **Review findings are classified, and fixed in that order** (`review-classification`,
+  2026-12-17). The `work-reviewer` opens every finding with `<severity> · <frequency> ·
+  <healing>` — `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`,
+  `self-heals`/`sticks`; `review-work` fixes by severity, then frequency, then `sticks`
+  first, and writes `Class:` into every 6→7 ledger entry. Only a `nit · rare · self-heals`
+  finding may be accepted instead of fixed, with an `Accepted:` reason and never a
+  `Resolved:` line; `present-work` reports it as accepted. The review-project lenses use
+  the same three words (see `review-project`).
+
+- **Work is cut in deployable slices** (`vertical-slices`, 2026-12-17). `write-tasks` cuts
+  a box as one use case through every layer it needs, with its test, deployable on its own —
+  behind a flag when users must not see it yet; `write-spec` cuts the task breakdown by use
+  case, never by layer. The `spec-reviewer` reports a box cut by layer, or of tests alone,
+  as a gap; the `work-reviewer` reports a closed box whose code nothing calls yet, or whose
+  proof arrived in another box.
+
+- **Logic is held to a mutation floor** (`mutation-testing`, 2026-12-17). For a change that
+  touches code the project's mutation tool can mutate, `build-and-check` runs the project's
+  mutation command — declared in its `AGENTS.md` beside the test command, with a floor — on
+  the touched files only; every survivor is killed by a better test or justified in one line
+  on the closing line of the box that ran it; a score under the floor leaves the box open.
+  Docs, config, prose and the trivial lane skip it; a project with no command says so and is
+  offered one. `forge.md` puts the run in the terminal video; the `work-reviewer` re-runs it
+  and reports an unhandled survivor or a score under the floor. **The closing line has one
+  shown format** (`box-closing-line`, 2026-12-17): `write-tasks` shows a closed box with an
+  indented `Evidence:` line under it carrying `Mutation:` — the score as `<pct>%
+  (<killed>/<killed+survived>, floor <n>)` and each survivor's justification, `no survivor`,
+  or `not run — <why>` — and `build-and-check` points at that example.
+
+- **No request leaves phase 8 without a proof video** (`add-proof-video`, 2026-12-17).
+  `record-work`'s `forge.md` holds the rule: a functional video of the change doing what
+  its criteria say whenever it has user-visible behaviour, and a terminal video of its
+  proofs and gates always; the description opens with a `## Demo` section, one line per
+  video naming the criterion it shows. No video, no request — opened or updated — and
+  under `/libretto-attacca` it is the same stop as a failing gate. `build-and-check`
+  records them with the project's own recipe, adding one where the project has none;
+  `present-work` names them as evidence. `libretto proof record` and `proof host` make
+  it two commands (see `cli`).
+
 ## Scope boundaries
 
 **In:** skills, agents, commands, the drift-detection tooling, the vendored
@@ -251,7 +328,9 @@ third-party items and their attribution.
   required: nothing fails without them, and `prune`/`uninstall` removes them like
   any other item.
 - **the companions' always-on mode.** As plugins both can inject themselves into
-  every session via hooks; this payload does not manage `settings.json` or hooks.
+  every session via hooks; this payload does not manage `settings.json` or hooks for
+  them. The one hook it ships is its own `libretto guard`, installed only by `libretto
+  guard install` (see `cli`).
   The vendored skills activate when the flow invokes them and when their
   descriptions trigger. The upstream plugin remains the path to always-on, and the
   two copies coexist by namespace.
@@ -384,7 +463,7 @@ That is the whole test, and it is what the count is derived from.
 | 5 · write-plan, 5→6 · write-tasks | no | — the approach and the checklist join the same document |
 | before 6 · review-spec | **yes** | the whole change document: contract, approach, order, and what waits on what — with the fresh reviewer's findings on the table |
 | 6 · build-and-check | no | — |
-| 6→7 · review-work | no | — the seam fixes what it finds |
+| 6→7 · review-work | no | — the seam fixes what it finds, but a rare self-healing nit it may accept with a reason |
 | 7 · present-work | no | — |
 | 8 · record-work | **yes, last** | whether the world sees it |
 
@@ -651,6 +730,62 @@ finding, which is the sentence the `readme` capability was created to answer abo
 
 ## Prior decisions
 
+- **A correction that recurs or states a hard rule is spent as a check, not as prose**
+  (Pau, 2026-12-17, after Lauren's «every correction becomes an automatic check»). The
+  one-off class survives: not every mistake is worth a test. A flow defect's check lives in
+  the payload's repository, so its entry is exempt in a project ledger. `retro` appends
+  `Resolved:` and `Check:` lines and changes nothing else.
+- **The user map is prose kept by the flow, with no check** (assumed, 2026-12-17): which
+  change is user-visible is a reading, not a path match, and a guess would be noise.
+- **Playbooks ship inside `build-and-check`, and each floor is its tool's own score**
+  (`playbooks`, assumed, 2026-12-17). A tool a skill needs ships inside the skill. Mutation
+  per language: gremlins (go, floor 80), StrykerJS `--mutate` with `thresholds.break`
+  (typescript-pnpm, 60), cargo-mutants `--in-diff` (rust, 100: it has no score floor and
+  exits 2 on any miss; a justified survivor is `#[mutants::skip]` with its reason), mutmut 3
+  with a module pattern (python, 80, counted from `mutmut results`). Only the go playbook
+  was run; the others were read from each tool's docs.
+- **The seam fixes every finding but one class** (`review-classification`, Pau's ask,
+  2026-12-17; narrows "the seam fixes what it finds"). A `nit · rare · self-heals` finding
+  may be accepted with a reason; nothing that blocks or should be fixed ever is. The
+  accepted entry stays open in the ledger — `Resolved:` is retro's — so `libretto lessons`
+  counts it as open, not as debt. `blocks` means a proof fails, an outcome has no code, a
+  never-scoped-out item was trimmed, or data is lost. No CLI parses the classes yet; the
+  `Class:` line keeps that possible.
+- **Mutation testing is a per-change gate on touched logic, not a repository gate**
+  (`mutation-testing`, assumed, 2026-12-17). "Logic" is what the project's mutation tool
+  can mutate; a script or a Makefile it cannot read is proven by its tests. The project
+  names its mutation command and floor in its `AGENTS.md`; the payload names no tool,
+  because which tool is a property of the language.
+
+- **No request without a proof video** (Pau, 2026-12-17). A request opened or updated by
+  the flow carries a functional video when the change has user-visible behaviour, and a
+  terminal video of its proofs and gates always. Missing → the request is not opened or
+  updated, and the agent names what is missing. Reopens if a project's forge cannot hold
+  media at all; then the evidence goes as a linked artifact, never silently omitted.
+- **The recorder is `vhs`, driven by a generated tape** (2026-12-17, assumed). Measured:
+  vhs 2.0.1 renders mp4 + gif in one run; this machine's ffmpeg has no `drawtext`, so a
+  text-to-frames recorder would need a terminal emulator anyway. The command's exit status
+  is read back through a `PROMPT_COMMAND` writing to a temp file, because vhs reports only
+  its own. Ceiling: a command containing a backtick is refused (the tape types it inside a
+  backtick string); a command running past 15 minutes fails the Wait.
+- **Hosting never touches the user's tree.** GitHub: blobs → tree → commit → ref on the
+  orphan branch `libretto-proof`, all through `gh api`; links are blob URLs with
+  `?raw=true`. GitLab: `glab api projects/:id/uploads` with a multipart body via `--input`;
+  its markdown is used as returned. Private-repo links render only for readers with access,
+  which is everyone who can see the request.
+
+**From `add-proof-video`, 2026-12-17 — the assumed answers, each with what changes if wrong:**
+
+- Q: where does the rule live — record-work's SKILL.md, a new sibling, or forge.md? → A: forge.md, which already owns "the request and its description"; one pointer line in SKILL.md's push section (assumed — if wrong, it moves to a `proof.md` sibling with its own "When …, read" line)
+- Q: recorder — vhs, asciinema+agg, or ffmpeg on raw frames? → A: vhs, generating a tape on the fly; brew-installable, writes mp4 and gif in one run, measured working here (vhs 2.0.1) (assumed — ffmpeg here has no drawtext, so rendering text without a terminal emulator is not an option)
+- Q: does `proof record` fail when the recorded command fails? → A: yes, exit non-zero naming the code, files kept — a red video is still evidence, but never of "works" (assumed)
+- Q: for a CLI change, is the functional video the terminal one? → A: no — the functional video records the feature's own commands doing what the criteria say; the gates video is a second recording. Only a change with no runnable surface (docs, prose, a skill) has the gates video alone (assumed — from the cold review's finding 1)
+- Q: how does phase 8 know a request is already open? → A: `gh pr view --json number` / `glab mr view` on the current branch; a non-error answer is an open request (assumed)
+- Q: under /libretto-attacca, what does a missing video do? → A: the same as a failing gate — stop on the branch, no request opened or updated, the report names what is missing; the push consent does not cover a request without proof (assumed)
+- Q: how is "the proofs and the gates" one recording when `proof record` takes one command? → A: one `bash -c '<gate> && <gate> && …'` — or the project's own gate script — so the video shows each in order and stops at the first red (assumed)
+- Q: is Atril in scope? → A: not in this repository. Atril bundles a copy of this payload (`mr-cockpit/resources/libretto`); syncing that copy is Atril's own change, reported in the hand-off (assumed)
+- Q: where on the orphan branch do files go? → A: `<current-branch>/<basename>`, overwritten on re-host (assumed — a hash-named path would grow the branch on every re-run)
+
 - **The finished-and-not-landed signal is the difference between the two scans phase 1
   already runs, never a third command.** A third scan is a third thing to keep in step
   with the other two, and the first time they disagree the report is wrong in a way
@@ -733,17 +868,20 @@ finding, which is the sentence the `readme` capability was created to answer abo
   to remove.
 - Phase 2 may decide no spec is needed. Skipping the phase is a legitimate outcome of
   it, and the "no" collapses phase 7's gate with it.
-- **The vertical-slicing rule lands in `write-plan` alone**, though the horizontal cut
-  originates in phase 2's task breakdown. `write-plan` already owns the authority to reject a
-  task the spec cut wrong, so the rule lives where it is enforced rather than in two files
-  that then disagree — the failure `CLAUDE.md` opens by naming. If phase 5 starts sending work
-  back to phase 2 repeatedly, the answer is a sentence in `write-spec`'s task-breakdown pillar
-  and this rule stays as it is.
+- **The vertical-slicing rule lives in `write-tasks`**, which cuts the boxes — it moved
+  there from `write-plan` with the checklist on 2026-08-17. `write-spec`'s task-breakdown
+  pillar carries one sentence, cut by use case and never by layer (`vertical-slices`,
+  2026-12-17): the breakdown is what the boxes are cut against, and a breakdown by layer
+  hands `write-tasks` a horizontal cut to undo.
 - **Nothing checks a plan's content, and nothing can.** Whether a box genuinely merges alone
   is judgment, and a check that exercises judgment drifts. The gate verifies the mandate is
   present in `skills/write-plan/SKILL.md` and no more. A box cut horizontally under the
   mandate surfaces at phase 6 or in the 6→7 review, never in a gate — the replacement, the
-  day that bites, is a reviewer finding and not a longer regex.
+  day that bites, is a reviewer finding and not a longer regex. **That reviewer finding is
+  now named** (`vertical-slices`, 2026-12-17): the spec-reviewer reports a box cut by layer
+  as a gap, the work-reviewer a box nothing calls yet. A title check was prototyped
+  (`libretto slices`, a layer-noun regex) and dropped before landing: layer names are per
+  project, and no run has shown a horizontal cut slipping past a reader.
 - Phase 6 does not fan out. Parallel implementation needs isolation, a serial merge
   queue and a conflict protocol; without those three, concurrency manufactures races.
 - **The branch exists before the first write** — not before the first commit.
@@ -1145,6 +1283,47 @@ finding, which is the sentence the `readme` capability was created to answer abo
   What would reopen it: reviewer cost measured per change, and a predictor that names in
   advance which reviews come back empty — neither exists here, and ten changes is a small
   sample. Prompted by comparing the flow with gentle-ai's risk-tiered verification.
+- **The landing is one numbered recipe in `record-work`, and every other mention points at
+  it** (2026-12-17, assumed; a trial run reconstructed the order from four paragraphs).
+  `--anchors` runs after the staging: landing `refuse-inline-proof`, `--retired` failed on
+  an unstaged spec edit. If wrong: the recipe moves, the pointers follow.
+- **Under `/libretto-attacca`, no remote or an explicit instruction not to push answers the
+  push no**: land locally only when no box is left open, stop before any push, report what
+  would be pushed and everything a request would have carried (2026-12-17, assumed). The
+  instruction is a sentence addressed to the run, as `libretto loop` writes one — never a
+  word in the task. "Never push without the user" holds because the invocation's own words
+  are the answer. If wrong: the run stops before the landing instead.
+- **A closed box's evidence is one indented line under it: `Evidence:` and `Mutation:` with
+  the score, the floor and each survivor's justification** (2026-12-17, assumed; a trial
+  run wrote it on the box's own line because no file showed it). Unparsed on purpose: no
+  tool reads it, and a format nobody reads gains nothing from a validator. If wrong: a
+  parser in `libretto metrics`, and a check beside it.
+- **A `Proof:` citation lives on its own line under its criterion; one written inline is
+  refused, not read** (2026-12-17, assumed; a trial run's change document cited all three
+  of its proofs inline and `--anchors` went green having resolved none). Reading it would
+  make `proofs_of` match `Proof:` mid-line, where every spec mentions the anchor in prose.
+  Refused in capability specs as well as deltas: none held one when it landed, and one
+  that did is the same false green. If wrong: `proofs_of` grows an inline branch that skips
+  backticked mentions, and this check goes.
+- **Orca is detected by asking it, never by an `ORCA_*` variable** (Pau, 2026-12-18): a
+  session in an Orca-managed repository carried none, measured. The executable is
+  `$ORCA_CLI_COMMAND`, else `orca-ide` on Linux, else `orca` — bare `orca` on Linux is the
+  GNOME screen reader. The resolution lives in `build-and-check` because a machine with only
+  Libretto has no `orca-cli` skill to point at.
+- **A failed `orca worktree create` stops; it never falls back to `git worktree add`**
+  (Pau, 2026-12-18, at the stop): the fallback makes the invisible worktree the Orca branch
+  exists to avoid. **Inside Orca, `using-git-worktrees` Step 0's already-isolated exit is
+  overridden, its consent question is not.**
+- **`review-project` keeps `git worktree` in one `mktemp -d`** (Pau, 2026-12-18: "Solo
+  build-and-check"): its worktrees live minutes. What would reopen it: wanting review trees
+  visible in Orca — its one-directory rule then has to give way, since Orca places the tree.
+- **Reviewers stay Claude Code subagents, not Orca workers** (2026-12-18, narrowed in
+  conversation). What would reopen it: wanting a different model to review.
+- **"Made safe by the push" is derived from git, never tracked in a file** (2026-12-18): a
+  linked worktree, not the current one, whose branch is not the base, has commits beyond
+  it, all inside the pushed remote branch, with a clean tree. A tracking file would sit in
+  the change folder the landing deletes before the push. Orca is asked about one path at a
+  time (`worktree show path:`), because its list is capped.
 
 ## Task breakdown
 
@@ -1245,6 +1424,28 @@ finding, which is the sentence the `readme` capability was created to answer abo
   cover is the hard-on-deltas, soft-on-capabilities asymmetry, which has no fixture and is
   observed only by running the gate.
   Proof: skills/record-work/spec-drift --self-test
+- **If** a verification criterion's text, in a change document or a capability spec,
+  carries `Proof:` at its start or after whitespace followed by a token, **then**
+  `spec-drift --ears` **shall** exit 1 and print an `INLINE PROOF` line naming the file.
+  Proof: skills/record-work/spec-drift --self-test
+- **When** `spec-drift --ears` fails on an inline citation, `spec-drift --anchors` **shall**
+  exit 1 on the same tree.
+  Proof: skills/record-work/spec-drift --self-test
+- **Where** every `Proof:` in a criterion's text is immediately preceded by a backtick — the
+  anchor named as `` `Proof:` `` — `spec-drift` **shall not** read it as an inline citation.
+  A `Proof:` after whitespace inside a longer backtick span is read as inline.
+  Proof: skills/record-work/spec-drift --self-test
+- **If** a capability spec — not a change document — holds a criterion with an inline
+  citation, **then** `spec-drift --ears` **shall** exit 1 on it too, unlike a missing `shall`
+  there, which only warns.
+  Proof: skills/record-work/spec-drift --self-test
+- The `write-spec` skill **shall** state that a `Proof:` citation goes on its own line under
+  its criterion, pinned by a `check_wiring` row on `on its own line under`.
+  Proof: scripts/check-payload
+- The `write-spec` skill **shall** state that `--anchors` fails a citation written inline,
+  pinned by a `check_wiring` row on `fails one written inline`. **Ceiling named:** both rows
+  prove the sentences are present, not that a writer follows them; the gate is what holds.
+  Proof: scripts/check-payload
 - **Where** `libretto` is on PATH and the project holds a consolidated specs directory,
   the `record-work` skill **shall** instruct the landing step to run `libretto wiki` and
   include the refreshed index in the landing commit; **where** the binary is absent, it
@@ -1268,6 +1469,34 @@ finding, which is the sentence the `readme` capability was created to answer abo
   reference is to a binary on PATH, not an uninstalled repository path, and
   the guard is what makes that true. This proves the reference is legal, not
   that the clause is followed.
+  Proof: scripts/check-payload
+- The `record-work` skill **shall** hold the landing under `### The landing, in order` as
+  seven numbered steps — apply, retire and delete; spend the lessons; `libretto wiki`;
+  stage; `spec-drift --anchors`; `libretto land`; commit — in that order.
+  Proof: scripts/check-payload
+- **Where** `docs/FLOW.md` describes the landing, it **shall** point at `The landing, in
+  order` and **shall not** restate when `libretto wiki` or `libretto land` runs.
+  Proof: scripts/check-payload
+- The `record-work` paragraphs on the lessons, `libretto wiki` and `libretto land` **shall
+  not** carry their own ordering phrases — `before the landing commit`, `after everything,
+  including the refreshed wiki, is staged` — pinned by `check_absent` rows.
+  Proof: scripts/check-payload
+- **When** `/libretto-attacca` runs in a repository with no remote, or its arguments carry
+  an explicit instruction not to push, the command's table **shall** answer the push no and
+  point at `record-work`. **Ceiling named:** proved as wiring only — a row pins the sentence,
+  never a run.
+  Proof: scripts/check-payload
+- **While** the push is answered no under `/libretto-attacca`, `record-work` **shall**
+  land through the recipe only when no box is left open, and otherwise end at the commit of
+  the box it closed. **Ceiling named:** proved as wiring only.
+  Proof: scripts/check-payload
+- **While** the push is answered no under `/libretto-attacca`, `record-work` **shall not**
+  push, open a request or ask the bump. **Ceiling named:** proved as wiring only.
+  Proof: scripts/check-payload
+- **When** phase 8 ends local-only under `/libretto-attacca`, the `record-work` skill
+  **shall** report the branch, the commits not on the base, the push command — or, with no
+  remote, that there is none and the shape of one — and what the request's description
+  would have carried. **Ceiling named:** proved as wiring only.
   Proof: scripts/check-payload
 - frontmatter parses, and `name:` matches the directory or filename
   Proof: scripts/check-payload
@@ -1994,6 +2223,163 @@ repeated trial run is the behavioural check, and it is not a gate.
   reader's return is read.**
   Proof: scripts/check-payload
 
+**From `add-proof-video`, 2026-12-17.** Every row below is wiring: it pins a sentence in a skill, never that a session obeys it —
+the same ceiling the bump rows carry. The behavioural check is the trial run after landing.
+
+- **When the flow is about to open a request or push to a branch with an open request,
+  record-work's forge.md shall require a proof video first, and shall say that without
+  one the request is neither opened nor updated.**
+  Proof: scripts/check-payload
+- **forge.md shall name the two kinds in priority order — the functional video whenever
+  the change has user-visible behaviour, and the terminal video of the proofs and gates
+  always.**
+  Proof: scripts/check-payload
+- **forge.md shall require a `## Demo` section at the top of the description, one line per
+  video naming the criterion it shows.**
+  Proof: scripts/check-payload
+- **record-work's SKILL.md shall point at the proof video before the push question.**
+  Proof: scripts/check-payload
+- **build-and-check shall tell the agent to use the project's own recording recipe, and
+  where the project has none, to add one.**
+  Proof: scripts/check-payload
+- **present-work shall name the proof videos among the evidence.**
+  Proof: scripts/check-payload
+
+**From `enforce-checks`, 2026-12-17.** Every row is wiring: it pins a sentence in a skill, never that a session obeys it.
+
+- **retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that
+  recurs or states a hard rule, and a `Check:` line naming it.**
+  Proof: scripts/check-payload
+- **retro shall name `libretto lessons --check` as the debt report.**
+  Proof: scripts/check-payload
+- **record-work shall ask whether the change's ledger entries need a check before the
+  landing.**
+  Proof: scripts/check-payload
+- **forge.md shall name `libretto guard install` as the enforcement of the Demo rule.**
+  Proof: scripts/check-payload
+- **forge.md shall say that `proof host` deletes the files it hosted and that videos are
+  recorded outside the repository.**
+  Proof: scripts/check-payload
+- **build-and-check shall commit the change folder before anything else touches it.**
+  Proof: scripts/check-payload
+- **build-and-check shall update `.agents/user-map.md` in the same commit as a change a
+  user can see.**
+  Proof: scripts/check-payload
+- **write-spec shall read `.agents/user-map.md` for a change a user can see.**
+  Proof: scripts/check-payload
+
+**From `playbooks`, 2026-12-17.** Wiring: each row pins a sentence; the command's and the
+shipped playbooks' criteria are `cli`'s.
+
+- **build-and-check shall read the project's commands from the playbook its AGENTS.md
+  names, with AGENTS.md overriding key by key.**
+  Proof: scripts/check-payload
+- **review-work shall hand the reviewer the merged commands.**
+  Proof: scripts/check-payload
+- **forge.md shall record the terminal video with the playbook's `Record:` and `Gates:`.**
+  Proof: scripts/check-payload
+
+**From `review-classification`, 2026-12-17.** Proved as wiring only: each row pins a
+sentence, never that a session classifies every finding or follows the order.
+
+- **The work-reviewer shall open every finding with `<severity> · <frequency> · <healing>`
+  from `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks`.**
+  Proof: scripts/check-payload
+- **The work-reviewer shall define `blocks` as a failing proof, an outcome with no code, a
+  trimmed never-scoped-out item, or lost data.**
+  Proof: scripts/check-payload
+- **review-work shall fix findings by severity, then frequency, then `sticks` before
+  `self-heals`.**
+  Proof: scripts/check-payload
+- **review-work shall accept only a `nit · rare · self-heals` finding instead of fixing it,
+  with an `Accepted:` line in its ledger entry and never a `Resolved:` line.**
+  Proof: scripts/check-payload
+- **review-work shall write a `Class:` line in every 6→7 ledger entry.**
+  Proof: scripts/check-payload
+- **present-work shall report an accepted finding as accepted, with its reason.**
+  Proof: scripts/check-payload
+
+**From `vertical-slices`, 2026-12-17.** Wiring: each row pins a sentence, a row per clause.
+
+- **write-tasks shall require each box to be deployable on its own, behind a flag when users
+  must not see it yet.**
+  Proof: scripts/check-payload
+- **write-tasks shall name the spec-reviewer and the work-reviewer as the readers that catch
+  a horizontal cut.**
+  Proof: scripts/check-payload
+- **write-spec shall cut the task breakdown by use case, never by layer.**
+  Proof: scripts/check-payload
+- **The spec-reviewer shall report a box cut by layer, or a box of tests alone, as a gap.**
+  Proof: scripts/check-payload
+- **The work-reviewer shall report as a finding a closed box whose code nothing calls yet,
+  or whose proof arrived in another box.**
+  Proof: scripts/check-payload
+
+**From `mutation-testing`, 2026-12-17.** Wiring again: each row pins a sentence.
+
+- **build-and-check shall require the project's mutation command, run on the touched files
+  only, for a change that touches logic.**
+  Proof: scripts/check-payload
+- **build-and-check shall require every surviving mutant to be killed by a better test or
+  justified in one line on the closing line of the box that ran it, and a score at or above
+  the project's floor.**
+  Proof: scripts/check-payload
+- **build-and-check shall name when mutation is skipped: docs, config, prose, the trivial
+  lane, and a project that declares no mutation command.**
+  Proof: scripts/check-payload
+- The `write-tasks` skill **shall** show a `- [x]` box line immediately followed by a line
+  indented two spaces that opens with `Evidence:` and carries `Mutation:` with a score
+  written `<pct>% (<killed>/<killed+survived>, floor <n>)`. **Ceiling named:** the
+  multiline row pins those two lines together; it does not pin that they sit inside the
+  shape's fence.
+  Proof: scripts/check-payload
+- The `write-tasks` skill **shall** name the `Mutation: not run — <why>` form for a box
+  that touched no logic, and `no survivor` for a score with nothing to justify.
+  Proof: scripts/check-payload
+- The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format
+  where it says a survivor is justified on that line.
+  Proof: scripts/check-payload
+- **forge.md shall put the mutation run in the terminal video where the project declares
+  one.**
+  Proof: scripts/check-payload
+- **The work-reviewer shall re-run the mutation command on the touched files itself, and
+  report as a finding a survivor neither killed nor justified on its box, or a score under
+  the floor.**
+  Proof: scripts/check-payload
+
+**From `route-worktrees-through-orca`, 2026-12-18.** Wiring: each row pins a sentence,
+never a run; no row can show a worktree appearing in Orca's sidebar.
+
+- **While `orca worktree current --json` answers `"ok": true`, build-and-check shall name
+  `orca worktree create` as the native tool for `using-git-worktrees` Step 1a.**
+  Proof: scripts/check-payload
+- **When build-and-check creates an Orca worktree, it shall pass `--parent-worktree active`
+  and `--base-branch` set to the current branch.**
+  Proof: scripts/check-payload
+- **If `orca worktree current` fails or answers `"ok": false`, then build-and-check shall
+  leave `using-git-worktrees` to its own fallback.**
+  Proof: scripts/check-payload
+- **If `orca worktree create` fails after `current` answered `"ok": true`, then
+  build-and-check shall stop and report the error rather than fall back to `git worktree add`.**
+  Proof: scripts/check-payload
+- **While the session is already in a linked worktree inside Orca, build-and-check shall
+  still create the Orca child worktree, overriding `using-git-worktrees` Step 0's
+  already-isolated exit but not its consent question.**
+  Proof: scripts/check-payload
+- **build-and-check shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on
+  Linux, else `orca`.**
+  Proof: scripts/check-payload
+- **When the push and the request are both confirmed, forge.md shall remove every linked
+  worktree, other than the current one, whose branch is not the base, has commits beyond it,
+  all of them inside the pushed remote branch, and whose tree is clean.**
+  Proof: scripts/check-payload
+- **Where Orca knows the worktree's path, forge.md shall remove it with `orca worktree rm`,
+  and otherwise with `git worktree remove` followed by `git worktree prune`.**
+  Proof: scripts/check-payload
+- **If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing
+  `--force`.**
+  Proof: scripts/check-payload
+
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is
 checked by running it. The static checks above catch what silently degrades one — a
 broken reference, an unreachable tool, frontmatter a host cannot parse — and nothing
@@ -2047,7 +2433,9 @@ branch unchanged, and a phase 2 with nothing to ask saying so in one line.
 that gap costs the most, because every claim is about what happens when nobody is
 watching. Claims, not facts: that a run passes the stop before code with the change
 document on disk; that it ends at a pushed branch with a request whose description names
-what the invocation answered; that **a failing gate stops it on its branch with no request
+what the invocation answered — or, answered no, at a local branch whose report carries the
+same; the local-only end was first observed by a trial run on a repository with no remote,
+which found the command assuming a push; that **a failing gate stops it on its branch with no request
 opened**; that an absent `gh` stops it with the install line and nothing else; and that a
 question it could not derive appears as a marked assumption in the spec, the report and
 the request, and nowhere as a prompt. The third of those is the one to run first — it is

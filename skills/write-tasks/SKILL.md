@@ -4,7 +4,7 @@ description: "Trigger: the contract and the approach are written and the work ne
 license: MIT
 metadata:
   author: pausf
-  version: "2.0"
+  version: "2.2"
 ---
 
 ## What this does
@@ -22,9 +22,15 @@ says what it is and carries a `Closes:` naming the criteria it closes, as writte
 another box, which one:
 
 ```
-- [ ] one field, stored, served and proved · Closes: the field round-trips
+- [x] one field, stored, served and proved · Closes: the field round-trips
+  Evidence: make gates green; TestFieldRoundTrips red, then green · Mutation: 91.67% (11/12, floor 80), field.go:40 log string, equivalent
 - [ ] the second field · waits on box 1 · Closes: both fields validate
 ```
+
+A closed box carries one closing line, indented under it: `Evidence:` — what ran and what
+it showed — then `Mutation:`, the score as `<pct>% (<killed>/<killed+survived>, floor <n>)`
+and each survivor's one-line justification, or `no survivor`. A box that touched no logic
+writes `Mutation: not run — <why>`.
 
 No headers, no per-step sub-boxes, no code blocks inside a box: the approach says how,
 and `libretto loop` counts every box as a task.
@@ -87,8 +93,8 @@ work was finished, because every mark lived only in a working tree.
 Phase 1 reads unchecked boxes to decide what is in flight, so a checklist that never
 moves reports as fully open right up until it disappears.
 
-Record three things per task and nothing more: done or not, where the evidence is, and —
-if it was stopped — why. Discussion belongs in the contract; reasoning belongs in the
+Record three things per task and nothing more: done or not, its evidence — the closing
+line under the box, shown above — and, if it was stopped, why. Discussion belongs in the contract; reasoning belongs in the
 approach.
 
 ## Order by dependency, not by convenience
@@ -111,6 +117,10 @@ harder half: a checklist can be perfectly ordered and still be cut wrong.
 A box is one end-to-end change — the code and the proof that closes it, together. Not a
 layer of one. Closing a box leaves the tree green and mergeable **on its own**, with
 nothing half-built waiting for the next box to make sense of it.
+
+One use case through every layer it needs — the controller, the service, the repository
+and the test that drives them — and deployable on its own: behind a flag when users must not
+see it yet, never waiting for "all the services" to land first.
 
 So the test is not "is this task small" but: **could this box merge by itself?** If the
 answer is no because the box after it is what makes it work, they are not two boxes. Two
@@ -143,8 +153,9 @@ the one it has no way to detect.
 
 **Ceiling named:** nothing here can check a checklist. Whether a box genuinely merges
 alone is judgment, and the payload's own gate only verifies that this mandate is present
-in this file. A box cut horizontally under a mandate sitting three paragraphs above it
-surfaces at phase 6 or in the 6→7 review, never in a gate.
+in this file. A box cut horizontally under a mandate sitting three paragraphs above it is
+caught by a reader, never a gate: the spec-reviewer before the stop and the work-reviewer
+at the seam both look for it.
 
 ## Where it lives
 

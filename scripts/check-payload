@@ -393,6 +393,77 @@ else
 fi
 check_wiring skills/record-work/forge.md 'the label rides .gh pr create' 'a bump decided before the request rides gh pr create --label'
 check_wiring skills/write-spec/SKILL.md 'a leading .!. excludes' 'write-spec names the Governs: exclusion'
+# add-proof-video: no request leaves phase 8 without a video showing the change works.
+check_wiring skills/record-work/forge.md 'neither opened nor updated' 'a request is neither opened nor updated without a proof video'
+check_wiring skills/record-work/forge.md 'functional video.*first' 'the two proof videos, functional first'
+check_wiring skills/record-work/forge.md '## Demo' 'the description opens with a Demo section'
+check_wiring skills/record-work/SKILL.md 'proof video' 'record-work points at the proof video'
+check_wiring skills/build-and-check/SKILL.md 'has none, add one to the file its agents read' 'build-and-check uses or adds the project recording recipe'
+check_wiring skills/present-work/SKILL.md 'proof videos' 'present-work names the proof videos as evidence'
+# enforce-checks: a correction that recurs or is a hard rule is spent as a check, the
+# Demo rule is enforced by a hook, and the flow keeps a user map.
+check_wiring skills/retro/SKILL.md 'recurs or states a hard rule is spent as a check' 'retro spends a recurring or hard-rule lesson as a check'
+check_wiring skills/retro/SKILL.md 'libretto lessons --check' 'retro names the lessons debt report'
+check_wiring skills/record-work/SKILL.md 'spend this change.s own lessons' 'record-work spends the change lessons before the landing'
+check_wiring skills/record-work/forge.md 'libretto guard$' 'forge.md names the guard hook'
+check_wiring skills/record-work/forge.md 'install. adds a Claude Code PreToolUse hook' 'forge.md names libretto guard install as the enforcement'
+check_wiring skills/record-work/forge.md 'deletes the files it hosted' 'forge.md says proof host deletes what it hosted'
+check_wiring skills/record-work/forge.md 'never inside$' 'forge.md records videos outside the repository'
+check_wiring skills/build-and-check/SKILL.md 'change folder is committed before anything else touches it' 'build-and-check commits the change folder first'
+check_wiring skills/build-and-check/SKILL.md 'same commit; a project without one gets it' 'build-and-check keeps the user map in the same commit'
+check_wiring skills/write-spec/SKILL.md 'for a change a user can see, .\.agents/user-map\.md' 'write-spec reads the user map'
+# mutation-testing: a green suite is not yet a suite that would go red — logic gets the
+# project's mutation command on the touched files, survivors killed or justified.
+check_wiring skills/build-and-check/SKILL.md 'run the project.s mutation command on the' 'build-and-check runs the mutation command on touched files for logic'
+check_wiring skills/build-and-check/SKILL.md 'surviving mutant is either killed by a better test or justified in one line' 'build-and-check kills or justifies every survivor'
+check_wiring skills/build-and-check/SKILL.md 'under the floor leaves the box open' 'build-and-check holds the score to the project floor'
+check_wiring skills/build-and-check/SKILL.md 'for docs, config, prose and the trivial lane; in a project that declares no mutation' 'build-and-check names when mutation is skipped'
+check_wiring skills/record-work/forge.md 'where the project declares a mutation command and the change touches logic' 'the terminal video carries the mutation run'
+check_wiring agents/work-reviewer.md 'A survivor neither killed' 'the work-reviewer flags an unhandled survivor'
+check_wiring agents/work-reviewer.md 'run it yourself on the touched' 'the work-reviewer re-runs the mutation command itself'
+check_wiring skills/build-and-check/SKILL.md 'on the closing$' 'build-and-check puts a justification on the box closing line'
+check_wiring agents/work-reviewer.md 'so is a score under the declared' 'the work-reviewer flags a score under the floor'
+# vertical-slices: a box is one use case through every layer, deployable, and the two cold
+# readers are what catch a horizontal cut — no check reads a box's title.
+check_wiring skills/write-tasks/SKILL.md 'deployable on its own' 'write-tasks: a box is deployable on its own'
+check_wiring skills/write-tasks/SKILL.md 'the spec-reviewer before the stop and the work-reviewer' 'write-tasks names the two readers that catch a horizontal cut'
+check_wiring skills/write-spec/SKILL.md 'by use case, never by layer' 'write-spec cuts the task breakdown by use case'
+check_wiring agents/spec-reviewer.md 'a box cut by layer' 'the spec-reviewer reports a horizontal box as a gap'
+check_wiring agents/work-reviewer.md 'whose code nothing calls yet' 'the work-reviewer reports a closed box nothing calls yet'
+check_wiring skills/write-tasks/SKILL.md 'behind a flag when users must not' 'write-tasks puts an unready slice behind a flag'
+check_wiring agents/spec-reviewer.md 'or a box of tests alone' 'the spec-reviewer reports a box of tests alone as a gap'
+check_wiring agents/work-reviewer.md 'proof arrived in another box' 'the work-reviewer reports a box whose proof came in another'
+# review-classification: every finding is severity · frequency · healing, and the seam
+# fixes in that order; only a rare self-healing nit may be accepted, with a reason.
+check_wiring agents/work-reviewer.md '<severity> · <frequency> · <healing>' 'the work-reviewer classifies every finding'
+check_wiring agents/work-reviewer.md 'a proof fails, an outcome has no code' 'the work-reviewer defines blocks'
+check_wiring skills/review-work/SKILL.md 'by severity, then frequency, then' 'review-work fixes in severity, frequency, healing order'
+check_wiring skills/review-work/SKILL.md 'nit · rare · self-heals' 'review-work accepts only a rare self-healing nit'
+check_wiring skills/review-work/SKILL.md 'Accepted: <reason>' 'an accepted finding carries an Accepted: line, never Resolved:'
+check_wiring skills/review-work/SKILL.md 'Class: <severity> · <frequency> · <healing>' 'every 6→7 entry carries its class'
+check_wiring skills/present-work/SKILL.md 'or accepted as a rare' 'present-work reports an accepted finding as accepted'
+for lens in security design reliability tests intent; do
+  check_wiring agents/review-lens-$lens.md '<severity> · <frequency> · <healing> · <file>:<line>' "the $lens lens classifies every finding"
+  check_wiring agents/review-lens-$lens.md 'can wait for a follow-up' "the $lens lens carries the spec-free definitions"
+done
+check_wiring agents/review-lens-security.md 'critical and high are .blocks.' 'the security lens maps its scale'
+check_wiring agents/review-lens-reliability.md 'critical and high are .blocks.' 'the reliability lens maps its scale'
+# playbooks: a project's commands come from the playbook its AGENTS.md names, overridden
+# key by key there, and the seam and the video read them from it.
+check_wiring skills/build-and-check/SKILL.md '`Playbook: <name>` line in its `AGENTS.md`' 'build-and-check reads the commands from the named playbook'
+check_wiring skills/review-work/SKILL.md 'the project.s commands' 'review-work hands the reviewer the merged commands'
+check_wiring skills/record-work/forge.md '`Record:` line' 'forge.md records the terminal video with the playbook Record: and Gates:'
+# route-worktrees-through-orca: inside Orca, a worktree build-and-check takes is an Orca one,
+# so it shows in Orca's sidebar; the vendored using-git-worktrees stays untouched.
+check_wiring skills/build-and-check/SKILL.md 'native tool for Step 1a is `<orca> worktree create`' 'build-and-check names Orca as the native worktree tool'
+check_wiring skills/build-and-check/SKILL.md '--parent-worktree active --base-branch "\$\(git branch --show-current\)"' 'build-and-check creates the Orca worktree as a child, from the change branch'
+check_wiring skills/build-and-check/SKILL.md 'anything else, and `using-git-worktrees` runs as written, its own fallback included' 'build-and-check leaves the fallback when Orca is absent'
+check_wiring skills/build-and-check/SKILL.md 'If `create` fails, stop and report its error. Never fall back to `git worktree add`' 'build-and-check stops when the Orca create fails'
+check_wiring skills/build-and-check/SKILL.md 'Step 0.s .already in a linked worktree. exit does not apply here; its consent question does' 'build-and-check overrides Step 0 exit but keeps consent'
+check_wiring skills/build-and-check/SKILL.md '`\$ORCA_CLI_COMMAND` when set, else `orca-ide` on Linux, else `orca`' 'build-and-check resolves the Orca executable safely on Linux'
+check_wiring skills/record-work/forge.md 'remove every linked worktree the push made safe' 'forge.md removes the worktrees a confirmed push made safe'
+check_wiring skills/record-work/forge.md 'worktree rm --worktree path:<path>`; otherwise `git worktree remove <path>`' 'forge.md removes through Orca when Orca lists it, else through git'
+check_wiring skills/record-work/forge.md 'A dirty worktree is reported and left. Never `--force`' 'forge.md never forces a removal'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'
@@ -402,6 +473,13 @@ check_wiring skills/find-work/SKILL.md 'When .*, read .tracker\.md. beside this 
 check_wiring skills/write-spec/SKILL.md 'When .*, read .fan-out\.md. beside this file' 'write-spec names fan-out.md with its condition'
 check_absent skills/write-spec/SKILL.md 'drive plan\.md, and shall' 'the EARS after-example carries one shall'
 check_wiring skills/write-tasks/SKILL.md 'carries a .Closes:. naming the criteria it closes' 'write-tasks states each box carries a Closes:'
+# A closed box's closing line: one example where the shape is defined, two lines read together.
+if rg -qUN -- '^- \[x\] .*\n  Evidence: .*Mutation: [0-9.]+% \([0-9]+/[0-9]+, floor [0-9]+\)' skills/write-tasks/SKILL.md 2>/dev/null
+then ok 'write-tasks shows a closed box with its Evidence: and Mutation: closing line'
+else fail 'write-tasks shows a closed box with its Evidence: and Mutation: closing line — skills/write-tasks/SKILL.md lost the example'; fi
+check_wiring skills/write-tasks/SKILL.md 'Mutation: not run — <why>'  'write-tasks names the not-run form of the Mutation: field'
+check_wiring skills/write-tasks/SKILL.md '`no survivor`'              'write-tasks names the no-survivor form of the Mutation: field'
+check_wiring skills/build-and-check/SKILL.md 'its format is the example in .skills/write-tasks/.' 'build-and-check points at write-tasks for the closing line format'
 [ -d skills/writing-plans ] && fail 'skills/writing-plans/ ships again — write-tasks states the checklist shape itself' || ok 'writing-plans is not shipped'
 check_absent skills/present-work/SKILL.md 'then commit it' 'present-work does not claim the commit follows it'
 for f in review-spec review-work converge; do
@@ -428,11 +506,34 @@ check_absent skills/write-spec/SKILL.md 'brief\.md'                       'phase
 check_absent skills/write-spec/SKILL.md 'decisions\.md'                   'phase 2 writes no separate decision log'
 check_wiring skills/write-spec/SKILL.md 'spec-<capability>\.md'           'an extra capability gets its own spec-<capability>.md beside proposal.md'
 check_wiring skills/write-spec/SKILL.md 'context cannot hold'             'a fan-out writer is launched only when context cannot hold the research'
+check_wiring skills/write-spec/SKILL.md 'on its own line under'           'a Proof: citation goes on its own line under its criterion'
+check_wiring skills/write-spec/SKILL.md 'fails one written inline'        'spec-drift --anchors fails a citation written inline'
 check_wiring skills/write-plan/SKILL.md '## Approach'                     'phase 5 writes ## Approach into the change document'
 check_wiring skills/write-tasks/SKILL.md '## Checklist., the change document.s last section' 'the checklist is the change document'"'"'s last section'
 check_wiring skills/write-tasks/SKILL.md 'The session owns the checklist' 'one writer: the session marks the boxes'
 check_wiring skills/record-work/SKILL.md 'proposal\.md..s contract and each .spec-<capability>\.md.' 'phase 8 lands the change document and each extra spec'
 check_wiring skills/record-work/SKILL.md 'old-layout change'              'phase 8 still lands a change in the old layout'
+check_wiring skills/record-work/SKILL.md '^### The landing, in order'    'record-work holds the landing as one numbered recipe'
+check_wiring skills/record-work/SKILL.md '^1\. \*\*Apply, retire, delete'  'landing step 1 applies, retires and deletes'
+check_wiring skills/record-work/SKILL.md '^2\. \*\*Spend this change'      'landing step 2 spends the lessons'
+check_wiring skills/record-work/SKILL.md '^3\. \*\*`libretto wiki`'        'landing step 3 refreshes the wiki'
+check_wiring skills/record-work/SKILL.md '^4\. \*\*Stage every part'       'landing step 4 stages every part'
+check_wiring skills/record-work/SKILL.md '^5\. \*\*`<skill-base>/spec-drift --anchors`' 'landing step 5 runs --anchors on the staged index'
+check_wiring skills/record-work/SKILL.md '^6\. \*\*`libretto land'         'landing step 6 runs libretto land'
+check_wiring skills/record-work/SKILL.md '^7\. \*\*Commit'                 'landing step 7 commits'
+check_absent skills/record-work/SKILL.md 'run .libretto wiki. before the landing commit' 'the wiki paragraph carries no ordering of its own'
+check_absent skills/record-work/SKILL.md 'after everything, including the refreshed wiki, is staged' 'the land paragraph carries no ordering of its own'
+check_wiring docs/FLOW.md 'The landing, in order'                          'FLOW.md points at the landing recipe'
+check_absent docs/FLOW.md 'refreshes the specs index'                      'FLOW.md does not restate when libretto wiki runs'
+check_absent docs/FLOW.md 'checks the staged landing — the'                'FLOW.md does not restate when libretto land runs'
+check_wiring commands/libretto-attacca.md 'an explicit instruction not to push' 'attacca answers the push no with no remote or a stated no-push'
+check_wiring skills/record-work/SKILL.md 'an explicit instruction not to push' 'record-work names the local-only end under attacca'
+check_wiring skills/record-work/SKILL.md 'only when no box is left open'    'the local-only end lands only a change with no open box'
+check_wiring skills/record-work/SKILL.md 'never pushes, opens a request or asks the bump' 'the local-only end never pushes, opens a request or asks the bump'
+check_wiring skills/record-work/SKILL.md 'what the request would have carried' 'the local-only report carries what the request would have'
+check_wiring skills/record-work/SKILL.md 'git remote add'                   'with no remote the local-only report gives the shape of a push'
+check_wiring skills/record-work/SKILL.md 'would have carried: the branch;' 'the local-only report names the branch'
+check_wiring skills/record-work/SKILL.md 'git log --oneline <base>\.\.HEAD' 'the local-only report lists the commits not on the base'
 check_wiring agents/spec-writer.md       'proposal\.md'                    'the fan-out writer reads proposal.md by path'
 check_absent agents/spec-writer.md       '\bbrief\b|decisions\.md'         'the fan-out writer names no brief and no decisions.md as an input'
 check_wiring agents/spec-reviewer.md     '^tools: Read, Grep, Glob, Bash, Skill$' 'spec-reviewer declares exactly Read, Grep, Glob, Bash, Skill'
