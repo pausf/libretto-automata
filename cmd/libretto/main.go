@@ -1398,7 +1398,8 @@ func usage() {
   %[2]s proof host [--keep] <file…>   upload to the forge, print markdown for the request, delete the files
   %[2]s lessons [--check]   how much of .agents/lessons.md became a check; --check fails on debt
   %[2]s playbook      the project's test, lint, typecheck, gates, mutation and record commands
-  %[2]s guard install   add the Claude Code hook that refuses a request without a Demo video
+  %[2]s guard install   add the Claude Code hook that refuses a request without four evidences
+                        and a video under ## Evidence (## Demo's one video still passes),
                         or removing an uncommitted change folder; --project for <cwd>/.claude
   %[2]s guard uninstall   take that hook back out of settings.json
 
