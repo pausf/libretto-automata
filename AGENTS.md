@@ -74,7 +74,7 @@ libretto wiki           # render this project's specs into <specs-dir>/README.md
 libretto wiki --html    # the same specs as one self-contained viewer, <specs-dir>/wiki.html
 libretto lessons        # how much of .agents/lessons.md became a check; --check fails on debt
 libretto playbook       # the project's commands: its AGENTS.md playbook, overridden key by key
-libretto guard install  # the Claude Code hook: refuses a request without a ## Demo video and
+libretto guard install  # the Claude Code hook: refuses a request without ## Evidence and
                         # the removal of an uncommitted change folder. --project for <cwd>/.claude
 libretto guard uninstall
 
@@ -125,7 +125,7 @@ the file.
 
 ## Proof videos — this repository's recipe
 
-No request goes out without them (`skills/record-work/forge.md`). Here both are terminal
+No request goes out without them (`skills/create-pull-request/`). Here both are terminal
 recordings, made with this repository's own binary and `vhs` (`brew install vhs`):
 
 ```bash
@@ -134,7 +134,7 @@ go build -o /tmp/libretto ./cmd/libretto     # the code under review, not the in
 /tmp/libretto proof record --out "$TMPDIR/functional.mp4" -- /tmp/libretto <the commands the change touches>
 # terminal: the six gates, chained so the first red ends the video
 /tmp/libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c 'gofmt -l . && go vet ./... && go test ./... -count=1 && scripts/check-payload && skills/record-work/spec-drift --self-test && skills/record-work/spec-drift --anchors && make mutate'
-/tmp/libretto proof host "$TMPDIR"/functional.gif "$TMPDIR"/functional.mp4 "$TMPDIR"/gates.gif "$TMPDIR"/gates.mp4   # ## Demo markdown; deletes them
+/tmp/libretto proof host "$TMPDIR"/functional.gif "$TMPDIR"/functional.mp4 "$TMPDIR"/gates.gif "$TMPDIR"/gates.mp4   # ## Evidence markdown; deletes them
 ```
 
 The panel needs a TTY, and `proof record` gives it one: `-- /tmp/libretto` records it
