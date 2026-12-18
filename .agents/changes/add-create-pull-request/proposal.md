@@ -253,4 +253,5 @@ its next push.
 
 - [x] `create-pull-request` and `/libretto-pr`, forge.md and record-work invoking it, present-work's four evidences, the Demo→Evidence lines in AGENTS.md, and the check-payload rows · Closes: the sixteen criteria above
   Evidence: 33 new check-payload rows and 10 retargeted ones red first (43 FAIL), then check-payload exit 0; gofmt, vet, go test, spec-drift --self-test exit 0; spec-drift --anchors exit 1 only on the nine spec-cli.md citations box 2 writes · Mutation: not run — prose only
-- [ ] the guard's floor under `## Evidence`, the legacy `## Demo` rule, the refusal text, for create, edit and push, with tests and mutation · waits on box 1 · Closes: the criteria in spec-cli.md
+- [x] the guard's floor under `## Evidence`, the legacy `## Demo` rule, the refusal text, for create, edit and push, with tests and mutation · waits on box 1 · Closes: the criteria in spec-cli.md
+  Evidence: the nine spec-cli tests red first (no `## Evidence` recognised, refusal lacked the floor), then green; TestGuardBlocksRequestWithoutDemo made stricter, none relaxed; six gates exit 0, spec-drift --anchors now 0 · Mutation: 100.00% (11/11, floor 80), no survivor

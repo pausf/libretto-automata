@@ -21,8 +21,9 @@ help in `main.go`. Out: the guard's change-folder rule; any reading of what an i
 - A video link may sit on any line of the section.
 - When a description carries both headings, `## Evidence` decides: its floor applies and a
   `## Demo` video does not satisfy it.
-- Heading: `##`, then optionally any run of characters that are neither letters nor spaces
-  followed by spaces, then `Evidence` or `Demo` as a whole word, any case. Passes:
+- Heading: `##`, at least one space, then optionally one run of characters that are neither
+  letters nor spaces followed by spaces, then `Evidence` or `Demo` as a whole word, any case
+  (`^\s*##\s+(?:[^\pL\s]+\s+)?(evidence|demo)\b`). Two `## Evidence` sections sum their items. Passes:
   `## Evidence`, `## 📸 Evidence`, `## Demo`. Fails: `### Evidence`, `## Evidenceless`.
 
 ## Prior decisions
