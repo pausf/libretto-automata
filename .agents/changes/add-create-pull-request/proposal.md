@@ -2,7 +2,7 @@
 
 Tracker: none
 Targets: payload
-Durable decisions: the eight in Prior decisions below, and the three in spec-cli.md
+Durable decisions: the eleven in Prior decisions below, and the three in spec-cli.md
 
 ## The ask, verbatim
 
@@ -46,6 +46,7 @@ command runs on any branch.
 - Q: ¿No puedes llamarlo create pull request o algo así? → A: (Pau's own suggestion) skill `create-pull-request`, command `/libretto-pr`
 - Q: «Lo de las evidencias no puede ser un guardarraíl»: ¿que el hook no bloquee? → A: Sí, que bloquee
 - Q: (the cold read's eight findings on the first draft) → A: folded in by the session's readings, relayed before this rewrite
+- Q: Parada antes del código de create-pull-request (six findings of the second cold read, with the session's readings) → A: Corregir y construir (Recomendado)
 
 ## Outcomes
 
@@ -60,6 +61,7 @@ command runs on any branch.
   still comes first with its floor, and a model or harness is named only where the template
   asks.
 - An existing request is updated in place, never duplicated, and read back from the forge.
+  The description is written before the push, so the guard on push reads the new one.
 - `libretto guard` refuses a new-format description with fewer than four evidences
   (spec-cli.md); requests opened under `## Demo` keep the old one-video rule.
 
@@ -69,9 +71,9 @@ In: `skills/create-pull-request/SKILL.md` (new); `commands/libretto-pr.md` (new)
 `skills/record-work/forge.md` — its "No request without a proof video" and "Which forge"
 sections move into the new skill, and the yes path invokes it; `skills/record-work/SKILL.md`
 where it names forge.md's contents; `skills/present-work/SKILL.md` — four evidences;
-`AGENTS.md` lines 77 and 137 (`## Demo` → `## Evidence`); `cmd/libretto/guard.go`,
+`AGENTS.md` lines 77, 128 and 137 (`## Demo` → `## Evidence`); `cmd/libretto/guard.go`,
 `guard_test.go`, the `guard install` help in `main.go` (spec-cli.md); `check-payload` — the
-forge.md request rows (399 and its neighbours) retargeted at `create-pull-request`, new rows for the
+forge.md request rows (394, 397–399, 408–411, 421, 455) retargeted at `create-pull-request`, new rows for the
 new criteria.
 
 Out, named:
@@ -91,7 +93,8 @@ Out, named:
 - Forge derivation stays a substring test on `origin` (`github.com` → `gh`, `gitlab` →
   `glab`), a missing CLI stops with its install line, no token through the conversation —
   moved as is from forge.md.
-- Template paths: GitHub `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/*.md`,
+- Template choice: the first existing of the paths below, in order; in a directory of several,
+  the one named `default.md`, else the alphabetically first. Template paths: GitHub `.github/pull_request_template.md`, `.github/PULL_REQUEST_TEMPLATE/*.md`,
   `docs/pull_request_template.md`, `pull_request_template.md`; GitLab
   `.gitlab/merge_request_templates/*.md`.
 - A skill names no `scripts/` or `docs/` path; the command delegates and restates nothing.
@@ -114,6 +117,19 @@ Out, named:
 - **This change replaces**, in the payload spec: the criterion "forge.md shall require a
   `## Demo` section at the top of the description, one line per video" (around line 2237),
   the outcome describing the Demo section (around 310–317) and the decision around 760.
+- **This change retargets from forge.md to create-pull-request**, unchanged in substance:
+  the payload criteria around lines 2230 (proof video first), 2233 (the two kinds in
+  priority order), 2258 (guard install as the enforcement), 2260 (proof host deletes what it
+  hosted), 2279 (`Record:`/`Gates:`) and 2342 (mutation in the terminal video); the outcomes
+  around 258 and 303; and the decision around 779, which becomes "create-pull-request owns
+  the request and its description".
+- **A template's evidence section is renamed `## Evidence`** and moved to the top, so the
+  guard reads it; the template's other headings stand as written.
+- **Template and Libretto sections merge**: where the template has a section, its heading and
+  prompt stand; Libretto's sections it lacks are added in the order above.
+- **Outside a Libretto change, create-pull-request records the gates video itself** with
+  the project's `Record:` command, and stops naming what is missing when a functional video
+  is required and it cannot record one.
 
 ## Task breakdown
 
@@ -144,8 +160,18 @@ Out, named:
 - **create-pull-request shall require Rollback to be "Revert this request." alone, or the ordered
   steps that undo state outside the code, read from the diff, saying what data is lost.**
   Proof: scripts/check-payload
-- **Where the repository has a request template, create-pull-request shall use its sections, put
-  Evidence first, and keep the four-evidence floor.**
+- **Where the repository has a request template, create-pull-request shall keep the template's
+  headings, add Libretto's sections the template lacks, put `## Evidence` first under that
+  name, and keep the four-evidence floor.**
+  Proof: scripts/check-payload
+- **create-pull-request shall update an existing request's description before pushing to its
+  branch.**
+  Proof: scripts/check-payload
+- **Where the run is outside a Libretto change, create-pull-request shall record the gates
+  video with the project's `Record:` command, and stop naming the missing video when a
+  required functional video cannot be recorded.**
+  Proof: scripts/check-payload
+- **create-pull-request shall not name another skill as writing or shaping the description.**
   Proof: scripts/check-payload
 - **create-pull-request shall name a model or harness only where the repository's template asks.**
   Proof: scripts/check-payload
@@ -154,7 +180,10 @@ Out, named:
   Proof: scripts/check-payload
 - **forge.md shall invoke create-pull-request on the yes path rather than carry the request rules.**
   Proof: scripts/check-payload
-- **`/libretto-pr` shall invoke create-pull-request and shall not push without asking.**
+- **`/libretto-pr` shall invoke create-pull-request.**
+  Proof: scripts/check-payload
+- **If the branch has commits its upstream lacks, or no upstream, then `/libretto-pr` shall ask
+  before pushing.**
   Proof: scripts/check-payload
 - **present-work shall name at least four evidences, each with what it shows.**
   Proof: scripts/check-payload
@@ -186,6 +215,8 @@ Edited: `skills/record-work/forge.md`, `skills/record-work/SKILL.md`,
   update; read back; the label rides create when the bump is decided (moved). A run outside a
   Libretto change names what each evidence proves from the branch's own commits.
 - `/libretto-pr`: delegates; if the branch is not pushed, asks before pushing.
+- The "Which forge" paragraph inviting `gitlab-mr-description` "or an equivalent" to shape
+  the description is deleted, not moved.
 - forge.md: the two sections become one line — invoke `create-pull-request` — at the point the
   request is opened; everything else stays.
 - Guard: spec-cli.md.
@@ -220,5 +251,5 @@ its next push.
 
 ## Checklist
 
-- [ ] `create-pull-request` and `/libretto-pr`, forge.md and record-work invoking it, present-work's four evidences, the Demo→Evidence lines in AGENTS.md, and the check-payload rows · Closes: the twelve criteria above
+- [ ] `create-pull-request` and `/libretto-pr`, forge.md and record-work invoking it, present-work's four evidences, the Demo→Evidence lines in AGENTS.md, and the check-payload rows · Closes: the sixteen criteria above
 - [ ] the guard's floor under `## Evidence`, the legacy `## Demo` rule, the refusal text, for create, edit and push, with tests and mutation · waits on box 1 · Closes: the criteria in spec-cli.md
