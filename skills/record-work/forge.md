@@ -72,6 +72,29 @@ or the branch the request was opened against. Never hardcoded to `main`.
 **Only on the yes path.** No push means the work exists nowhere but this branch, and
 moving off it buys nothing.
 
+## Then remove the worktrees the push made safe
+
+Still on the yes path, from the base branch: remove every linked worktree the push made safe,
+so they do not pile up — in Orca's sidebar or on disk. A worktree is safe when all five hold,
+each one git command:
+
+- it is linked — not the main checkout — and not the one this session runs in
+  (`git rev-parse --show-toplevel`)
+- its branch is not the base
+- its branch has work of its own: `git rev-list --count <base>..<branch>` is above zero
+- all of that work was just pushed: `git merge-base --is-ancestor <branch> <remote>/<pushed-branch>`
+- its tree is clean: `git -C <path> status --porcelain` prints nothing
+
+List them from `git worktree list --porcelain`. Then, for each, resolve the Orca executable
+the way `build-and-check` does — never bare `orca` on Linux — and if `<orca> worktree list --json`
+carries its path, run `<orca> worktree rm --worktree path:<path>`; otherwise `git worktree remove <path>`.
+One `git worktree prune` after the git removals. The branch stays, for the same reason the
+feature branch does.
+
+A dirty worktree is reported and left. Never `--force`: an uncommitted change in a worktree
+is work that exists nowhere else, and deleting it is not bookkeeping. The current worktree
+is never a candidate — `orca worktree rm` stops the session inside the workspace it removes.
+
 Why this is here at all: a session starts wherever the last one left the working
 directory, so a flow that ends on a merged feature branch hands the next phase 1 a stale
 base to read. That is not hypothetical — phase 1 of the run that added this reported a

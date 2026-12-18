@@ -172,9 +172,9 @@ One task at a time on one machine does not need a worktree at all.
 
 ### Inside Orca, the worktree is Orca's
 
-A worktree made with `git worktree add` never shows in Orca's sidebar — not even with the
-repository's non-Orca worktree visibility on. So once the worktree is decided, ask Orca
-first:
+Orca's sidebar shows the worktrees Orca made; one made with `git worktree add` inside the
+checkout did not show there, with the repository's non-Orca worktree visibility on
+(observed 2026-12-18). So once the worktree is decided, ask Orca first:
 
 1. Resolve its executable: `$ORCA_CLI_COMMAND` when set, else `orca-ide` on Linux, else `orca`.
    Never bare `orca` on Linux — there it is the GNOME screen reader, and it starts talking.
