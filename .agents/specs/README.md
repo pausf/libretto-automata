@@ -982,8 +982,16 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**While the session is already in a linked worktree inside Orca, build-and-check shall still create the Orca child worktree, overriding `using-git-worktrees` Step 0's already-isolated exit but not its consent question.** scripts/check-payload }
 - {**build-and-check shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on Linux, else `orca`.** scripts/check-payload }
 - {**When the push and the request are both confirmed, forge.md shall remove every linked worktree, other than the current one, whose branch is not the base, has commits beyond it, all of them inside the pushed remote branch, and whose tree is clean.** scripts/check-payload }
-- {**Where Orca knows the worktree's path, forge.md shall remove it with `orca worktree rm`, and otherwise with `git worktree remove` followed by `git worktree prune`.** scripts/check-payload }
 - {**If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing `--force`.** scripts/check-payload }
+- {**find-work shall invoke `<skill-base>/scan` rather than carry the scan inline.** scripts/check-payload }
+- {**When run at a project root, `scan` shall print `open <file>:<n>` for each change whose checklist holds `<n>` open boxes, and `closed <file>:<n>` for each change whose checklist holds `<n>` closed boxes, counting only boxes outside fences and, in `proposal.md`, only under `## Checklist`.** skills/find-work/scan --self-test}
+- {**If `.agents/changes` is absent or holds no checklist, then `scan` shall print nothing and exit 0.** skills/find-work/scan --self-test}
+- {**forge.md shall invoke `<skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>` rather than carry the cleanup inline.** scripts/check-payload }
+- {**When run, `worktree-cleanup` shall remove each linked worktree, other than the current one, whose branch is not the base, has commits beyond it, all inside the given remote ref, and whose tree is clean — keep its branch, run one `git worktree prune`, and print `removed <path>`; every other worktree is left untouched.** skills/record-work/worktree-cleanup --self-test}
+- {**Where Orca knows a candidate's path, `worktree-cleanup` shall remove it with `orca worktree rm`, and print `branch-gone <branch>` when the removal took the branch.** skills/record-work/worktree-cleanup --self-test}
+- {**If the base does not resolve, or a command fails, then `worktree-cleanup` shall exit non-zero.** skills/record-work/worktree-cleanup --self-test}
+- {**If a candidate's tree is dirty, then `worktree-cleanup` shall leave it and print `left <path>`.** skills/record-work/worktree-cleanup --self-test}
+- {**check-payload shall run both self-tests and fail when either fails.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 

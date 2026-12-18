@@ -69,31 +69,15 @@ is not the wasted work — it is a `.agents/changes/` directory nobody trusts an
 Look at home before looking anywhere else.
 
 ```
-bash <<'SCAN'
-scan() {  # ${1}: ' ' for the open scan, 'xX' for the closed one
-  for d in .agents/changes/*/; do
-    for f in proposal.md tasks.md plan.md; do
-      [ -f "$d$f" ] || continue
-      awk -v doc="$([ $f = proposal.md ] && echo 1)" -v want="${1}" '
-        /^[[:space:]]*```/ { fenced = !fenced; next }
-        fenced { next }
-        doc && /^##[[:space:]]/ { listed = ($(0) ~ /^##[[:space:]]+Checklist[[:space:]]*$/); next }
-        doc && !listed { next }
-        /^[[:space:]]*[-*][[:space:]]+\[( |x|X)\]/ { all++; if (index(want, substr($(0), index($(0), "[") + 1, 1))) n++ }
-        END { if (n) print FILENAME ":" n; exit !all }' "$d$f" && break
-      [ $f = proposal.md ] || break
-    done
-  done
-}
-scan ' '; scan xX
-SCAN
+<skill-base>/scan
 ```
 
-**Spelled `${1}` and `$(0)`, run through `bash`, on purpose.** Claude Code substitutes a
-bare dollar-digit in a skill body with the words of the invocation's arguments, so the
-plain spelling rendered as `want="a"` under `/libretto-attacca Add a …` and the scan read
-nothing. And zsh aborts an unmatched glob, so an empty `.agents/changes/` errored instead
-of reporting nothing in flight. Both measured in a trial run of the flow.
+`scan` ships beside this file. It prints `open <file>:<n>` for each change whose checklist
+holds `<n>` open boxes and `closed <file>:<n>` for each one holding `<n>` closed boxes — a
+change with both prints both — and nothing when no change has a checklist. It is the
+box definition below, made a tool: an agent that re-typed it each session got it wrong
+twice, once through Claude Code substituting a dollar-digit in a skill body and once through zsh
+aborting an empty glob. `scan --self-test` proves it.
 
 **Three names, because the checklist moved twice.** It was `plan.md` until 2026-08-17,
 then `tasks.md`, and now it is the `## Checklist` section of `proposal.md`. A change
@@ -102,7 +86,7 @@ newest name would report the work in flight as nothing in flight — which is pr
 failure this source exists to prevent, arriving through the fix for a different one.
 
 **A box is a line matching `^\s*[-*]\s+\[( |x|X)\]`, and a box inside a fence does not
-count.** That is the CLI's definition, and the scan above is it. In `proposal.md` only the
+count.** That is the CLI's definition, and `scan` is it. In `proposal.md` only the
 boxes in a section opened by a `## Checklist` heading and closed by the next `^##\s`
 heading count; in `tasks.md` and `plan.md` every box outside a fence does. A bare count of
 `- [ ]` lines over the whole file is not this: it counts the boxes in a fenced example,

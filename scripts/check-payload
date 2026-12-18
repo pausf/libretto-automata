@@ -358,7 +358,7 @@ check_wiring commands/libretto-attacca.md 'a bump the user did not choose' 'labe
 # beside its replacement.
 check_wiring skills/find-work/SKILL.md '\^\\s\*\[-\*\]\\s\+\\\[\( \|x\|X\)\\\]' 'phase 1 states the CLI box definition'
 check_wiring skills/find-work/SKILL.md 'is the checklist when its .## Checklist. holds a box' 'phase 1 picks proposal.md, then tasks.md, then plan.md'
-check_wiring skills/find-work/SKILL.md 'for f in proposal\.md tasks\.md plan\.md' 'both scans read the three files in that order'
+check_wiring skills/find-work/scan 'for f in proposal\.md tasks\.md plan\.md' 'scan reads the three files in that order'
 check_absent skills/find-work/SKILL.md "rg -c '\^\\\\s\*- " 'the bare whole-file box count is gone'
 check_absent skills/find-work/SKILL.md 'needed no spec never creates'  'phase 1 no longer claims the trivial lane leaves no change folder'
 check_wiring skills/write-spec/SKILL.md 'in the trivial lane.s own commit' 'the trivial lane deletes its phase-1 capture'
@@ -462,7 +462,10 @@ check_wiring skills/build-and-check/SKILL.md 'If `create` fails, stop and report
 check_wiring skills/build-and-check/SKILL.md 'Step 0.s .already in a linked worktree. exit does not apply here; its consent question does' 'build-and-check overrides Step 0 exit but keeps consent'
 check_wiring skills/build-and-check/SKILL.md '`\$ORCA_CLI_COMMAND` when set, else `orca-ide` on Linux, else `orca`' 'build-and-check resolves the Orca executable safely on Linux'
 check_wiring skills/record-work/forge.md 'remove every linked worktree the push made safe' 'forge.md removes the worktrees a confirmed push made safe'
-check_wiring skills/record-work/forge.md 'worktree rm --worktree path:<path>`; otherwise `git worktree remove <path>`' 'forge.md removes through Orca when Orca lists it, else through git'
+check_wiring skills/record-work/worktree-cleanup 'worktree rm --worktree "path:\$path"' 'worktree-cleanup removes through Orca when Orca knows the path'
+check_wiring skills/record-work/worktree-cleanup 'git worktree remove "\$path"' 'worktree-cleanup removes through git otherwise'
+check_wiring skills/record-work/forge.md '^<skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>$' 'forge.md runs the shipped cleanup tool'
+if skills/record-work/worktree-cleanup --self-test >/dev/null 2>&1; then ok 'worktree-cleanup --self-test passes'; else fail 'worktree-cleanup --self-test fails — run it to see which case'; fi
 check_wiring skills/record-work/forge.md 'A dirty worktree is reported and left. Never `--force`' 'forge.md never forces a removal'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
@@ -493,7 +496,9 @@ for budget in record-work:300 find-work:300 write-spec:580; do
   if [ "$n" -le "${budget##*:}" ]; then ok "$f is $n lines, within ${budget##*:}"
   else fail "$f is $n lines, over its budget of ${budget##*:} — move conditional guidance to a sibling file"; fi
 done
-check_wiring skills/find-work/SKILL.md "^bash <<'SCAN'$" 'find-work runs its scan through bash, which zsh cannot abort on an empty glob'
+check_wiring skills/find-work/SKILL.md '^<skill-base>/scan$' 'find-work runs its scan as the shipped tool'
+check_wiring skills/find-work/scan 'shopt -s nullglob' 'scan cannot abort on an empty glob'
+if skills/find-work/scan --self-test >/dev/null 2>&1; then ok 'scan --self-test passes'; else fail 'scan --self-test fails — run it to see which case'; fi
 check_wiring commands/libretto-status.md 'Skill\(skill="find-work"\)' 'status delegates the scan to find-work'
 check_wiring commands/libretto-status.md 'proposal\.md..s .## Checklist.' 'status names proposal.md among the files the scan reads'
 

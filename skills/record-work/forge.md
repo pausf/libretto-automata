@@ -92,13 +92,17 @@ each one git command:
 - all of that work was just pushed: `git merge-base --is-ancestor <branch> <remote>/<pushed-branch>`
 - its tree is clean: `git -C <path> status --porcelain` prints nothing
 
-List them from `git worktree list --porcelain`. Then, for each, resolve the Orca executable
-the way `build-and-check` does — never bare `orca` on Linux — and ask Orca about that one path,
-never scan its list, which is capped: if `<orca> worktree show --worktree path:<path> --json`
-answers `"ok": true`, run `<orca> worktree rm --worktree path:<path>`; otherwise `git worktree remove <path>`.
-One `git worktree prune` after the git removals. The branch stays, for the same reason the
-feature branch does — and an older Orca host may follow its own branch policy, so after an
-Orca removal check `git branch --list <branch>` and report a branch that went.
+Run the tool that ships beside this file, which checks all five and removes what passes:
+
+```
+<skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>
+```
+
+It asks Orca about each path — never bare `orca` on Linux, and never Orca's capped list —
+and removes through `orca worktree rm` when Orca knows it, through `git worktree remove`
+otherwise, then prunes once. It prints `removed <path>`, `left <path>` and
+`branch-gone <branch>` — an older Orca host may follow its own branch policy — and the report
+carries those lines. The branch stays, for the same reason the feature branch does.
 
 A dirty worktree is reported and left. Never `--force`: an uncommitted change in a worktree
 is work that exists nowhere else, and deleting it is not bookkeeping. The current worktree
