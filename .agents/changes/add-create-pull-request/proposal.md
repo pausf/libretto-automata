@@ -1,4 +1,4 @@
-# add-open-request
+# add-create-pull-request
 
 Tracker: none
 Targets: payload
@@ -32,7 +32,7 @@ own request template wins where it exists.
 Widened at the same session: Pau, on the two foreign skills that write requests
 (`branch-pr`, gentle-ai's, and `gitlab-mr-description`, which writes brief descriptions and
 fires on its own after a GitLab push): «hagamos las nuestras». So the request rules leave
-`forge.md` for a Libretto skill of their own, `open-request`, which phase 8 uses and a
+`forge.md` for a Libretto skill of their own, `create-pull-request`, which phase 8 uses and a
 command runs on any branch.
 
 ## Decision log
@@ -43,13 +43,15 @@ command runs on any branch.
 - Q: ¿Que el guard bloquee una PR/MR con menos de 4 evidencias? → A: Sí, que bloquee (Recomendado)
 - Q: (on branch-pr and gitlab-mr-description) → A: «hagamos las nuestras»
 - Q: ¿Meto la skill propia de PR/MR en el cambio de evidencias, o va aparte? → A: Un solo cambio (Recomendado)
+- Q: ¿No puedes llamarlo create pull request o algo así? → A: (Pau's own suggestion) skill `create-pull-request`, command `/libretto-pr`
+- Q: «Lo de las evidencias no puede ser un guardarraíl»: ¿que el hook no bloquee? → A: Sí, que bloquee
 - Q: (the cold read's eight findings on the first draft) → A: folded in by the session's readings, relayed before this rewrite
 
 ## Outcomes
 
-- A Libretto skill, `open-request`, opens or updates the pull request (GitHub) or merge
+- A Libretto skill, `create-pull-request`, opens or updates the pull request (GitHub) or merge
   request (GitLab) for the current branch. Phase 8 invokes it on the push's yes path, and
-  `/libretto-request` runs it on any branch, including one Libretto did not build.
+  `/libretto-pr` runs it on any branch, including one Libretto did not build.
 - Every description it writes opens with `## Evidence` — at least four top-level list items
   of any kind, the videos the video table requires among them, each naming what it proves —
   then Why, What changes, What the invocation answered (attacca only), How it was verified,
@@ -63,13 +65,13 @@ command runs on any branch.
 
 ## Scope boundaries
 
-In: `skills/open-request/SKILL.md` (new); `commands/libretto-request.md` (new);
+In: `skills/create-pull-request/SKILL.md` (new); `commands/libretto-pr.md` (new);
 `skills/record-work/forge.md` — its "No request without a proof video" and "Which forge"
 sections move into the new skill, and the yes path invokes it; `skills/record-work/SKILL.md`
 where it names forge.md's contents; `skills/present-work/SKILL.md` — four evidences;
 `AGENTS.md` lines 77 and 137 (`## Demo` → `## Evidence`); `cmd/libretto/guard.go`,
 `guard_test.go`, the `guard install` help in `main.go` (spec-cli.md); `check-payload` — the
-forge.md request rows (399 and its neighbours) retargeted at `open-request`, new rows for the
+forge.md request rows (399 and its neighbours) retargeted at `create-pull-request`, new rows for the
 new criteria.
 
 Out, named:
@@ -115,44 +117,44 @@ Out, named:
 
 ## Task breakdown
 
-- phase 8, push answered yes → `open-request` opens the request with the full description
-- a branch Libretto did not build → `/libretto-request` opens or updates its request
+- phase 8, push answered yes → `create-pull-request` opens the request with the full description
+- a branch Libretto did not build → `/libretto-pr` opens or updates its request
 - a request already open → its description is updated in place
 - a description with three evidences → the guard refuses (spec-cli.md)
 
 ## Verification criteria
 
-- **open-request shall derive the forge from `origin` — `github.com` → `gh`, `gitlab` →
+- **create-pull-request shall derive the forge from `origin` — `github.com` → `gh`, `gitlab` →
   `glab` — and stop with the install line when that CLI is missing or unauthenticated.**
   Proof: scripts/check-payload
-- **open-request shall require the description to open with `## Evidence` holding at least
+- **create-pull-request shall require the description to open with `## Evidence` holding at least
   four top-level list items, the videos the video table requires among them, each naming
   what it proves.**
   Proof: scripts/check-payload
-- **open-request shall order the remaining sections Why, What changes, What the invocation
+- **create-pull-request shall order the remaining sections Why, What changes, What the invocation
   answered (under `/libretto-attacca` only), How it was verified, Complexity, Deploy steps,
   Rollback, and write Deploy steps only when something is done by hand.**
   Proof: scripts/check-payload
-- **open-request shall require How it was verified to list the commands run with their real
+- **create-pull-request shall require How it was verified to list the commands run with their real
   result, and what was not checked.**
   Proof: scripts/check-payload
-- **open-request shall require Complexity as one line, `Level: low|medium|high · <reason>`,
+- **create-pull-request shall require Complexity as one line, `Level: low|medium|high · <reason>`,
   from the repository's REVIEW.md when it defines the levels.**
   Proof: scripts/check-payload
-- **open-request shall require Rollback to be "Revert this request." alone, or the ordered
+- **create-pull-request shall require Rollback to be "Revert this request." alone, or the ordered
   steps that undo state outside the code, read from the diff, saying what data is lost.**
   Proof: scripts/check-payload
-- **Where the repository has a request template, open-request shall use its sections, put
+- **Where the repository has a request template, create-pull-request shall use its sections, put
   Evidence first, and keep the four-evidence floor.**
   Proof: scripts/check-payload
-- **open-request shall name a model or harness only where the repository's template asks.**
+- **create-pull-request shall name a model or harness only where the repository's template asks.**
   Proof: scripts/check-payload
-- **When the branch already has an open request, open-request shall update its description
+- **When the branch already has an open request, create-pull-request shall update its description
   rather than open another, and read the request back from the forge.**
   Proof: scripts/check-payload
-- **forge.md shall invoke open-request on the yes path rather than carry the request rules.**
+- **forge.md shall invoke create-pull-request on the yes path rather than carry the request rules.**
   Proof: scripts/check-payload
-- **`/libretto-request` shall invoke open-request and shall not push without asking.**
+- **`/libretto-pr` shall invoke create-pull-request and shall not push without asking.**
   Proof: scripts/check-payload
 - **present-work shall name at least four evidences, each with what it shows.**
   Proof: scripts/check-payload
@@ -161,7 +163,7 @@ Out, named:
 
 ### Summary
 
-Cut forge.md's two request sections into `skills/open-request/SKILL.md`, add the
+Cut forge.md's two request sections into `skills/create-pull-request/SKILL.md`, add the
 description's sections with one rule each, the template and authorship rules and the
 update-in-place rule; forge.md keeps what is phase 8's (attacca's exception, return to base,
 worktree cleanup, the bump) and invokes the skill. A thin command runs it alone. The guard
@@ -169,7 +171,7 @@ learns the floor under the new heading.
 
 ### Technical context
 
-Payload prose plus Go. New: `skills/open-request/SKILL.md`, `commands/libretto-request.md`.
+Payload prose plus Go. New: `skills/create-pull-request/SKILL.md`, `commands/libretto-pr.md`.
 Edited: `skills/record-work/forge.md`, `skills/record-work/SKILL.md`,
 `skills/present-work/SKILL.md`, `AGENTS.md`, `cmd/libretto/guard.go`, `guard_test.go`,
 `main.go`, `scripts/check-payload`; payload and cli specs at landing. Gates: the six;
@@ -177,14 +179,14 @@ Edited: `skills/record-work/forge.md`, `skills/record-work/SKILL.md`,
 
 ### The approach
 
-- `open-request`: frontmatter trigger "opening or updating a PR/MR; writing a request
+- `create-pull-request`: frontmatter trigger "opening or updating a PR/MR; writing a request
   description". Body, in order: which forge (moved); is there a request already (`gh pr view`
   / `glab mr view`); the template (the paths above); the description — Evidence with the
   video table and `proof record`/`proof host` (moved), then each section's one rule; open or
   update; read back; the label rides create when the bump is decided (moved). A run outside a
   Libretto change names what each evidence proves from the branch's own commits.
-- `/libretto-request`: delegates; if the branch is not pushed, asks before pushing.
-- forge.md: the two sections become one line — invoke `open-request` — at the point the
+- `/libretto-pr`: delegates; if the branch is not pushed, asks before pushing.
+- forge.md: the two sections become one line — invoke `create-pull-request` — at the point the
   request is opened; everything else stays.
 - Guard: spec-cli.md.
 
@@ -208,7 +210,7 @@ Edited: `skills/record-work/forge.md`, `skills/record-work/SKILL.md`,
 ### Validation and rollback
 
 check-payload rows red then green; guard tests red then green; `make mutate` on guard.go;
-one trial: `/libretto-request` semantics read against a scratch branch is not run (it would
+one trial: `/libretto-pr` semantics read against a scratch branch is not run (it would
 open a real request). Rollback: one revert.
 
 ### Complexity deliberately kept
@@ -218,5 +220,5 @@ its next push.
 
 ## Checklist
 
-- [ ] `open-request` and `/libretto-request`, forge.md and record-work invoking it, present-work's four evidences, the Demo→Evidence lines in AGENTS.md, and the check-payload rows · Closes: the twelve criteria above
+- [ ] `create-pull-request` and `/libretto-pr`, forge.md and record-work invoking it, present-work's four evidences, the Demo→Evidence lines in AGENTS.md, and the check-payload rows · Closes: the twelve criteria above
 - [ ] the guard's floor under `## Evidence`, the legacy `## Demo` rule, the refusal text, for create, edit and push, with tests and mutation · waits on box 1 · Closes: the criteria in spec-cli.md

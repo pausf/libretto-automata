@@ -1,4 +1,4 @@
-# add-open-request — cli
+# add-create-pull-request — cli
 
 Targets: cli
 
