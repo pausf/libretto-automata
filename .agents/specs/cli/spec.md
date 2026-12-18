@@ -702,10 +702,22 @@ equivalent. It goes when `libretto install` has been verified against a real
 - **The guard fails open** (assumed): malformed input, another tool, no remote, no forge
   CLI, a forge error — all allow. Ceiling: a command built in a variable, `bash -c` of one,
   `mv`, `cd x && rm …` relative to `x`, a push naming another branch, and a direct forge API
-  call are not seen. Demo detection: a `## Demo` heading, then before the next level-1 or
-  level-2 heading a `](…)` link or bare `http(s)://` URL ending in
-  `.gif`/`.mp4`/`.mov`/`.webm`. gh's description flags are `--body`/`-b`/`--body-file`/`-F`
+  call are not seen. Evidence detection: a level-2 heading reading `Evidence` or `Demo` as a
+  whole word, any case, after at most one run of characters that are neither letters nor
+  spaces (`^\s*##\s+(?:[^\pL\s]+\s+)?(evidence|demo)\b` — `## 📸 Evidence` passes,
+  `### Evidence` and `## Evidenceless` do not); the section runs to the next level-1 or
+  level-2 heading outside a fence. A video is a `](…)` link or bare `http(s)://` URL ending in
+  `.gif`/`.mp4`/`.mov`/`.webm`, on any line of the section. Under `## Evidence` the floor is
+  four top-level items — a line opening at column 0 with `- `, `* ` or `<n>. `, indented and
+  fenced lines belonging to it — and a video among them; two `## Evidence` sections sum their
+  items. Under `## Demo` one video passes. When a description carries both, `## Evidence`
+  decides and a `## Demo` video does not satisfy it (`add-create-pull-request`, 2026-12-18).
+  gh's description flags are `--body`/`-b`/`--body-file`/`-F`
   (`-d` is `--draft` there); glab's `--description`/`-d`.
+- **The guard blocks below four under `## Evidence`** (`add-create-pull-request`, Pau,
+  2026-12-18: «Sí, que bloquee», asked again as «lo de las evidencias no puede ser un
+  guardarraíl» and answered the same). **`## Demo` keeps the one-video rule**, so a request
+  opened before this passes; writing `## Evidence` is what opts into the floor.
 - **Lesson debt is dated** (assumed): an entry resolved before 2026-12-17 is legacy and
   never fails; one-off and flow-defect resolutions are exempt; anything else needs
   `Check: <path> [<test>]`, resolved against the repository root. `lessons --check` is not a
@@ -2796,20 +2808,22 @@ From `enforce-checks`, 2026-12-17. A rule the payload only states is a rule an a
 skip; these make two of them refusals, and make the lessons ledger count how many
 corrections became a check.
 
-- **When `gh pr create` or `glab mr create` carries a description with no `## Demo` video
-  link — in any flag order, through gh's `--body`, `--body=`, `-b`, `--body-file`, `-F`
-  or glab's `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr
-  shall name `libretto proof record` and `libretto proof host`.**
+- **When `gh pr create` or `glab mr create` carries a description with no `## Evidence` or
+  `## Demo` section, or a `## Demo` section with no video link — in any flag order, through
+  gh's `--body`, `--body=`, `-b`, `--body-file`, `-F` or glab's `--description`, `-d`, or
+  none at all — `libretto guard` shall exit 2 and its stderr shall name `## Evidence`, the
+  four-item floor, `libretto proof record` and `libretto proof host`.**
   Proof: cmd/libretto/guard_test.go TestGuardBlocksRequestWithoutDemo
 - **When the description carries a `## Demo` section linking a video — inline, from a
   body file, or from a heredoc on `--body-file -` — `libretto guard` shall exit 0.**
   Proof: cmd/libretto/guard_test.go TestGuardAllowsRequestWithDemo
-- **When `gh pr edit` or `glab mr update` sets a description without a Demo video,
-  `libretto guard` shall exit 2; when it sets none, it shall exit 0.**
+- **When `gh pr edit` or `glab mr update` sets a description that fails its heading's rule —
+  no `## Evidence` or `## Demo` section, a `## Demo` without a video — `libretto guard` shall
+  exit 2; when it sets none, it shall exit 0.**
   Proof: cmd/libretto/guard_test.go TestGuardBlocksEditDroppingDemo
-- **When `git push` runs on a branch whose open request's description has no Demo video,
-  `libretto guard` shall exit 2; with a Demo, with no open request, or with the forge CLI
-  failing, it shall exit 0.**
+- **When `git push` runs on a branch whose open request's description fails its heading's
+  rule, `libretto guard` shall exit 2; with a description that meets it, with no open request,
+  or with the forge CLI failing, it shall exit 0.**
   Proof: cmd/libretto/guard_test.go TestGuardChecksOpenRequestOnPush
 - **If `rm` or `git rm` would remove `.agents/changes/<c>`, its `proposal.md` or an
   ancestor while `<c>` has no tree in HEAD, then `libretto guard` shall exit 2 naming the
@@ -2828,6 +2842,40 @@ corrections became a check.
 - **If `settings.json` is not a JSON object, then `libretto guard install` shall fail and
   leave the file unchanged.**
   Proof: cmd/libretto/guard_test.go TestGuardInstallRefusesInvalidSettings
+
+From `add-create-pull-request`, 2026-12-18. The description's evidence floor: a request
+created, edited or pushed to is refused when its `## Evidence` section holds fewer than four
+top-level list items or no video link, and one opened under `## Demo` keeps the one-video rule.
+Nothing reads what an item says.
+
+- **When a request is created with an `## Evidence` section of fewer than four top-level
+  list items, `libretto guard` shall exit 2 and name the four-item floor, `## Evidence`,
+  `libretto proof record` and `libretto proof host`.**
+  Proof: cmd/libretto/guard_test.go TestGuardBlocksRequestWithFewerThanFourEvidences
+- **When a request is created with an `## Evidence` section of four or more top-level list
+  items and a video link, `libretto guard` shall exit 0.**
+  Proof: cmd/libretto/guard_test.go TestGuardAllowsRequestWithFourEvidences
+- **If the `## Evidence` section holds four items and no video link, then `libretto guard`
+  shall exit 2.**
+  Proof: cmd/libretto/guard_test.go TestGuardBlocksEvidenceWithoutVideo
+- **When an edit sets an `## Evidence` section of fewer than four items, `libretto guard`
+  shall exit 2 and name the four-item floor.**
+  Proof: cmd/libretto/guard_test.go TestGuardAppliesTheFloorOnEdit
+- **When a push meets an open request whose `## Evidence` section holds fewer than four
+  items, `libretto guard` shall exit 2 and name the four-item floor.**
+  Proof: cmd/libretto/guard_test.go TestGuardAppliesTheFloorOnPush
+- **Where a description carries both `## Demo` with a video and `## Evidence` with fewer than
+  four items, `libretto guard` shall exit 2.**
+  Proof: cmd/libretto/guard_test.go TestGuardLetsEvidenceDecideOverDemo
+- **Where the heading is `## Demo`, `libretto guard` shall exit 0 on one video link.**
+  Proof: cmd/libretto/guard_test.go TestGuardKeepsTheDemoRule
+- **`libretto guard` shall read `## 📸 Evidence` as the section and not `### Evidence` or
+  `## Evidenceless`.**
+  Proof: cmd/libretto/guard_test.go TestGuardReadsTheEvidenceHeading
+- **Lines indented under an item, and loose lines, shall not count as items.**
+  Proof: cmd/libretto/guard_test.go TestGuardCountsOnlyTopLevelItems
+- **`libretto guard` shall read a fenced line inside `## Evidence` as neither a heading nor an item.**
+  Proof: cmd/libretto/guard_test.go TestGuardReadsAFenceAsPartOfTheSection
 - **When a ledger entry dated 2026-12-17 or later is resolved as anything but one-off or
   flow defect and carries no `Check:` line, `libretto lessons` shall name it as debt and `--check` shall
   exit 1; older ones shall count as legacy and never fail.**

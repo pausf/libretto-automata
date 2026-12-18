@@ -447,15 +447,25 @@ The command surface. Every action is reachable without a terminal, so scripts an
 - {**If origin is neither GitHub nor GitLab, a named file does not exist, or HEAD is detached, then `proof host` shall exit non-zero and shall call no forge.** One test, one subtest per refusal. cmd/libretto/proof_test.go TestProofHostRefusesUnknownForgeOrMissingFile}
 - {**The missing-payload stop shall not apply to `proof`.** cmd/libretto/proof_test.go TestProofNeedsNoPayload}
 - {**The help text shall carry a `proof record` and a `proof host` line.** cmd/libretto/main_test.go TestHelpNamesProof}
-- {**When `gh pr create` or `glab mr create` carries a description with no `## Demo` video link — in any flag order, through gh's `--body`, `--body=`, `-b`, `--body-file`, `-F` or glab's `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr shall name `libretto proof record` and `libretto proof host`.** cmd/libretto/guard_test.go TestGuardBlocksRequestWithoutDemo}
+- {**When `gh pr create` or `glab mr create` carries a description with no `## Evidence` or `## Demo` section, or a `## Demo` section with no video link — in any flag order, through gh's `--body`, `--body=`, `-b`, `--body-file`, `-F` or glab's `--description`, `-d`, or none at all — `libretto guard` shall exit 2 and its stderr shall name `## Evidence`, the four-item floor, `libretto proof record` and `libretto proof host`.** cmd/libretto/guard_test.go TestGuardBlocksRequestWithoutDemo}
 - {**When the description carries a `## Demo` section linking a video — inline, from a body file, or from a heredoc on `--body-file -` — `libretto guard` shall exit 0.** cmd/libretto/guard_test.go TestGuardAllowsRequestWithDemo}
-- {**When `gh pr edit` or `glab mr update` sets a description without a Demo video, `libretto guard` shall exit 2; when it sets none, it shall exit 0.** cmd/libretto/guard_test.go TestGuardBlocksEditDroppingDemo}
-- {**When `git push` runs on a branch whose open request's description has no Demo video, `libretto guard` shall exit 2; with a Demo, with no open request, or with the forge CLI failing, it shall exit 0.** cmd/libretto/guard_test.go TestGuardChecksOpenRequestOnPush}
+- {**When `gh pr edit` or `glab mr update` sets a description that fails its heading's rule — no `## Evidence` or `## Demo` section, a `## Demo` without a video — `libretto guard` shall exit 2; when it sets none, it shall exit 0.** cmd/libretto/guard_test.go TestGuardBlocksEditDroppingDemo}
+- {**When `git push` runs on a branch whose open request's description fails its heading's rule, `libretto guard` shall exit 2; with a description that meets it, with no open request, or with the forge CLI failing, it shall exit 0.** cmd/libretto/guard_test.go TestGuardChecksOpenRequestOnPush}
 - {**If `rm` or `git rm` would remove `.agents/changes/<c>`, its `proposal.md` or an ancestor while `<c>` has no tree in HEAD, then `libretto guard` shall exit 2 naming the commit to make; once `<c>` is in HEAD it shall exit 0.** cmd/libretto/guard_test.go TestGuardRefusesRemovingUncommittedChange}
 - {**If the hook input is malformed, names another tool, or carries an unrelated command, then `libretto guard` shall exit 0 and print nothing.** cmd/libretto/guard_test.go TestGuardIgnoresEverythingElse}
 - {**`libretto guard` shall answer without locating the payload.** cmd/libretto/guard_test.go TestGuardNeedsNoPayload}
 - {**When `libretto guard install` runs, it shall add one Bash PreToolUse group running `libretto guard` to the destination's `settings.json`, keeping every other key, hook and their order; a second run shall change no byte; `guard uninstall` shall remove that group alone.** cmd/libretto/guard_test.go TestGuardInstallMergesAndUninstallReverts}
 - {**If `settings.json` is not a JSON object, then `libretto guard install` shall fail and leave the file unchanged.** cmd/libretto/guard_test.go TestGuardInstallRefusesInvalidSettings}
+- {**When a request is created with an `## Evidence` section of fewer than four top-level list items, `libretto guard` shall exit 2 and name the four-item floor, `## Evidence`, `libretto proof record` and `libretto proof host`.** cmd/libretto/guard_test.go TestGuardBlocksRequestWithFewerThanFourEvidences}
+- {**When a request is created with an `## Evidence` section of four or more top-level list items and a video link, `libretto guard` shall exit 0.** cmd/libretto/guard_test.go TestGuardAllowsRequestWithFourEvidences}
+- {**If the `## Evidence` section holds four items and no video link, then `libretto guard` shall exit 2.** cmd/libretto/guard_test.go TestGuardBlocksEvidenceWithoutVideo}
+- {**When an edit sets an `## Evidence` section of fewer than four items, `libretto guard` shall exit 2 and name the four-item floor.** cmd/libretto/guard_test.go TestGuardAppliesTheFloorOnEdit}
+- {**When a push meets an open request whose `## Evidence` section holds fewer than four items, `libretto guard` shall exit 2 and name the four-item floor.** cmd/libretto/guard_test.go TestGuardAppliesTheFloorOnPush}
+- {**Where a description carries both `## Demo` with a video and `## Evidence` with fewer than four items, `libretto guard` shall exit 2.** cmd/libretto/guard_test.go TestGuardLetsEvidenceDecideOverDemo}
+- {**Where the heading is `## Demo`, `libretto guard` shall exit 0 on one video link.** cmd/libretto/guard_test.go TestGuardKeepsTheDemoRule}
+- {**`libretto guard` shall read `## 📸 Evidence` as the section and not `### Evidence` or `## Evidenceless`.** cmd/libretto/guard_test.go TestGuardReadsTheEvidenceHeading}
+- {**Lines indented under an item, and loose lines, shall not count as items.** cmd/libretto/guard_test.go TestGuardCountsOnlyTopLevelItems}
+- {**`libretto guard` shall read a fenced line inside `## Evidence` as neither a heading nor an item.** cmd/libretto/guard_test.go TestGuardReadsAFenceAsPartOfTheSection}
 - {**When a ledger entry dated 2026-12-17 or later is resolved as anything but one-off or flow defect and carries no `Check:` line, `libretto lessons` shall name it as debt and `--check` shall exit 1; older ones shall count as legacy and never fail.** cmd/libretto/lessons_test.go TestLessonsFlagsProseOnlyAsDebt}
 - {**If a `Check:` line names a file that does not exist, or a test name that file does not contain, then `libretto lessons --check` shall exit 1 naming it.** cmd/libretto/lessons_test.go TestLessonsCheckMustResolve}
 - {**This repository's ledger shall carry today's failure resolved with a `Check:`, and `libretto lessons --check` shall pass on it.** cmd/libretto/lessons_test.go TestRepoLedgerHasNoDebt}
@@ -939,23 +949,22 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**If write-spec's EARS after-example joins two `shall`, then check-payload shall fail.** scripts/check-payload }
 - {**If review-spec, review-work or converge launches its reader "foreground", then check-payload shall fail.** scripts/check-payload }
 - {**review-spec, review-work and converge shall each say that nothing proceeds until the reader's return is read.** scripts/check-payload }
-- {**When the flow is about to open a request or push to a branch with an open request, record-work's forge.md shall require a proof video first, and shall say that without one the request is neither opened nor updated.** scripts/check-payload }
-- {**forge.md shall name the two kinds in priority order — the functional video whenever the change has user-visible behaviour, and the terminal video of the proofs and gates always.** scripts/check-payload }
-- {**forge.md shall require a `## Demo` section at the top of the description, one line per video naming the criterion it shows.** scripts/check-payload }
+- {**When the flow is about to open a request or push to a branch with an open request, create-pull-request shall require a proof video first, and shall say that without one the request is neither opened nor updated.** scripts/check-payload }
+- {**create-pull-request shall name the two kinds in priority order — the functional video whenever the change has user-visible behaviour, and the terminal video of the proofs and gates always.** scripts/check-payload }
 - {**record-work's SKILL.md shall point at the proof video before the push question.** scripts/check-payload }
 - {**build-and-check shall tell the agent to use the project's own recording recipe, and where the project has none, to add one.** scripts/check-payload }
 - {**present-work shall name the proof videos among the evidence.** scripts/check-payload }
 - {**retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that recurs or states a hard rule, and a `Check:` line naming it.** scripts/check-payload }
 - {**retro shall name `libretto lessons --check` as the debt report.** scripts/check-payload }
 - {**record-work shall ask whether the change's ledger entries need a check before the landing.** scripts/check-payload }
-- {**forge.md shall name `libretto guard install` as the enforcement of the Demo rule.** scripts/check-payload }
-- {**forge.md shall say that `proof host` deletes the files it hosted and that videos are recorded outside the repository.** scripts/check-payload }
+- {**create-pull-request shall name `libretto guard install` as the enforcement of the evidence rule.** scripts/check-payload }
+- {**create-pull-request shall say that `proof host` deletes the files it hosted and that videos are recorded outside the repository.** scripts/check-payload }
 - {**build-and-check shall commit the change folder before anything else touches it.** scripts/check-payload }
 - {**build-and-check shall update `.agents/user-map.md` in the same commit as a change a user can see.** scripts/check-payload }
 - {**write-spec shall read `.agents/user-map.md` for a change a user can see.** scripts/check-payload }
 - {**build-and-check shall read the project's commands from the playbook its AGENTS.md names, with AGENTS.md overriding key by key.** scripts/check-payload }
 - {**review-work shall hand the reviewer the merged commands.** scripts/check-payload }
-- {**forge.md shall record the terminal video with the playbook's `Record:` and `Gates:`.** scripts/check-payload }
+- {**create-pull-request shall record the terminal video with the playbook's `Record:` and `Gates:`.** scripts/check-payload }
 - {**The work-reviewer shall open every finding with `<severity> · <frequency> · <healing>` from `blocks`/`should-fix`/`nit`, `always`/`sometimes`/`rare`, `self-heals`/`sticks`.** scripts/check-payload }
 - {**The work-reviewer shall define `blocks` as a failing proof, an outcome with no code, a trimmed never-scoped-out item, or lost data.** scripts/check-payload }
 - {**review-work shall fix findings by severity, then frequency, then `sticks` before `self-heals`.** scripts/check-payload }
@@ -973,7 +982,7 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {The `write-tasks` skill **shall** show a `- [x]` box line immediately followed by a line indented two spaces that opens with `Evidence:` and carries `Mutation:` with a score written `<pct>% (<killed>/<killed+survived>, floor <n>)`. **Ceiling named:** the multiline row pins those two lines together; it does not pin that they sit inside the shape's fence. scripts/check-payload }
 - {The `write-tasks` skill **shall** name the `Mutation: not run — <why>` form for a box that touched no logic, and `no survivor` for a score with nothing to justify. scripts/check-payload }
 - {The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format where it says a survivor is justified on that line. scripts/check-payload }
-- {**forge.md shall put the mutation run in the terminal video where the project declares one.** scripts/check-payload }
+- {**create-pull-request shall put the mutation run in the terminal video where the project declares one.** scripts/check-payload }
 - {**The work-reviewer shall re-run the mutation command on the touched files itself, and report as a finding a survivor neither killed nor justified on its box, or a score under the floor.** scripts/check-payload }
 - {**While `orca worktree current --json` answers `"ok": true`, build-and-check shall name `orca worktree create` as the native tool for `using-git-worktrees` Step 1a.** scripts/check-payload }
 - {**When build-and-check creates an Orca worktree, it shall pass `--parent-worktree active` and `--base-branch` set to the current branch.** scripts/check-payload }
@@ -992,6 +1001,22 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**If the base does not resolve, or a command fails, then `worktree-cleanup` shall exit non-zero.** skills/record-work/worktree-cleanup --self-test}
 - {**If a candidate's tree is dirty, then `worktree-cleanup` shall leave it and print `left <path>`.** skills/record-work/worktree-cleanup --self-test}
 - {**check-payload shall run both self-tests and fail when either fails.** scripts/check-payload }
+- {**create-pull-request shall derive the forge from `origin` — `github.com` → `gh`, `gitlab` → `glab` — and stop with the install line when that CLI is missing or unauthenticated.** scripts/check-payload }
+- {**create-pull-request shall require the description to open with `## Evidence` holding at least four top-level list items, the videos the video table requires among them, each naming what it proves.** scripts/check-payload }
+- {**create-pull-request shall order the remaining sections Why, What changes, What the invocation answered (under `/libretto-attacca` only), How it was verified, Complexity, Deploy steps, Rollback, and write Deploy steps only when something is done by hand.** scripts/check-payload }
+- {**create-pull-request shall require How it was verified to list the commands run with their real result, and what was not checked.** scripts/check-payload }
+- {**create-pull-request shall require Complexity as one line, `Level: low|medium|high · <reason>`, from the repository's REVIEW.md when it defines the levels.** scripts/check-payload }
+- {**create-pull-request shall require Rollback to be "Revert this request." alone, or the ordered steps that undo state outside the code, read from the diff, saying what data is lost.** scripts/check-payload }
+- {**Where the repository has a request template, create-pull-request shall keep the template's headings, add Libretto's sections the template lacks, put `## Evidence` first under that name, and keep the four-evidence floor.** scripts/check-payload }
+- {**create-pull-request shall update an existing request's description before pushing to its branch.** scripts/check-payload }
+- {**Where the run is outside a Libretto change, create-pull-request shall record the gates video with the project's `Record:` command, and stop naming the missing video when a required functional video cannot be recorded.** scripts/check-payload }
+- {**create-pull-request shall not name another skill as writing or shaping the description.** scripts/check-payload }
+- {**create-pull-request shall name a model or harness only where the repository's template asks.** scripts/check-payload }
+- {**When the branch already has an open request, create-pull-request shall update its description rather than open another, and read the request back from the forge.** scripts/check-payload }
+- {**forge.md shall invoke create-pull-request on the yes path rather than carry the request rules.** scripts/check-payload }
+- {**`/libretto-pr` shall invoke create-pull-request.** scripts/check-payload }
+- {**If the branch has commits its upstream lacks, or no upstream, then `/libretto-pr` shall ask before pushing.** scripts/check-payload }
+- {**present-work shall name at least four evidences, each with what it shows.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 

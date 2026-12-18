@@ -497,3 +497,12 @@ Check: skills/find-work/scan --self-test
 ## 2026-12-18 · ship-skill-scripts-as-tools · 6→7
 Class: nit · always · sticks
 scan used `sed` against the bash/git/awk/rg constraint. Replaced by a bash read loop.
+
+## 2026-12-18 · add-create-pull-request · 6→7
+Class: should-fix · sometimes · sticks
+The guard ended an `## Evidence` section at a fenced `# ` line (command output), dropping the items after it. hasProof now skips fenced lines; tested on hasProof directly, because a fence inside a quoted `--body` reaches the guard mangled by shell parsing.
+Check: cmd/libretto/guard_test.go TestGuardReadsAFenceAsPartOfTheSection
+
+## 2026-12-18 · add-create-pull-request · 6→7
+Class: should-fix · sometimes · self-heals
+No step owned the push, so nothing held "description before push". create-pull-request now orders it: open request → update then push; none → push then open; description passed as a literal absolute file path, since the guard reads the path as typed (this session's own PR #92 was refused for a `$V/body.md`).

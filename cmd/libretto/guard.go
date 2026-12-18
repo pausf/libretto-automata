@@ -16,7 +16,7 @@ import (
 
 // `libretto guard` — a Claude Code PreToolUse hook. It reads the hook's JSON on stdin and
 // exits 2 with a message on stderr when a Bash command would break a rule the payload
-// otherwise only states: a request without a `## Demo` video, or the removal of a change
+// otherwise only states: a request without its `## Evidence`, or the removal of a change
 // folder HEAD has never seen. Anything it cannot read, it lets through: a guard that
 // blocks every call stops all work, and the rule still stands in the skill.
 
@@ -230,44 +230,77 @@ func glabBody(args []string) *string {
 	return nil
 }
 
-// requestRule blocks a description without a Demo. A create with no description at all
+// requestRule blocks a description without its proof. A create with no description at all
 // is blocked too; an edit that leaves the description alone is not.
 func requestRule(cmd string, body *string, creating bool) string {
 	if body == nil && !creating {
 		return ""
 	}
-	if body != nil && hasDemo(*body) {
+	if body != nil && hasProof(*body) {
 		return ""
 	}
-	return fmt.Sprintf("blocked `%s` — the description has no `## Demo` section linking a video (.gif, .mp4, .mov or .webm).\n%s", cmd, demoHowTo)
+	return fmt.Sprintf("blocked `%s` — %s\n%s", cmd, proofMissing, proofHowTo)
 }
 
-const demoHowTo = `No request goes out without a proof video. Record and host it first, outside the repository:
+const proofMissing = "the description has no `## Evidence` section holding at least four top-level list items (the four-item floor) and a video link (.gif, .mp4, .mov or .webm). A request opened before the floor passes with a `## Demo` section linking a video."
+
+const proofHowTo = `No request goes out without a proof video. Record and host it first, outside the repository:
   libretto proof record --out "$TMPDIR/functional.mp4" -- <the feature's own commands>
   libretto proof record --out "$TMPDIR/gates.mp4" -- bash -c '<the gates, chained with &&>'
   libretto proof host "$TMPDIR/functional.gif" "$TMPDIR/functional.mp4" "$TMPDIR/gates.gif" "$TMPDIR/gates.mp4"
-Put the printed lines under a "## Demo" heading at the top of the description, one line per video naming the criterion it shows, then run the command again.`
+Put the printed lines under an "## Evidence" heading at the top of the description, one list item per evidence naming the criterion it shows — four at least — then run the command again.`
 
 var (
-	demoHeading  = regexp.MustCompile(`(?i)^\s*##\s+demo\b`)
+	// `##`, an optional run of non-letters such as an emoji, then the word.
+	proofHeading = regexp.MustCompile(`(?i)^\s*##\s+(?:[^\pL\s]+\s+)?(evidence|demo)\b`)
 	otherHeading = regexp.MustCompile(`^\s*#{1,2}\s`)
+	topItem      = regexp.MustCompile(`^(?:[-*]|\d+\.) `)
+	fence        = regexp.MustCompile("^\\s*```")
 	videoLink    = regexp.MustCompile(`(?i)(\]\(|https?://)[^\s)]*\.(gif|mp4|mov|webm)(\?[^\s)]*)?(\)|\s|$)`)
 )
 
-// hasDemo reports whether a `## Demo` section links a video before the next heading.
-func hasDemo(body string) bool {
-	in := false
+const evidenceFloor = 4
+
+// hasProof reports whether a description carries its proof. An `## Evidence` section needs
+// four top-level items and a video link; only without one does a `## Demo` section's
+// single video still pass, so a request opened before the floor is not stranded.
+func hasProof(body string) bool {
+	section := ""
+	evidence, evidenceVideo, demoVideo := false, false, false
+	items, fenced := 0, false
 	for _, line := range strings.Split(body, "\n") {
-		switch {
-		case demoHeading.MatchString(line):
-			in = true
-		case in && otherHeading.MatchString(line):
-			in = false
-		case in && videoLink.MatchString(line):
-			return true
+		// A fenced line is never a heading, an item or a rendered link: command output is evidence too.
+		if fence.MatchString(line) {
+			fenced = !fenced
+			continue
+		}
+		if fenced {
+			continue
+		}
+		if m := proofHeading.FindStringSubmatch(line); m != nil {
+			section = strings.ToLower(m[1])
+			evidence = evidence || section == "evidence"
+			continue
+		}
+		if otherHeading.MatchString(line) {
+			section = ""
+			continue
+		}
+		video := videoLink.MatchString(line)
+		switch section {
+		case "evidence":
+			if topItem.MatchString(line) {
+				items++
+			}
+			evidenceVideo = evidenceVideo || video
+		case "demo":
+			demoVideo = demoVideo || video
 		}
 	}
-	return false
+	if evidence {
+		return items >= evidenceFloor && evidenceVideo
+	}
+	return demoVideo
 }
 
 // pushRule reads the open request of the current branch, if any. Every failure allows:
@@ -311,10 +344,10 @@ func pushRule(cwd string) string {
 	default:
 		return ""
 	}
-	if hasDemo(body) {
+	if hasProof(body) {
 		return ""
 	}
-	return fmt.Sprintf("blocked `git push` — this branch's open request has no `## Demo` section linking a video, and a push updates it.\n%s\nThen set it with `%s` and push again.", demoHowTo, cmd)
+	return fmt.Sprintf("blocked `git push` — a push updates this branch's open request, and %s\n%s\nThen set it with `%s` and push again.", proofMissing, proofHowTo, cmd)
 }
 
 // removalRule refuses to remove a change folder, or its proposal.md, that HEAD has never

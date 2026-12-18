@@ -52,7 +52,7 @@ see gates.mp4 later" --title x`,
 			t.Errorf("allowed %q", cmd)
 			continue
 		}
-		for _, want := range []string{"libretto proof record", "libretto proof host", "## Demo"} {
+		for _, want := range []string{"libretto proof record", "libretto proof host", "## Evidence", "four-item floor", "## Demo"} {
 			if !strings.Contains(msg, want) {
 				t.Errorf("%q: message lacks %q:\n%s", cmd, want, msg)
 			}
@@ -351,5 +351,219 @@ func TestGuardInstallRefusesInvalidSettings(t *testing.T) {
 				t.Errorf("the file changed: %q", got)
 			}
 		})
+	}
+}
+
+// evidenceBody is an `## Evidence` section of n top-level items, the first carrying a video.
+func evidenceBody(n int) string {
+	var b strings.Builder
+	b.WriteString("## Evidence\n\n")
+	for i := 0; i < n; i++ {
+		if i == 0 {
+			b.WriteString("- ![gates.gif](https://github.com/o/r/blob/libretto-proof/b/gates.gif?raw=true) the gates\n")
+			continue
+		}
+		b.WriteString("- criterion " + string(rune('A'+i)) + " shown\n")
+	}
+	b.WriteString("\n## What\n- a thing\n- another\n- a third\n- a fourth\n")
+	return b.String()
+}
+
+func wantFloorMessage(t *testing.T, cmd, msg string, extra ...string) {
+	t.Helper()
+	for _, want := range append([]string{"four-item floor", "## Evidence"}, extra...) {
+		if !strings.Contains(msg, want) {
+			t.Errorf("%q: message lacks %q:\n%s", cmd, want, msg)
+		}
+	}
+}
+
+func TestGuardBlocksRequestWithFewerThanFourEvidences(t *testing.T) {
+	dir := t.TempDir()
+	writeLand(t, dir, "body.md", evidenceBody(3))
+	for _, cmd := range []string{
+		`gh pr create --title x --body "` + evidenceBody(3) + `"`,
+		`gh pr create --title x --body "` + evidenceBody(1) + `"`,
+		`gh pr create --body-file body.md`,
+		`glab mr create --title x -d "` + evidenceBody(3) + `"`,
+	} {
+		code, msg := runGuard(t, dir, cmd)
+		if code != 2 {
+			t.Errorf("allowed %q", cmd)
+			continue
+		}
+		wantFloorMessage(t, cmd, msg, "libretto proof record", "libretto proof host")
+	}
+}
+
+func TestGuardAllowsRequestWithFourEvidences(t *testing.T) {
+	dir := t.TempDir()
+	writeLand(t, dir, "body.md", evidenceBody(4))
+	for _, cmd := range []string{
+		`gh pr create --title x --body "` + evidenceBody(4) + `"`,
+		`gh pr create --title x --body "` + evidenceBody(7) + `"`,
+		`gh pr create --body-file body.md`,
+		`glab mr create --title x -d "` + evidenceBody(4) + `"`,
+		// numbered items and `*` bullets count the same, and the video may be a loose line
+		"gh pr create --body \"## evidence\nhttps://example.com/v/run.webm\n1. one\n2. two\n* three\n10. four\"",
+	} {
+		if code, msg := runGuard(t, dir, cmd); code != 0 {
+			t.Errorf("blocked %q:\n%s", cmd, msg)
+		}
+	}
+}
+
+func TestGuardBlocksEvidenceWithoutVideo(t *testing.T) {
+	dir := t.TempDir()
+	for _, body := range []string{
+		"## Evidence\n- one\n- two\n- three\n- four\n",
+		// a video under the next section is not in the Evidence section
+		"## Evidence\n- one\n- two\n- three\n- four\n## Notes\n[a](https://x.io/a.mp4)\n",
+		"## Evidence\n- one gates.mp4 in prose\n- two\n- three\n- four\n",
+	} {
+		cmd := `gh pr create --title x --body "` + body + `"`
+		code, msg := runGuard(t, dir, cmd)
+		if code != 2 {
+			t.Errorf("allowed %q", cmd)
+			continue
+		}
+		wantFloorMessage(t, cmd, msg)
+	}
+}
+
+func TestGuardAppliesTheFloorOnEdit(t *testing.T) {
+	dir := t.TempDir()
+	cases := map[string]int{
+		`gh pr edit 12 --body "` + evidenceBody(3) + `"`:           2,
+		`glab mr update 3 --description "` + evidenceBody(2) + `"`: 2,
+		`gh pr edit 12 --body "` + evidenceBody(4) + `"`:           0,
+		`glab mr update 3 -d "` + evidenceBody(5) + `"`:            0,
+	}
+	for cmd, want := range cases {
+		code, msg := runGuard(t, dir, cmd)
+		if code != want {
+			t.Errorf("%q: exit %d, want %d\n%s", cmd, code, want, msg)
+			continue
+		}
+		if want == 2 {
+			wantFloorMessage(t, cmd, msg)
+		}
+	}
+}
+
+func TestGuardAppliesTheFloorOnPush(t *testing.T) {
+	ghJSON := func(body string) string {
+		b, _ := json.Marshal(map[string]string{"state": "OPEN", "body": body})
+		return string(b)
+	}
+	glabJSON := func(body string) string {
+		b, _ := json.Marshal(map[string]string{"state": "opened", "description": body})
+		return string(b)
+	}
+	cases := []struct {
+		name, origin, view string
+		want               int
+	}{
+		{"github three", "git@github.com:o/r.git", ghJSON(evidenceBody(3)), 2},
+		{"github four", "git@github.com:o/r.git", ghJSON(evidenceBody(4)), 0},
+		{"gitlab three", "git@gitlab.com:g/r.git", glabJSON(evidenceBody(3)), 2},
+		{"gitlab four", "git@gitlab.com:g/r.git", glabJSON(evidenceBody(4)), 0},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			dir := pushRepo(t, c.origin)
+			t.Setenv("FAKE_VIEW", c.view)
+			code, msg := runGuard(t, dir, "git push")
+			if code != c.want {
+				t.Fatalf("exit %d, want %d\n%s", code, c.want, msg)
+			}
+			if c.want == 2 {
+				wantFloorMessage(t, "git push", msg)
+			}
+		})
+	}
+}
+
+func TestGuardLetsEvidenceDecideOverDemo(t *testing.T) {
+	dir := t.TempDir()
+	for _, body := range []string{
+		demoBody + "\n" + evidenceBody(3),
+		evidenceBody(3) + "\n" + demoBody,
+		// four items and a Demo video: the Evidence section still needs its own
+		demoBody + "\n## Evidence\n- one\n- two\n- three\n- four\n",
+	} {
+		cmd := `gh pr create --title x --body "` + body + `"`
+		if code, _ := runGuard(t, dir, cmd); code != 2 {
+			t.Errorf("allowed %q", cmd)
+		}
+	}
+	if code, msg := runGuard(t, dir, `gh pr create --title x --body "`+demoBody+"\n"+evidenceBody(4)+`"`); code != 0 {
+		t.Errorf("blocked four evidences beside a Demo:\n%s", msg)
+	}
+}
+
+func TestGuardKeepsTheDemoRule(t *testing.T) {
+	dir := t.TempDir()
+	for _, cmd := range []string{
+		`gh pr create --title x --body "` + demoBody + `"`,
+		`gh pr edit 12 --body "## Demo
+[gates.mp4](/uploads/abc/gates.mp4)"`,
+		`gh pr create --body "## 🎬 Demo
+https://example.com/v/run.webm"`,
+	} {
+		if code, msg := runGuard(t, dir, cmd); code != 0 {
+			t.Errorf("blocked %q:\n%s", cmd, msg)
+		}
+	}
+}
+
+func TestGuardReadsTheEvidenceHeading(t *testing.T) {
+	dir := t.TempDir()
+	items := "\n- ![g](https://x.io/g.gif)\n- two\n- three\n- four\n"
+	cases := map[string]int{
+		"## 📸 Evidence" + items:     0,
+		"## ✅✅ Evidence:" + items:   0,
+		"## EVIDENCE" + items:       0,
+		"### Evidence" + items:      2,
+		"## Evidenceless" + items:   2,
+		"## Proof Evidence" + items: 2,
+		"##Evidence" + items:        2,
+	}
+	for body, want := range cases {
+		cmd := `gh pr create --title x --body "` + body + `"`
+		if code, msg := runGuard(t, dir, cmd); code != want {
+			t.Errorf("%q: exit %d, want %d\n%s", body, code, want, msg)
+		}
+	}
+	// `### Evidence` is a subsection: it does not end the section above it.
+	nested := "## Evidence\n- ![g](https://x.io/g.gif)\n- two\n### Evidence\n- three\n- four\n"
+	if code, msg := runGuard(t, dir, `gh pr create --body "`+nested+`"`); code != 0 {
+		t.Errorf("a level-3 heading ended the section:\n%s", msg)
+	}
+}
+
+func TestGuardCountsOnlyTopLevelItems(t *testing.T) {
+	dir := t.TempDir()
+	for body, want := range map[string]int{
+		"## Evidence\n- ![g](https://x.io/g.gif)\n  - nested\n  - nested\n    1. deeper\n- two\n":         2,
+		"## Evidence\n- ![g](https://x.io/g.gif)\nloose line\n-not an item\n1.no space\n- two\n- three\n": 2,
+		"## Evidence\n- ![g](https://x.io/g.gif)\n\t- tabbed\n - one space\n- two\n- three\n":             2,
+		"## Evidence\n- ![g](https://x.io/g.gif)\n  continued\n- two\n- three\n- four\n  - nested\n":      0,
+	} {
+		cmd := `gh pr create --title x --body "` + body + `"`
+		if code, msg := runGuard(t, dir, cmd); code != want {
+			t.Errorf("%q: exit %d, want %d\n%s", body, code, want, msg)
+		}
+	}
+}
+
+func TestGuardReadsAFenceAsPartOfTheSection(t *testing.T) {
+	fenced := "## Evidence\n- ![g](https://x.io/g.gif)\n- go vet output:\n  ```\n# github.com/o/r\n  ```\n- three\n- four\n"
+	if !hasProof(fenced) {
+		t.Error("a fenced # line ended the Evidence section")
+	}
+	short := "## Evidence\n- ![g](https://x.io/g.gif)\n- two\n- three\n```\n- fenced, not an item\n```\n"
+	if hasProof(short) {
+		t.Error("a fenced list line counted as an evidence")
 	}
 }

@@ -133,8 +133,8 @@ The reviewer in the seam reads specs, diffs and test output — never pixels —
 render nobody looked at here is a render nobody looks at anywhere. The palette that
 satisfied its spec at 1.4:1 contrast is why this line exists.
 
-**And record it, because the request will not go out without a video.** `forge.md` in
-`skills/record-work/` requires a functional video of the change working and a terminal
+**And record it, because the request will not go out without a video.**
+`skills/create-pull-request/` requires a functional video of the change working and a terminal
 video of its proofs and gates. Phase 6 makes them, while the app is still running. Use
 the project's own recording recipe — its run skill, `CLAUDE.md` or `AGENTS.md` says how
 to screen-record its app: CDP `Page.startScreencast` frames into ffmpeg for Electron or
