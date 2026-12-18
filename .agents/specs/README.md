@@ -975,6 +975,15 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format where it says a survivor is justified on that line. scripts/check-payload }
 - {**forge.md shall put the mutation run in the terminal video where the project declares one.** scripts/check-payload }
 - {**The work-reviewer shall re-run the mutation command on the touched files itself, and report as a finding a survivor neither killed nor justified on its box, or a score under the floor.** scripts/check-payload }
+- {**While `orca worktree current --json` answers `"ok": true`, build-and-check shall name `orca worktree create` as the native tool for `using-git-worktrees` Step 1a.** scripts/check-payload }
+- {**When build-and-check creates an Orca worktree, it shall pass `--parent-worktree active` and `--base-branch` set to the current branch.** scripts/check-payload }
+- {**If `orca worktree current` fails or answers `"ok": false`, then build-and-check shall leave `using-git-worktrees` to its own fallback.** scripts/check-payload }
+- {**If `orca worktree create` fails after `current` answered `"ok": true`, then build-and-check shall stop and report the error rather than fall back to `git worktree add`.** scripts/check-payload }
+- {**While the session is already in a linked worktree inside Orca, build-and-check shall still create the Orca child worktree, overriding `using-git-worktrees` Step 0's already-isolated exit but not its consent question.** scripts/check-payload }
+- {**build-and-check shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on Linux, else `orca`.** scripts/check-payload }
+- {**When the push and the request are both confirmed, forge.md shall remove every linked worktree, other than the current one, whose branch is not the base, has commits beyond it, all of them inside the pushed remote branch, and whose tree is clean.** scripts/check-payload }
+- {**Where Orca knows the worktree's path, forge.md shall remove it with `orca worktree rm`, and otherwise with `git worktree remove` followed by `git worktree prune`.** scripts/check-payload }
+- {**If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing `--force`.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 

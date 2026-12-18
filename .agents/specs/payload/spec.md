@@ -268,6 +268,15 @@ repository is a skill that works for nobody.
   records the terminal video with `Record:` and `Gates:`. Angle brackets are filled with
   what the change touched. A project with no `Playbook:` line keeps its commands in
   `AGENTS.md` (see `cli` for `libretto playbook`).
+- **Inside Orca, a worktree is Orca's, and a confirmed push takes it away**
+  (`route-worktrees-through-orca`, 2026-12-18). When `build-and-check` decides on a worktree
+  and `orca worktree current --json` answers `"ok": true`, it hands `using-git-worktrees`
+  Step 1a its native tool — `orca worktree create --parent-worktree active --base-branch
+  <change branch>` — so the worktree shows in Orca's sidebar; anywhere else the vendored
+  skill runs as written. After the push and the request are confirmed, `forge.md` removes
+  every linked worktree the push made safe — through `orca worktree rm` when Orca knows the
+  path, `git worktree remove` otherwise — keeping its branch and never forcing. Inside Orca
+  or in a plain terminal alike.
 
 - **Review findings are classified, and fixed in that order** (`review-classification`,
   2026-12-17). The `work-reviewer` opens every finding with `<severity> · <frequency> ·
@@ -1296,6 +1305,25 @@ finding, which is the sentence the `readme` capability was created to answer abo
   Refused in capability specs as well as deltas: none held one when it landed, and one
   that did is the same false green. If wrong: `proofs_of` grows an inline branch that skips
   backticked mentions, and this check goes.
+- **Orca is detected by asking it, never by an `ORCA_*` variable** (Pau, 2026-12-18): a
+  session in an Orca-managed repository carried none, measured. The executable is
+  `$ORCA_CLI_COMMAND`, else `orca-ide` on Linux, else `orca` — bare `orca` on Linux is the
+  GNOME screen reader. The resolution lives in `build-and-check` because a machine with only
+  Libretto has no `orca-cli` skill to point at.
+- **A failed `orca worktree create` stops; it never falls back to `git worktree add`**
+  (Pau, 2026-12-18, at the stop): the fallback makes the invisible worktree the Orca branch
+  exists to avoid. **Inside Orca, `using-git-worktrees` Step 0's already-isolated exit is
+  overridden, its consent question is not.**
+- **`review-project` keeps `git worktree` in one `mktemp -d`** (Pau, 2026-12-18: "Solo
+  build-and-check"): its worktrees live minutes. What would reopen it: wanting review trees
+  visible in Orca — its one-directory rule then has to give way, since Orca places the tree.
+- **Reviewers stay Claude Code subagents, not Orca workers** (2026-12-18, narrowed in
+  conversation). What would reopen it: wanting a different model to review.
+- **"Made safe by the push" is derived from git, never tracked in a file** (2026-12-18): a
+  linked worktree, not the current one, whose branch is not the base, has commits beyond
+  it, all inside the pushed remote branch, with a clean tree. A tracking file would sit in
+  the change folder the landing deletes before the push. Orca is asked about one path at a
+  time (`worktree show path:`), because its list is capped.
 
 ## Task breakdown
 
@@ -2317,6 +2345,39 @@ sentence, never that a session classifies every finding or follows the order.
 - **The work-reviewer shall re-run the mutation command on the touched files itself, and
   report as a finding a survivor neither killed nor justified on its box, or a score under
   the floor.**
+  Proof: scripts/check-payload
+
+**From `route-worktrees-through-orca`, 2026-12-18.** Wiring: each row pins a sentence,
+never a run; no row can show a worktree appearing in Orca's sidebar.
+
+- **While `orca worktree current --json` answers `"ok": true`, build-and-check shall name
+  `orca worktree create` as the native tool for `using-git-worktrees` Step 1a.**
+  Proof: scripts/check-payload
+- **When build-and-check creates an Orca worktree, it shall pass `--parent-worktree active`
+  and `--base-branch` set to the current branch.**
+  Proof: scripts/check-payload
+- **If `orca worktree current` fails or answers `"ok": false`, then build-and-check shall
+  leave `using-git-worktrees` to its own fallback.**
+  Proof: scripts/check-payload
+- **If `orca worktree create` fails after `current` answered `"ok": true`, then
+  build-and-check shall stop and report the error rather than fall back to `git worktree add`.**
+  Proof: scripts/check-payload
+- **While the session is already in a linked worktree inside Orca, build-and-check shall
+  still create the Orca child worktree, overriding `using-git-worktrees` Step 0's
+  already-isolated exit but not its consent question.**
+  Proof: scripts/check-payload
+- **build-and-check shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on
+  Linux, else `orca`.**
+  Proof: scripts/check-payload
+- **When the push and the request are both confirmed, forge.md shall remove every linked
+  worktree, other than the current one, whose branch is not the base, has commits beyond it,
+  all of them inside the pushed remote branch, and whose tree is clean.**
+  Proof: scripts/check-payload
+- **Where Orca knows the worktree's path, forge.md shall remove it with `orca worktree rm`,
+  and otherwise with `git worktree remove` followed by `git worktree prune`.**
+  Proof: scripts/check-payload
+- **If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing
+  `--force`.**
   Proof: scripts/check-payload
 
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is
