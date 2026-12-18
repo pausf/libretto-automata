@@ -22,6 +22,11 @@ a `${1}`/`$(0)` spelling forced by Claude Code substituting `$1` in skill bodies
 Measured 2026-12-18: no other multi-line logic in a non-vendored skill. Vendored skills stay
 untouched (`THIRD-PARTY.md`). The Orca detection is two commands and stays prose.
 
+## Decision log
+
+### Session 2026-12-18
+- Q: (stop before code, after the cold read) ¿Cómo sigo con el cambio 1? → A: Corregir y construir (Recomendado) — closed as today's awk, three more fixtures, rewrite the rows that break, prune and the gone-branch report inside the script
+
 ## Outcomes
 
 - `find-work` runs `<skill-base>/scan` and reads its lines; no awk is typed in a session.
@@ -33,7 +38,11 @@ untouched (`THIRD-PARTY.md`). The Orca detection is two commands and stays prose
 ## Scope boundaries
 
 In: two executables, their self-tests, the prose that now calls them, two `check-payload`
-rows that run the self-tests and two that pin the calls.
+rows that run the self-tests and two that pin the calls. The existing rows that pin the
+moved text — find-work's `for f in proposal\.md tasks\.md plan\.md` and `^bash <<'SCAN'$`,
+forge.md's `worktree rm --worktree path:<path>` sentence — are retargeted at the scripts;
+the payload spec's "the scan runs through bash" decision and its cleanup passage are
+rewritten at landing.
 
 Out, named:
 
@@ -69,8 +78,9 @@ Out, named:
 
 - **find-work shall invoke `<skill-base>/scan` rather than carry the scan inline.**
   Proof: scripts/check-payload
-- **When run at a project root, `scan` shall print `open <file>:<n>` for each change with
-  `<n>` open boxes and `closed <file>:<n>` for each change whose boxes are all closed,
+- **When run at a project root, `scan` shall print `open <file>:<n>` for each change whose
+  checklist holds `<n>` open boxes, and `closed <file>:<n>` for each change whose checklist
+  holds `<n>` closed boxes — a change with both prints both, as the awk it replaces did —
   counting only boxes outside fences and, in `proposal.md`, only under `## Checklist`.**
   Proof: skills/find-work/scan --self-test
 - **If `.agents/changes` is absent or holds no checklist, then `scan` shall print nothing
@@ -81,7 +91,12 @@ Out, named:
   Proof: scripts/check-payload
 - **When run, `worktree-cleanup` shall remove each linked worktree, other than the current
   one, whose branch is not the base, has commits beyond it, all inside the given remote
-  ref, and whose tree is clean — and keep its branch.**
+  ref, and whose tree is clean — keep its branch, run one `git worktree prune`, and print
+  `removed <path>`; a worktree on the base, one with no commits beyond it, one not inside
+  the ref, and the current one are each left untouched.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **If a branch is gone after an Orca removal, then `worktree-cleanup` shall print
+  `branch-gone <branch>`, and it shall exit 0 unless a command fails.**
   Proof: skills/record-work/worktree-cleanup --self-test
 - **If a candidate's tree is dirty, then `worktree-cleanup` shall leave it and print
   `left <path>`.** Ceiling named: the self-test forces the git path; the Orca path
@@ -115,8 +130,11 @@ read bash.
 - `worktree-cleanup <base> <remote-ref>`: the loop proven by hand on 2026-12-18, wrapped in
   `set -euo pipefail`, printing `removed <path>` / `left <path>`; Orca resolved per
   build-and-check and asked per path. Self-test: a bare remote, a repo, a safe worktree, a
-  dirty one, an unpushed one, `ORCA_CLI_COMMAND=false` to force the git path; asserts which
-  went, which stayed, and that branches survive.
+  dirty one, an unpushed one, one on the base branch, one with no commits beyond the base,
+  and the script run from inside a candidate (the current one), with
+  `ORCA_CLI_COMMAND=false` to force the git path; asserts which went, which stayed, that
+  branches survive, and that `prune` ran. Prune and the `branch-gone` report live in the
+  script; forge.md reads its lines.
 - Prose: find-work's fenced heredoc and its two paragraphs on `${1}` and zsh become one
   invocation and one sentence on what the lines mean; forge.md's list stays as the
   definition, the "List them… for each…" paragraph becomes the invocation.
