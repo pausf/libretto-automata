@@ -2,7 +2,7 @@
 
 Tracker: none
 Targets: payload
-Durable decisions: the six in Prior decisions below
+Durable decisions: the seven in Prior decisions below
 
 ## The ask, verbatim
 
@@ -35,6 +35,8 @@ no `ORCA_*` in env, Orca running; outside a workspace the call answers
 ### Session 2026-12-18
 - Q: ¿Meto también review-project en Orca, o solo build-and-check? → A: Solo build-and-check (Recomendado)
 - Q: (stop before code, after the cold read) ¿Cómo sigo? → A: Corregir y construir (Recomendado) — a child worktree even inside one, consent still asked, a failed create stops without falling back to git, the manual check on the closing line
+- Q: (after box 1) cleanup → A: "cuano vas creando worktree y esta push ves borrandolo para que no se queden todos abierto sabes?"
+- Q: (same) only inside Orca? → A: "tanto cuando es Orca como no. O sea, cuando estoy fuera en un terminal directamente también tienes que hacer lo mismo."
 
 ## Outcomes
 
@@ -44,12 +46,16 @@ no `ORCA_*` in env, Orca running; outside a workspace the call answers
 - Anywhere else — Orca not installed, not running, or the repository not in an Orca
   workspace — `using-git-worktrees` runs exactly as today.
 - On Linux no command can start the GNOME Orca screen reader: bare `orca` is never run there.
+- After a confirmed push, every worktree whose work the push made safe is removed — with
+  `orca worktree rm` when Orca lists it, with `git worktree remove` otherwise — so they do not
+  pile up, in Orca or in a plain terminal. Its branch stays.
 
 ## Scope boundaries
 
 In: one section of `skills/build-and-check/SKILL.md` that names Orca as the native tool for
-`using-git-worktrees` Step 1a, with the detection and the create command; the
-`check-payload` wiring rows that pin it.
+`using-git-worktrees` Step 1a, with the detection and the create command; one section of
+`skills/record-work/forge.md` that removes the worktrees a confirmed push made safe; the
+`check-payload` wiring rows that pin both.
 
 Out, named:
 
@@ -57,8 +63,9 @@ Out, named:
   `mktemp -d` (decision log, 2026-12-18).
 - reviewers or lenses as Orca workers — narrowed out in conversation; a separate change if
   a different model should review.
-- removing the Orca worktree afterwards — `build-and-check` does not remove its git
-  worktrees today either; Orca's own cleanup rules cover it.
+- removing a worktree on the no-push path — its work exists nowhere else.
+- deleting the worktree's branch — kept, as forge.md keeps the feature branch.
+- `--force` on any removal — an uncommitted change is reported, never discarded.
 - `--agent` on the create: the current session works there, nothing new is launched.
 - any edit to `skills/using-git-worktrees/`.
 
@@ -85,9 +92,12 @@ Out, named:
   question is not — Pau, 2026-12-18, at the stop.
 - Detection is `orca worktree current --json` answering `"ok": true`, never an `ORCA_*`
   variable: measured 2026-12-18, a session in Orca's reach carried none.
-- ponytail: no cleanup of the Orca worktree; ceiling — worktrees pile up in Orca if its
-  cleanup rules are off; upgrade path is an `orca worktree rm --worktree id:<id>` step at
-  the end of the task.
+- Worktrees are removed after a confirmed push, in Orca and outside it — Pau, 2026-12-18
+  (decision log). Replaces the earlier "no cleanup" shortcut.
+- "Made safe by the push" is derived from git, never tracked in a file: a linked worktree,
+  not the current one, whose branch is not the base, has commits beyond it, all of them
+  inside the pushed remote branch, and whose tree is clean. A tracking file would be
+  deleted by the landing commit before the push it is needed for.
 
 ## Task breakdown
 
@@ -116,6 +126,16 @@ Out, named:
 - **build-and-check shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on
   Linux, else `orca`.**
   Proof: scripts/check-payload
+- **When the push and the request are both confirmed, forge.md shall remove every linked
+  worktree, other than the current one, whose branch is not the base, has commits beyond it,
+  all of them inside the pushed remote branch, and whose tree is clean.**
+  Proof: scripts/check-payload
+- **Where Orca lists the worktree, forge.md shall remove it with `orca worktree rm`, and
+  otherwise with `git worktree remove` followed by `git worktree prune`.**
+  Proof: scripts/check-payload
+- **If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing
+  `--force`.**
+  Proof: scripts/check-payload
 
 ## Approach
 
@@ -125,6 +145,19 @@ One new subsection under `build-and-check`'s "Isolate only when isolation is che
 the agent has decided a worktree is worth it, it checks whether the repository is in an
 Orca workspace and, if so, hands `using-git-worktrees` Step 1a its native tool — the exact
 `orca worktree create` line. Prose only; six `check_wiring` rows pin it.
+
+### Cleanup after the push
+
+A section in `skills/record-work/forge.md`, after "Then return to the base branch,
+current" and on the same yes-only path. It lists `git worktree list --porcelain` and keeps
+only the worktrees the push made safe (Prior decisions gives the five conditions, each one
+git command: `--show-toplevel` for the current one, `rev-list --count <base>..<branch>`,
+`merge-base --is-ancestor <branch> <remote>/<pushed>`, `status --porcelain`). For each: if
+`<orca> worktree list --json` carries its path, `<orca> worktree rm --worktree path:<path>`;
+otherwise `git worktree remove <path>`, then one `git worktree prune`. The executable
+resolution is build-and-check's, named by reference. Never `--force`; a dirty one is
+reported. `worktree rm` stops a session inside the workspace it removes, which is why the
+current worktree is excluded.
 
 ### Technical context
 
@@ -185,3 +218,4 @@ detection step starts a screen reader talking on a Linux desktop.
 
 - [x] the Orca subsection in `build-and-check` and its six `check_wiring` rows, each row forced red before the prose exists, plus the `create --help` / `current --json` flags and the result's path field checked by hand and named on the closing line · Closes: build-and-check shall name `orca worktree create` as the native tool · it shall pass `--parent-worktree active` and `--base-branch` set to the current branch · it shall leave `using-git-worktrees` to its own fallback when `current` is not ok · it shall stop when `create` fails · it shall override Step 0's already-isolated exit but not its consent · it shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on Linux, else `orca`
   Evidence: six rows red before the prose (check-payload exit 1, all six FAIL), green after (exit 0); gofmt, vet, go test, spec-drift --self-test, --anchors all exit 0; flags `--name`, `--parent-worktree active`, `--base-branch`, `--activate`, `--json` and `worktree current --json` confirmed in `orca worktree create --help` / `current --help` 2026-12-18; the create result's path field not exercised — a real create would add a worktree to Pau's Orca, so the prose says to read the path from the result and names no field · Mutation: not run — prose and check-payload rows, no Go
+- [ ] the cleanup section in `record-work/forge.md` and its three `check_wiring` rows, each forced red before the prose exists · waits on box 1 · Closes: forge.md shall remove every linked worktree the push made safe · it shall use `orca worktree rm` where Orca lists it, else `git worktree remove` and `prune` · it shall report a dirty one and never pass `--force`
