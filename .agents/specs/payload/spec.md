@@ -273,10 +273,14 @@ repository is a skill that works for nobody.
   and `orca worktree current --json` answers `"ok": true`, it hands `using-git-worktrees`
   Step 1a its native tool — `orca worktree create --parent-worktree active --base-branch
   <change branch>` — so the worktree shows in Orca's sidebar; anywhere else the vendored
-  skill runs as written. After the push and the request are confirmed, `forge.md` removes
-  every linked worktree the push made safe — through `orca worktree rm` when Orca knows the
-  path, `git worktree remove` otherwise — keeping its branch and never forcing. Inside Orca
-  or in a plain terminal alike.
+  skill runs as written. After the push and the request are confirmed, `forge.md` runs
+  `worktree-cleanup`, which removes every linked worktree the push made safe — through
+  `orca worktree rm` when Orca knows the path, `git worktree remove` otherwise — keeping its
+  branch and never forcing. Inside Orca or in a plain terminal alike.
+- **Logic an agent would re-type ships as a tool beside its skill**
+  (`ship-skill-scripts-as-tools`, 2026-12-18). `find-work` runs `<skill-base>/scan` for the
+  changes in flight and `record-work` ships `worktree-cleanup`; each carries a `--self-test`
+  that builds its own fixtures, and `check-payload` runs both.
 
 - **Review findings are classified, and fixed in that order** (`review-classification`,
   2026-12-17). The `work-reviewer` opens every finding with `<severity> · <frequency> ·
@@ -1253,8 +1257,15 @@ finding, which is the sentence the `readme` capability was created to answer abo
   with the words of the invocation's arguments, so `find-work`'s awk read `want="a"` under
   `/libretto-attacca Add a …` — the scan was broken exactly when the flow was given a task.
   `${1}` and `$(0)` mean the same and are left alone; `check-payload` refuses the bare form.
-  The scan also runs through `bash`, since zsh aborts on an unmatched glob. Lost: escaping
-  case by case (the next skill to embed shell would not know to).
+  The scan, once inline, is now `find-work/scan`, a bash file the host executes and never
+  substitutes into (`ship-skill-scripts-as-tools`, 2026-12-18). Lost: escaping case by case
+  (the next skill to embed shell would not know to).
+- **Scripts, not prose, for logic an agent re-types** — Pau, 2026-12-18 («haz las 3»),
+  retired from `ship-skill-scripts-as-tools`. A file the agent executes reads `$1` normally;
+  the `${1}`/`$(0)` spelling was only ever for a skill body. Lost: a reader sees the logic
+  only by opening the tool.
+- **A skill tool's self-test runs inside `check-payload`, not as a seventh gate** — "six" is
+  written in ten places. Two explicit rows until a third tool earns a loop.
 - **A decided bump rides `gh pr create --label`.** Retired from
   `gate-recurring-defect-classes`, decided 2026-10-23: three requests opened unlabelled with
   the bump already authorised failed the label check's `opened` run and mailed the user a red
@@ -2373,11 +2384,41 @@ never a run; no row can show a worktree appearing in Orca's sidebar.
   worktree, other than the current one, whose branch is not the base, has commits beyond it,
   all of them inside the pushed remote branch, and whose tree is clean.**
   Proof: scripts/check-payload
-- **Where Orca knows the worktree's path, forge.md shall remove it with `orca worktree rm`,
-  and otherwise with `git worktree remove` followed by `git worktree prune`.**
-  Proof: scripts/check-payload
 - **If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing
   `--force`.**
+  Proof: scripts/check-payload
+
+**From `ship-skill-scripts-as-tools`, 2026-12-18.** The Orca path is proved against a fake
+Orca in the self-test, never a live one.
+
+- **find-work shall invoke `<skill-base>/scan` rather than carry the scan inline.**
+  Proof: scripts/check-payload
+- **When run at a project root, `scan` shall print `open <file>:<n>` for each change whose
+  checklist holds `<n>` open boxes, and `closed <file>:<n>` for each change whose checklist
+  holds `<n>` closed boxes, counting only boxes outside fences and, in `proposal.md`, only
+  under `## Checklist`.**
+  Proof: skills/find-work/scan --self-test
+- **If `.agents/changes` is absent or holds no checklist, then `scan` shall print nothing
+  and exit 0.**
+  Proof: skills/find-work/scan --self-test
+- **forge.md shall invoke `<skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>`
+  rather than carry the cleanup inline.**
+  Proof: scripts/check-payload
+- **When run, `worktree-cleanup` shall remove each linked worktree, other than the current
+  one, whose branch is not the base, has commits beyond it, all inside the given remote
+  ref, and whose tree is clean — keep its branch, run one `git worktree prune`, and print
+  `removed <path>`; every other worktree is left untouched.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **Where Orca knows a candidate's path, `worktree-cleanup` shall remove it with
+  `orca worktree rm`, and print `branch-gone <branch>` when the removal took the branch.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **If the base does not resolve, or a command fails, then `worktree-cleanup` shall exit
+  non-zero.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **If a candidate's tree is dirty, then `worktree-cleanup` shall leave it and print
+  `left <path>`.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **check-payload shall run both self-tests and fail when either fails.**
   Proof: scripts/check-payload
 
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is
