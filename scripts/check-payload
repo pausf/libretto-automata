@@ -462,7 +462,10 @@ check_wiring skills/build-and-check/SKILL.md 'If `create` fails, stop and report
 check_wiring skills/build-and-check/SKILL.md 'Step 0.s .already in a linked worktree. exit does not apply here; its consent question does' 'build-and-check overrides Step 0 exit but keeps consent'
 check_wiring skills/build-and-check/SKILL.md '`\$ORCA_CLI_COMMAND` when set, else `orca-ide` on Linux, else `orca`' 'build-and-check resolves the Orca executable safely on Linux'
 check_wiring skills/record-work/forge.md 'remove every linked worktree the push made safe' 'forge.md removes the worktrees a confirmed push made safe'
-check_wiring skills/record-work/forge.md 'worktree rm --worktree path:<path>`; otherwise `git worktree remove <path>`' 'forge.md removes through Orca when Orca lists it, else through git'
+check_wiring skills/record-work/worktree-cleanup 'worktree rm --worktree "path:\$path"' 'worktree-cleanup removes through Orca when Orca knows the path'
+check_wiring skills/record-work/worktree-cleanup 'git worktree remove "\$path"' 'worktree-cleanup removes through git otherwise'
+check_wiring skills/record-work/forge.md '^<skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>$' 'forge.md runs the shipped cleanup tool'
+if skills/record-work/worktree-cleanup --self-test >/dev/null 2>&1; then ok 'worktree-cleanup --self-test passes'; else fail 'worktree-cleanup --self-test fails — run it to see which case'; fi
 check_wiring skills/record-work/forge.md 'A dirty worktree is reported and left. Never `--force`' 'forge.md never forces a removal'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
