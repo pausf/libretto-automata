@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# scan — the changes in flight, from the project root.
+#
+#   scan              open <file>:<n>   for each change whose checklist has n open boxes
+#                     closed <file>:<n> for each change whose checklist has n closed boxes
+#   scan --self-test
+#
+# A box is ^\s*[-*]\s+\[( |x|X)\] outside a fence. In proposal.md only the boxes under
+# `## Checklist` count; tasks.md and plan.md, the two older layouts, count every box. The
+# checklist is proposal.md when its Checklist holds a box, else tasks.md, else plan.md.
+set -uo pipefail
+shopt -s nullglob
+
+count() {  # $1: ' ' for open boxes, 'xX' for closed ones; prints "<file>:<n>" per change
+  local d f
+  for d in .agents/changes/*/; do
+    for f in proposal.md tasks.md plan.md; do
+      [ -f "$d$f" ] || continue
+      awk -v doc="$([ $f = proposal.md ] && echo 1)" -v want="$1" '
+        /^[[:space:]]*```/ { fenced = !fenced; next }
+        fenced { next }
+        doc && /^##[[:space:]]/ { listed = ($0 ~ /^##[[:space:]]+Checklist[[:space:]]*$/); next }
+        doc && !listed { next }
+        /^[[:space:]]*[-*][[:space:]]+\[( |x|X)\]/ { all++; if (index(want, substr($0, index($0, "[") + 1, 1))) n++ }
+        END { if (n) print FILENAME ":" n; exit !all }' "$d$f" && break
+      [ $f = proposal.md ] || break
+    done
+  done
+}
+
+scan() {
+  count ' ' | sed 's/^/open /'
+  count xX | sed 's/^/closed /'
+}
+
+self_test() {
+  local root fails=0 got want
+  root=$(mktemp -d) || return 1
+  trap 'rm -rf "$root"' RETURN
+  check() {  # $1 name, $2 expected output
+    got=$(cd "$root" && scan)
+    if [ "$got" = "$2" ]; then echo "ok    $1"
+    else echo "FAIL  $1"; printf '  want:\n%s\n  got:\n%s\n' "$2" "$got"; fails=$((fails + 1)); fi
+  }
+
+  check 'no .agents/changes prints nothing' ''
+  mkdir -p "$root/.agents/changes"
+  check 'an empty changes directory prints nothing' ''
+
+  mk() { mkdir -p "$root/.agents/changes/$1"; printf '%s\n' "${@:3}" > "$root/.agents/changes/$1/$2"; }
+  mk a-mixed proposal.md '# a' '## Task breakdown' '- [ ] not a task, outside the checklist' \
+    '## Checklist' '- [x] one' '- [ ] two' '  * [ ] three' '## After' '- [ ] not counted'
+  mk b-done proposal.md '# b' '## Checklist' '- [x] one' '- [X] two'
+  mk c-fenced proposal.md '# c' '## Checklist' '```' '- [ ] only in a fence' '```'
+  mk d-queued proposal.md '# d' 'Queued: 2026-12-18' '- [ ] a box with no Checklist heading'
+  mk e-legacy proposal.md '# e' 'no checklist here'
+  mk e-legacy tasks.md '- [ ] old layout' '- [x] done'
+  mk f-older proposal.md '# f'
+  mk f-older plan.md '- [ ] older layout'
+
+  want='open .agents/changes/a-mixed/proposal.md:2
+open .agents/changes/e-legacy/tasks.md:1
+open .agents/changes/f-older/plan.md:1
+closed .agents/changes/a-mixed/proposal.md:1
+closed .agents/changes/b-done/proposal.md:2
+closed .agents/changes/e-legacy/tasks.md:1'
+  check 'open and closed per change, fences and other sections ignored, old layouts read' "$want"
+
+  [ "$fails" -eq 0 ] && echo 'scan: self-test passed'
+  return "$fails"
+}
+
+case "${1:-}" in
+  --self-test) self_test; exit $? ;;
+  '') scan ;;
+  *) echo "usage: scan [--self-test]" >&2; exit 2 ;;
+esac
