@@ -255,8 +255,9 @@ repository is a skill that works for nobody.
   2026-12-17). `retro` lands a test, lint rule, hook or CLI refusal for it and appends a
   `Check: <path> [<test>]` line under the entry; `record-work` spends the change's own
   lessons before landing; `libretto lessons --check` reports a prose-only resolution as
-  debt. `forge.md` names `libretto guard install` as the enforcement of the Demo rule and
-  says `proof host` deletes what it hosted, so videos are recorded outside the repository.
+  debt. `create-pull-request` names `libretto guard install` as the enforcement of the
+  evidence rule and says `proof host` deletes what it hosted, so videos are recorded outside
+  the repository.
   `build-and-check` commits the change folder before anything else touches it and keeps
   `.agents/user-map.md` true; `write-spec` reads the map for a change a user can see.
 
@@ -264,8 +265,8 @@ repository is a skill that works for nobody.
   `skills/build-and-check/playbooks/` ships `go`, `typescript-pnpm`, `rust` and `python`,
   seven keys each — test, lint, typecheck, the gates in order, mutation, its floor, the
   recording recipe. `build-and-check` reads them from the playbook `AGENTS.md` names,
-  overridden key by key; `review-work` hands the reviewer the same commands; `forge.md`
-  records the terminal video with `Record:` and `Gates:`. Angle brackets are filled with
+  overridden key by key; `review-work` hands the reviewer the same commands;
+  `create-pull-request` records the terminal video with `Record:` and `Gates:`. Angle brackets are filled with
   what the change touched. A project with no `Playbook:` line keeps its commands in
   `AGENTS.md` (see `cli` for `libretto playbook`).
 - **Inside Orca, a worktree is Orca's, and a confirmed push takes it away**
@@ -304,22 +305,36 @@ repository is a skill that works for nobody.
   the touched files only; every survivor is killed by a better test or justified in one line
   on the closing line of the box that ran it; a score under the floor leaves the box open.
   Docs, config, prose and the trivial lane skip it; a project with no command says so and is
-  offered one. `forge.md` puts the run in the terminal video; the `work-reviewer` re-runs it
+  offered one. `create-pull-request` puts the run in the terminal video; the `work-reviewer` re-runs it
   and reports an unhandled survivor or a score under the floor. **The closing line has one
   shown format** (`box-closing-line`, 2026-12-17): `write-tasks` shows a closed box with an
   indented `Evidence:` line under it carrying `Mutation:` — the score as `<pct>%
   (<killed>/<killed+survived>, floor <n>)` and each survivor's justification, `no survivor`,
   or `not run — <why>` — and `build-and-check` points at that example.
 
-- **No request leaves phase 8 without a proof video** (`add-proof-video`, 2026-12-17).
-  `record-work`'s `forge.md` holds the rule: a functional video of the change doing what
+- **No request goes out without a proof video** (`add-proof-video`, 2026-12-17).
+  `create-pull-request` holds the rule: a functional video of the change doing what
   its criteria say whenever it has user-visible behaviour, and a terminal video of its
-  proofs and gates always; the description opens with a `## Demo` section, one line per
-  video naming the criterion it shows. No video, no request — opened or updated — and
+  proofs and gates always. No video, no request — opened or updated — and
   under `/libretto-attacca` it is the same stop as a failing gate. `build-and-check`
   records them with the project's own recipe, adding one where the project has none;
-  `present-work` names them as evidence. `libretto proof record` and `proof host` make
-  it two commands (see `cli`).
+  outside a Libretto change `create-pull-request` records the gates video itself with
+  `Record:`, and stops naming a required functional video it cannot record.
+  `libretto proof record` and `proof host` make it two commands (see `cli`).
+
+- **Requests are written by a Libretto skill of their own** (`add-create-pull-request`,
+  2026-12-18). `create-pull-request` opens or updates the pull request (GitHub) or merge
+  request (GitLab) for the current branch: phase 8's `forge.md` invokes it on the push's
+  yes path, and `/libretto-pr` runs it on any branch, including one Libretto did not build,
+  asking before it pushes unpushed commits. Every description opens with `## Evidence` — at
+  least four top-level list items of any kind, the required videos among them, each naming
+  what it proves — then Why, What changes, What the invocation answered (attacca only), How
+  it was verified, Complexity, Deploy steps (only when something is done by hand), Rollback.
+  A repository's own request template supplies the sections where it has one; Evidence
+  still comes first with its floor, and a model or harness is named only where the template
+  asks. An existing request is updated in place before the push, never duplicated, and read
+  back from the forge. `present-work` names at least four evidences, each with what it
+  shows. `libretto guard` refuses a description under the floor (see `cli`).
 
 ## Scope boundaries
 
@@ -763,7 +778,9 @@ finding, which is the sentence the `readme` capability was created to answer abo
 
 - **No request without a proof video** (Pau, 2026-12-17). A request opened or updated by
   the flow carries a functional video when the change has user-visible behaviour, and a
-  terminal video of its proofs and gates always. Missing → the request is not opened or
+  terminal video of its proofs and gates always, listed under `## Evidence` among at least
+  four evidences (`add-create-pull-request`, 2026-12-18; the `## Demo` section it replaces
+  held one line per video). Missing → the request is not opened or
   updated, and the agent names what is missing. Reopens if a project's forge cannot hold
   media at all; then the evidence goes as a linked artifact, never silently omitted.
 - **The recorder is `vhs`, driven by a generated tape** (2026-12-17, assumed). Measured:
@@ -780,7 +797,7 @@ finding, which is the sentence the `readme` capability was created to answer abo
 
 **From `add-proof-video`, 2026-12-17 — the assumed answers, each with what changes if wrong:**
 
-- Q: where does the rule live — record-work's SKILL.md, a new sibling, or forge.md? → A: forge.md, which already owns "the request and its description"; one pointer line in SKILL.md's push section (assumed — if wrong, it moves to a `proof.md` sibling with its own "When …, read" line)
+- Q: where does the rule live — record-work's SKILL.md, a new sibling, or forge.md? → A: `create-pull-request`, which owns the request and its description (`add-create-pull-request`, 2026-12-18, moved it out of forge.md, where it first lived); one pointer line in record-work's SKILL.md push section
 - Q: recorder — vhs, asciinema+agg, or ffmpeg on raw frames? → A: vhs, generating a tape on the fly; brew-installable, writes mp4 and gif in one run, measured working here (vhs 2.0.1) (assumed — ffmpeg here has no drawtext, so rendering text without a terminal emulator is not an option)
 - Q: does `proof record` fail when the recorded command fails? → A: yes, exit non-zero naming the code, files kept — a red video is still evidence, but never of "works" (assumed)
 - Q: for a CLI change, is the functional video the terminal one? → A: no — the functional video records the feature's own commands doing what the criteria say; the gates video is a second recording. Only a change with no runnable surface (docs, prose, a skill) has the gates video alone (assumed — from the cold review's finding 1)
@@ -789,6 +806,39 @@ finding, which is the sentence the `readme` capability was created to answer abo
 - Q: how is "the proofs and the gates" one recording when `proof record` takes one command? → A: one `bash -c '<gate> && <gate> && …'` — or the project's own gate script — so the video shows each in order and stops at the first red (assumed)
 - Q: is Atril in scope? → A: not in this repository. Atril bundles a copy of this payload (`mr-cockpit/resources/libretto`); syncing that copy is Atril's own change, reported in the hand-off (assumed)
 - Q: where on the orphan branch do files go? → A: `<current-branch>/<basename>`, overwritten on re-host (assumed — a hash-named path would grow the branch on every re-run)
+
+**From `add-create-pull-request`, 2026-12-18:**
+
+- **Evidence: at least four, of any kind, each naming what it proves** — Pau, 2026-12-18:
+  «Cualquier tipo, cada una con su criterio». The video table still decides which videos are
+  required (functional when behaviour is visible, terminal always); they count among the four.
+  The floor is the ask itself: «lo importante cuando se escribe la MR o PR son las evidencia,
+  minimo 4».
+- **Authorship only where the repository's template asks** — Pau, 2026-12-18: «Solo si la
+  plantilla del repo la pide».
+- **Our own skill for requests** — Pau, 2026-12-18, on `branch-pr` (gentle-ai's) and
+  `gitlab-mr-description` (brief descriptions, fires on its own after a GitLab push):
+  «hagamos las nuestras»; one change with the evidence rules — «Un solo cambio». The name is
+  Pau's own suggestion: skill `create-pull-request`, command `/libretto-pr`. Disabling the two
+  foreign skills on a machine is the user's call, not Libretto's.
+- **Evidence opens the description, template or not**; a template's own evidence section
+  is renamed `## Evidence` and moved to the top, so the guard reads it; the template's other
+  headings stand as written.
+- **Template and Libretto sections merge**: where the template has a section, its heading and
+  prompt stand; Libretto's sections it lacks are added in Libretto's order.
+- **`## Evidence` is the heading; `## Demo` keeps its old one-video rule**, so a request
+  opened before 2026-12-18 keeps passing; writing the new heading is what opts into the floor.
+- **An evidence is a top-level list item**, so a gif and its mp4 are one video, not two.
+- **The reference template is a shape, not a text to copy** — Pau, 2026-12-18: «mas o menos
+  asi no te lo copies pero algo asi».
+- **Outside a Libretto change, create-pull-request records the gates video itself** with
+  the project's `Record:` command, and stops naming what is missing when a functional video
+  is required and it cannot record one.
+- **The alternatives that lost**: keeping the rules in forge.md (reachable only from phase 8,
+  and requests are written this way on any branch); using `branch-pr` or
+  `gitlab-mr-description` (the first is excluded by CLAUDE.md, the second writes brief
+  descriptions); keeping `## Demo` as the name (it reads as videos only); counting every link
+  in the section (a gif and its mp4 would count twice).
 
 - **The finished-and-not-landed signal is the difference between the two scans phase 1
   already runs, never a third command.** A third scan is a third thing to keep in step
@@ -2238,15 +2288,12 @@ repeated trial run is the behavioural check, and it is not a gate.
 the same ceiling the bump rows carry. The behavioural check is the trial run after landing.
 
 - **When the flow is about to open a request or push to a branch with an open request,
-  record-work's forge.md shall require a proof video first, and shall say that without
+  create-pull-request shall require a proof video first, and shall say that without
   one the request is neither opened nor updated.**
   Proof: scripts/check-payload
-- **forge.md shall name the two kinds in priority order — the functional video whenever
+- **create-pull-request shall name the two kinds in priority order — the functional video whenever
   the change has user-visible behaviour, and the terminal video of the proofs and gates
   always.**
-  Proof: scripts/check-payload
-- **forge.md shall require a `## Demo` section at the top of the description, one line per
-  video naming the criterion it shows.**
   Proof: scripts/check-payload
 - **record-work's SKILL.md shall point at the proof video before the push question.**
   Proof: scripts/check-payload
@@ -2266,9 +2313,9 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
 - **record-work shall ask whether the change's ledger entries need a check before the
   landing.**
   Proof: scripts/check-payload
-- **forge.md shall name `libretto guard install` as the enforcement of the Demo rule.**
+- **create-pull-request shall name `libretto guard install` as the enforcement of the evidence rule.**
   Proof: scripts/check-payload
-- **forge.md shall say that `proof host` deletes the files it hosted and that videos are
+- **create-pull-request shall say that `proof host` deletes the files it hosted and that videos are
   recorded outside the repository.**
   Proof: scripts/check-payload
 - **build-and-check shall commit the change folder before anything else touches it.**
@@ -2287,7 +2334,7 @@ shipped playbooks' criteria are `cli`'s.
   Proof: scripts/check-payload
 - **review-work shall hand the reviewer the merged commands.**
   Proof: scripts/check-payload
-- **forge.md shall record the terminal video with the playbook's `Record:` and `Gates:`.**
+- **create-pull-request shall record the terminal video with the playbook's `Record:` and `Gates:`.**
   Proof: scripts/check-payload
 
 **From `review-classification`, 2026-12-17.** Proved as wiring only: each row pins a
@@ -2350,8 +2397,8 @@ sentence, never that a session classifies every finding or follows the order.
 - The `build-and-check` skill **shall** point at `write-tasks` for the closing line's format
   where it says a survivor is justified on that line.
   Proof: scripts/check-payload
-- **forge.md shall put the mutation run in the terminal video where the project declares
-  one.**
+- **create-pull-request shall put the mutation run in the terminal video where the project
+  declares one.**
   Proof: scripts/check-payload
 - **The work-reviewer shall re-run the mutation command on the touched files itself, and
   report as a finding a survivor neither killed nor justified on its box, or a score under
@@ -2419,6 +2466,58 @@ Orca in the self-test, never a live one.
   `left <path>`.**
   Proof: skills/record-work/worktree-cleanup --self-test
 - **check-payload shall run both self-tests and fail when either fails.**
+  Proof: scripts/check-payload
+
+**From `add-create-pull-request`, 2026-12-18.** Wiring: each row pins a sentence in a skill
+or command, never that a session obeys it, and none checks that an evidence names what it
+proves — no reviewer reads the description, so that risk is accepted.
+
+- **create-pull-request shall derive the forge from `origin` — `github.com` → `gh`, `gitlab` →
+  `glab` — and stop with the install line when that CLI is missing or unauthenticated.**
+  Proof: scripts/check-payload
+- **create-pull-request shall require the description to open with `## Evidence` holding at least
+  four top-level list items, the videos the video table requires among them, each naming
+  what it proves.**
+  Proof: scripts/check-payload
+- **create-pull-request shall order the remaining sections Why, What changes, What the invocation
+  answered (under `/libretto-attacca` only), How it was verified, Complexity, Deploy steps,
+  Rollback, and write Deploy steps only when something is done by hand.**
+  Proof: scripts/check-payload
+- **create-pull-request shall require How it was verified to list the commands run with their real
+  result, and what was not checked.**
+  Proof: scripts/check-payload
+- **create-pull-request shall require Complexity as one line, `Level: low|medium|high · <reason>`,
+  from the repository's REVIEW.md when it defines the levels.**
+  Proof: scripts/check-payload
+- **create-pull-request shall require Rollback to be "Revert this request." alone, or the ordered
+  steps that undo state outside the code, read from the diff, saying what data is lost.**
+  Proof: scripts/check-payload
+- **Where the repository has a request template, create-pull-request shall keep the template's
+  headings, add Libretto's sections the template lacks, put `## Evidence` first under that
+  name, and keep the four-evidence floor.**
+  Proof: scripts/check-payload
+- **create-pull-request shall update an existing request's description before pushing to its
+  branch.**
+  Proof: scripts/check-payload
+- **Where the run is outside a Libretto change, create-pull-request shall record the gates
+  video with the project's `Record:` command, and stop naming the missing video when a
+  required functional video cannot be recorded.**
+  Proof: scripts/check-payload
+- **create-pull-request shall not name another skill as writing or shaping the description.**
+  Proof: scripts/check-payload
+- **create-pull-request shall name a model or harness only where the repository's template asks.**
+  Proof: scripts/check-payload
+- **When the branch already has an open request, create-pull-request shall update its description
+  rather than open another, and read the request back from the forge.**
+  Proof: scripts/check-payload
+- **forge.md shall invoke create-pull-request on the yes path rather than carry the request rules.**
+  Proof: scripts/check-payload
+- **`/libretto-pr` shall invoke create-pull-request.**
+  Proof: scripts/check-payload
+- **If the branch has commits its upstream lacks, or no upstream, then `/libretto-pr` shall ask
+  before pushing.**
+  Proof: scripts/check-payload
+- **present-work shall name at least four evidences, each with what it shows.**
   Proof: scripts/check-payload
 
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is
