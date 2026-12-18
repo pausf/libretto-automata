@@ -72,6 +72,13 @@ or the branch the request was opened against. Never hardcoded to `main`.
 **Only on the yes path.** No push means the work exists nowhere but this branch, and
 moving off it buys nothing.
 
+Why this is here at all: a session starts wherever the last one left the working
+directory, so a flow that ends on a merged feature branch hands the next phase 1 a stale
+base to read. That is not hypothetical — phase 1 of the run that added this reported a
+branch as work in flight when it had already been merged and tagged, because local `main`
+was seven commits behind. The reading was wrong, it was reported as fact, and the
+correction cost a round trip.
+
 ## Then remove the worktrees the push made safe
 
 Still on the yes path, from the base branch: remove every linked worktree the push made safe,
@@ -86,22 +93,16 @@ each one git command:
 - its tree is clean: `git -C <path> status --porcelain` prints nothing
 
 List them from `git worktree list --porcelain`. Then, for each, resolve the Orca executable
-the way `build-and-check` does — never bare `orca` on Linux — and if `<orca> worktree list --json`
-carries its path, run `<orca> worktree rm --worktree path:<path>`; otherwise `git worktree remove <path>`.
+the way `build-and-check` does — never bare `orca` on Linux — and ask Orca about that one path,
+never scan its list, which is capped: if `<orca> worktree show --worktree path:<path> --json`
+answers `"ok": true`, run `<orca> worktree rm --worktree path:<path>`; otherwise `git worktree remove <path>`.
 One `git worktree prune` after the git removals. The branch stays, for the same reason the
-feature branch does.
+feature branch does — and an older Orca host may follow its own branch policy, so after an
+Orca removal check `git branch --list <branch>` and report a branch that went.
 
 A dirty worktree is reported and left. Never `--force`: an uncommitted change in a worktree
 is work that exists nowhere else, and deleting it is not bookkeeping. The current worktree
 is never a candidate — `orca worktree rm` stops the session inside the workspace it removes.
-
-Why this is here at all: a session starts wherever the last one left the working
-directory, so a flow that ends on a merged feature branch hands the next phase 1 a stale
-base to read. That is not hypothetical — phase 1 of the run that added this reported a
-branch as work in flight when it had already been merged and tagged, because local `main`
-was seven commits behind. The reading was wrong, it was reported as fact, and the
-correction cost a round trip.
-
 ## Last of all, under `/libretto-attacca`: the bump
 
 **This is the only question an unattended run asks, and it is the last thing that

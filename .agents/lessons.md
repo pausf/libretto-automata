@@ -465,3 +465,11 @@ Recipe step 1 said "the four parts above" and listed three. Fixed: it names the 
 ## 2026-12-17 · landing-recipe · 6→7
 Class: nit · rare · sticks
 The local-only report's branch and commit list were unpinned. Fixed: one row each.
+
+## 2026-12-18 · route-worktrees-through-orca · 6→7
+Class: nit · always · sticks
+The cleanup section was inserted above return-to-base's closing paragraph, which then read as the cleanup's reason. Fixed: the section moved below it.
+
+## 2026-12-18 · route-worktrees-through-orca · 6→7
+Class: nit · always · sticks
+Box 2's commit reworded box 1's visibility sentence without any box naming it. Fixed: box 1's closing line records the reword and why.
