@@ -453,6 +453,14 @@ check_wiring agents/review-lens-reliability.md 'critical and high are .blocks.' 
 check_wiring skills/build-and-check/SKILL.md '`Playbook: <name>` line in its `AGENTS.md`' 'build-and-check reads the commands from the named playbook'
 check_wiring skills/review-work/SKILL.md 'the project.s commands' 'review-work hands the reviewer the merged commands'
 check_wiring skills/record-work/forge.md '`Record:` line' 'forge.md records the terminal video with the playbook Record: and Gates:'
+# route-worktrees-through-orca: inside Orca, a worktree build-and-check takes is an Orca one,
+# so it shows in Orca's sidebar; the vendored using-git-worktrees stays untouched.
+check_wiring skills/build-and-check/SKILL.md 'native tool for Step 1a is `<orca> worktree create`' 'build-and-check names Orca as the native worktree tool'
+check_wiring skills/build-and-check/SKILL.md '--parent-worktree active --base-branch "\$\(git branch --show-current\)"' 'build-and-check creates the Orca worktree as a child, from the change branch'
+check_wiring skills/build-and-check/SKILL.md 'anything else, and `using-git-worktrees` runs as written, its own fallback included' 'build-and-check leaves the fallback when Orca is absent'
+check_wiring skills/build-and-check/SKILL.md 'If `create` fails, stop and report its error. Never fall back to `git worktree add`' 'build-and-check stops when the Orca create fails'
+check_wiring skills/build-and-check/SKILL.md 'Step 0.s .already in a linked worktree. exit does not apply here; its consent question does' 'build-and-check overrides Step 0 exit but keeps consent'
+check_wiring skills/build-and-check/SKILL.md '`\$ORCA_CLI_COMMAND` when set, else `orca-ide` on Linux, else `orca`' 'build-and-check resolves the Orca executable safely on Linux'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.
 check_wiring skills/record-work/SKILL.md 'When .*, read .drift\.md. beside this file' 'record-work names drift.md with its condition'
