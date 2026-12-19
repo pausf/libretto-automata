@@ -102,8 +102,8 @@ name "has commits beyond it" as the only way in. Box 1 owns the rewording.
   worktree is left untouched.** Replaces the "When run, `worktree-cleanup` shall remove…"
   criterion.
   Proof: skills/record-work/worktree-cleanup --self-test
-- The prior decision "Made safe by the push is derived from git" gains the second
-  alternative in its list of conditions.
+Not a criterion: the prior decision "Made safe by the push is derived from git" gains the second
+alternative in its list of conditions.
 
 ## Approach
 
