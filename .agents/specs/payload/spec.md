@@ -275,7 +275,8 @@ repository is a skill that works for nobody.
   Step 1a its native tool — `orca worktree create --parent-worktree active --base-branch
   <change branch>` — so the worktree shows in Orca's sidebar; anywhere else the vendored
   skill runs as written. After the push and the request are confirmed, `forge.md` runs
-  `worktree-cleanup`, which removes every linked worktree the push made safe — through
+  `worktree-cleanup`, which removes every linked worktree the push made safe, and every one
+  whose request was merged — through
   `orca worktree rm` when Orca knows the path, `git worktree remove` otherwise — keeping its
   branch and never forcing. Inside Orca or in a plain terminal alike.
 - **Logic an agent would re-type ships as a tool beside its skill**
@@ -1378,11 +1379,18 @@ finding, which is the sentence the `readme` capability was created to answer abo
 - **`review-project` keeps `git worktree` in one `mktemp -d`** (Pau, 2026-12-18: "Solo
   build-and-check"): its worktrees live minutes. What would reopen it: wanting review trees
   visible in Orca — its one-directory rule then has to give way, since Orca places the tree.
+- **A merged branch is one pushed under its own name** (2026-12-19, Pau: "Rama subida").
+  `worktree-cleanup` treats a branch with no commits beyond the base as merged only when
+  `<remote>/<branch>` holds its tip — never by first-parent ancestry, which misses
+  fast-forward merges. A never-pushed branch is a fresh one and stays. Ceiling: a forge that
+  deletes the remote branch on merge hides it, and a squash or rebase merge never puts the
+  tip in the base; both leave the worktree for cleaning by hand.
 - **Reviewers stay Claude Code subagents, not Orca workers** (2026-12-18, narrowed in
   conversation). What would reopen it: wanting a different model to review.
 - **"Made safe by the push" is derived from git, never tracked in a file** (2026-12-18): a
-  linked worktree, not the current one, whose branch is not the base, has commits beyond
-  it, all inside the pushed remote branch, with a clean tree. A tracking file would sit in
+  linked worktree, not the current one, whose branch is not the base, with a clean tree, and
+  whose branch either has commits beyond it, all inside the pushed remote branch, or has none
+  beyond it and is held by `<remote>/<branch>` — merged (`clean-merged-worktrees`). A tracking file would sit in
   the change folder the landing deletes before the push. Orca is asked about one path at a
   time (`worktree show path:`), because its list is capped.
 
@@ -2428,8 +2436,9 @@ never a run; no row can show a worktree appearing in Orca's sidebar.
   Linux, else `orca`.**
   Proof: scripts/check-payload
 - **When the push and the request are both confirmed, forge.md shall remove every linked
-  worktree, other than the current one, whose branch is not the base, has commits beyond it,
-  all of them inside the pushed remote branch, and whose tree is clean.**
+  worktree, other than the current one, whose branch is not the base, whose tree is clean,
+  and whose branch either has commits beyond the base, all inside the pushed remote branch,
+  or has none beyond it and is held by `<remote>/<branch>`.**
   Proof: scripts/check-payload
 - **If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing
   `--force`.**
@@ -2452,8 +2461,9 @@ Orca in the self-test, never a live one.
   rather than carry the cleanup inline.**
   Proof: scripts/check-payload
 - **When run, `worktree-cleanup` shall remove each linked worktree, other than the current
-  one, whose branch is not the base, has commits beyond it, all inside the given remote
-  ref, and whose tree is clean — keep its branch, run one `git worktree prune`, and print
+  one, whose branch is not the base, whose tree is clean, and whose branch either has
+  commits beyond the base, all inside the given remote ref, or has none beyond it and is
+  held by `<remote>/<branch>` — keep its branch, run one `git worktree prune`, and print
   `removed <path>`; every other worktree is left untouched.**
   Proof: skills/record-work/worktree-cleanup --self-test
 - **Where Orca knows a candidate's path, `worktree-cleanup` shall remove it with
@@ -2518,6 +2528,23 @@ proves — no reviewer reads the description, so that risk is accepted.
   before pushing.**
   Proof: scripts/check-payload
 - **present-work shall name at least four evidences, each with what it shows.**
+  Proof: scripts/check-payload
+
+**From `clean-merged-worktrees`, 2026-12-19.**
+
+- **When the base already holds every commit of a candidate's branch, and that branch was
+  pushed to the given remote under its own name, `worktree-cleanup` shall remove its clean
+  worktree and print `removed <path>`.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **If a candidate's branch has no commits beyond the base and was never pushed, then
+  `worktree-cleanup` shall leave its worktree.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **If a merged candidate's tree is dirty, then `worktree-cleanup` shall leave it and print
+  `left <path>`.**
+  Proof: skills/record-work/worktree-cleanup --self-test
+- **forge.md shall state the third condition as either alternative: the branch has work of
+  its own, all inside the pushed remote branch; or the base already holds all of it and
+  `<remote>/<branch>` holds its tip.**
   Proof: scripts/check-payload
 
 **What none of this verifies is behaviour.** A skill is a prompt, and a prompt is
