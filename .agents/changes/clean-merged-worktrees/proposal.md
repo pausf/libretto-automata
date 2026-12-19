@@ -141,8 +141,8 @@ every existing expect keeps its meaning. `empty` (at the old main, never pushed)
 fresh case and stays. Two new expects: merged removed and reported; mdirty left and
 reported.
 
-Wording: the five conditions stay five. The third becomes one condition with two
-alternatives, in the script header, in forge.md's list (the bullet "its branch has work of
+Wording: the third and fourth bullets (work of its own; all of it pushed) merge into one
+condition with two alternatives, so "all five" becomes "all four", in the script header, in forge.md's list (the bullet "its branch has work of
 its own…" gains "or the base already holds all of it and `<remote>/<branch>` holds its tip:
 the request was merged") and in the spec. Never a sixth bullet: the alternatives are not
 both true of any candidate.

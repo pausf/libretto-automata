@@ -4,9 +4,10 @@
 #   worktree-cleanup <base> <remote>/<pushed-branch>
 #   worktree-cleanup --self-test
 #
-# Safe means all five: a linked worktree that is not the one this runs in; its branch is
-# not <base>; the branch has commits beyond <base>; every one of them is inside the pushed
-# remote ref; its tree is clean. Prints one line per worktree it acts on:
+# Safe means all four: a linked worktree that is not the one this runs in; its branch is
+# not <base>; the branch has commits beyond <base>, every one inside the pushed remote
+# ref — or it has none beyond <base> and <remote>/<branch> holds its tip (merged); its
+# tree is clean. Prints one line per worktree it acts on:
 #   removed <path>        removed (through Orca when Orca knows the path, else git)
 #   left <path>           a candidate with uncommitted work — never forced
 #   branch-gone <branch>  an Orca removal took the branch with it (older Orca hosts)
@@ -28,7 +29,7 @@ orca_knows() {  # $1: path — asks Orca about that one path; its list is capped
 }
 
 cleanup() {
-  local base=$1 ref=$2 current path branch ahead removed_git=0 status=0
+  local base=$1 ref=$2 current path branch ahead up removed_git=0 status=0
   git rev-parse --verify --quiet "$base" >/dev/null || { echo "unknown base: $base" >&2; return 2; }
   git rev-parse --verify --quiet "$ref" >/dev/null || { echo "unknown ref: $ref" >&2; return 2; }
   current=$(git rev-parse --show-toplevel)
@@ -37,8 +38,13 @@ cleanup() {
     [ "$path" = "$current" ] && continue
     [ "$branch" = "$base" ] && continue
     ahead=$(git rev-list --count "$base..$branch") || { status=1; continue; }
-    [ "$ahead" -gt 0 ] || continue
-    git merge-base --is-ancestor "$branch" "$ref" || continue
+    if [ "$ahead" -gt 0 ]; then
+      git merge-base --is-ancestor "$branch" "$ref" || continue
+    else  # merged: never pushed under its own name means a fresh branch, left alone
+      up="${ref%%/*}/$branch"
+      git rev-parse --verify --quiet "$up" >/dev/null || continue
+      git merge-base --is-ancestor "$branch" "$up" || continue
+    fi
     if [ -n "$(git -C "$path" status --porcelain)" ]; then echo "left $path"; continue; fi
     if orca_knows "$path"; then
       "$(orca_cmd)" worktree rm --worktree "path:$path" --json >/dev/null || { status=1; continue; }
@@ -84,6 +90,11 @@ self_test() {
     wt viaorca task-orca; c viaorca            # the one the fake Orca knows
     git -c user.name=t -c user.email=t@t merge -q --no-edit task-safe task-dirty task-self task-orca
     git push -q -u origin feat/x
+    wt merged task-merged main; c merged       # pushed, then merged into main
+    git push -q origin task-merged
+    wt mdirty task-mdirty task-merged          # merged too, but with uncommitted work
+    git push -q origin task-mdirty; touch ../mdirty/junk
+    git branch -f main task-merged             # the merge; before on-base checks main out
     git worktree add -q ../on-base main         # a linked worktree on the base branch
     rm -rf ../stale
   ) >/dev/null 2>&1 || { echo "FAIL  fixture setup"; return 1; }
@@ -108,6 +119,8 @@ ORCA
   expect 'branches are kept'                              'git -C "$t/repo" show-ref --verify --quiet refs/heads/task-safe'
   expect 'prune ran: the missing worktree is no longer listed' '! rg -q "/stale " <<< "$(git -C "$t/repo" worktree list)"'
   expect 'Orca removes the path it knows, and a lost branch is reported' '[ ! -d "$t/viaorca" ] && rg -q "^branch-gone task-orca$" <<< "$out"'
+  expect 'a merged, pushed, clean worktree is removed'    '[ ! -d "$t/merged" ] && rg -q "^removed .*/merged$" <<< "$out"'
+  expect 'a merged worktree with uncommitted work is left' '[ -d "$t/mdirty" ] && rg -q "^left .*/mdirty$" <<< "$out"'
   expect 'an unknown base fails instead of reporting nothing' '! (cd "$t/repo" && cleanup nosuchbase origin/feat/x 2>/dev/null)'
   [ "$fails" -eq 0 ] && echo 'worktree-cleanup: self-test passed'
   return "$fails"
