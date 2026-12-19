@@ -80,9 +80,30 @@ Out:
 - **If a merged candidate's tree is dirty, then `worktree-cleanup` shall leave it and print
   `left <path>`.**
   Proof: skills/record-work/worktree-cleanup --self-test
-- **forge.md shall say the cleanup also removes worktrees whose branch the base already
-  holds.**
+- **forge.md shall state the third condition as either alternative: the branch has work of
+  its own, all inside the pushed remote branch; or the base already holds all of it and
+  `<remote>/<branch>` holds its tip.** A new `check_wiring` row pins the sentence
+  `or the base already holds all of it and` in forge.md, red until forge.md says it.
   Proof: scripts/check-payload
+
+### Amended at landing
+
+These replace, in `.agents/specs/payload/spec.md`, the two criteria and the prior decision that
+name "has commits beyond it" as the only way in. Box 1 owns the rewording.
+
+- **When the push and the request are both confirmed, forge.md shall remove every linked
+  worktree, other than the current one, whose branch is not the base, whose tree is clean,
+  and whose branch either has commits beyond the base, all inside the pushed remote branch,
+  or has none beyond it and is held by `<remote>/<branch>`.** Replaces the criterion at the
+  same place that names only the first alternative.
+  Proof: scripts/check-payload
+- **When run, `worktree-cleanup` shall remove each such worktree — the same conditions —
+  keep its branch, run one `git worktree prune`, and print `removed <path>`; every other
+  worktree is left untouched.** Replaces the "When run, `worktree-cleanup` shall remove…"
+  criterion.
+  Proof: skills/record-work/worktree-cleanup --self-test
+- The prior decision "Made safe by the push is derived from git" gains the second
+  alternative in its list of conditions.
 
 ## Approach
 
@@ -98,7 +119,8 @@ after (dirty check, Orca or git removal, prune) is unchanged.
 bash in `skills/record-work/worktree-cleanup`; its `--self-test` builds a bare remote and
 worktrees in a temp dir, and `scripts/check-payload` runs it. Blast radius: that script,
 `skills/record-work/forge.md` (one sentence), `scripts/check-payload` (one row),
-`.agents/specs/payload/spec.md` at landing. Gates: the six; no Go, so no mutation run.
+`.agents/specs/payload/spec.md` (the two criteria and the prior decision under *Amended at
+landing*, plus the new criteria) at landing. Gates: the six; no Go, so no mutation run.
 
 ### The approach
 
@@ -108,12 +130,22 @@ and `git merge-base --is-ancestor "$branch" "$up"` holds. When `ahead` is above 
 existing `--is-ancestor "$branch" "$ref"` check runs as now. An `ahead` of 0 already means
 the base holds every commit, so no separate base check is needed.
 
-Self-test: after the existing fixture, a `merged` worktree (`task-merged`, one commit,
-pushed) and an `mdirty` worktree (`task-mdirty` at `task-merged`'s tip, pushed, with an
-untracked file); then `main` is fast-forwarded to `task-merged` with `git branch -f` (the
-fixture repo sits on `feat/x`, so main is not checked out). `empty` stays as the never-pushed
-case, now behind main. Two new expects: merged removed and reported; mdirty left and
-reported. The header comment lists the sixth condition.
+Self-test, inside the existing fixture block, after `git push -q -u origin feat/x` and
+before `git worktree add -q ../on-base main` (so main is not yet checked out anywhere and
+`git branch -f` works): `wt merged task-merged main`, one commit, `git push -q origin
+task-merged`; `wt mdirty task-mdirty task-merged`, no commit, `git push -q origin
+task-mdirty`, then an untracked file in it; then `git branch -f main task-merged`. Both new
+branches start from main, never from `feat/x`, so the merges of task-safe, task-dirty,
+task-self and task-orca stay outside main: those branches keep their commits beyond it and
+every existing expect keeps its meaning. `empty` (at the old main, never pushed) is the
+fresh case and stays. Two new expects: merged removed and reported; mdirty left and
+reported.
+
+Wording: the five conditions stay five. The third becomes one condition with two
+alternatives, in the script header, in forge.md's list (the bullet "its branch has work of
+its own…" gains "or the base already holds all of it and `<remote>/<branch>` holds its tip:
+the request was merged") and in the spec. Never a sixth bullet: the alternatives are not
+both true of any candidate.
 
 ### The alternatives it beat
 
@@ -141,4 +173,4 @@ None.
 
 ## Checklist
 
-- [ ] merged worktrees removed, fresh and dirty ones left, proved by the self-test and stated in forge.md · Closes: all four criteria
+- [ ] merged worktrees removed, fresh and dirty ones left, proved by the self-test and stated in forge.md · Closes: all four criteria and both amended ones; the spec rewording under Amended at landing
