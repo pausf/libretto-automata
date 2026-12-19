@@ -173,4 +173,5 @@ None.
 
 ## Checklist
 
-- [ ] merged worktrees removed, fresh and dirty ones left, proved by the self-test and stated in forge.md · Closes: all four criteria and both amended ones; the spec rewording under Amended at landing
+- [x] merged worktrees removed, fresh and dirty ones left, proved by the self-test and stated in forge.md · Closes: all four criteria and both amended ones; the spec rewording under Amended at landing
+  Evidence: worktree-cleanup --self-test red on the two new cases and check-payload red on the new row before the fix, all green after; six gates rc 0 · Mutation: not run — bash script and prose, no Go
