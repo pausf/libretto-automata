@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -896,11 +897,13 @@ func updateCheckout(root string, tg target.Target) error {
 		}
 	}
 
-	changed, err := git.ChangedSince(before)
+	info, _ := debug.ReadBuildInfo()
+	rev, modified := repo.Revision(info)
+	stale, err := repo.Stale(git, rev, modified, before)
 	if err != nil {
 		return err
 	}
-	if repo.NeedsRebuild(changed) {
+	if stale {
 		// The binary that is running, not the one in the clone. A $GOBIN install and a
 		// `make link` symlink both end up here, and both are what the user's next
 		// invocation will execute.

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 )
 
@@ -130,4 +131,46 @@ func NeedsRebuild(paths []string) bool {
 		}
 	}
 	return false
+}
+
+// Revision is the commit a binary was built from and whether its tree was modified, read
+// from the vcs settings Go records when it builds inside a git checkout. It takes the info
+// rather than reading it, so a test can hand it both answers.
+func Revision(info *debug.BuildInfo) (rev string, modified bool) {
+	if info == nil {
+		return "", false
+	}
+	for _, s := range info.Settings {
+		switch s.Key {
+		case "vcs.revision":
+			rev = s.Value
+		case "vcs.modified":
+			modified = s.Value == "true"
+		}
+	}
+	return rev, modified
+}
+
+// Stale reports whether the binary built from rev lacks Go changes HEAD has.
+//
+// The range is the binary's own commit to HEAD, not what the pull brought: a pull that
+// brought nothing still leaves a stale binary stale. A build from a dirty tree, or from a
+// commit this repository cannot diff, is rebuilt — what it contains cannot be read off git,
+// and a rebuild is always safe. With no recorded commit it falls back to the pull's range.
+func Stale(g Git, rev string, modified bool, before string) (bool, error) {
+	if modified {
+		return true, nil
+	}
+	if rev != "" {
+		paths, err := g.ChangedSince(rev)
+		if err != nil {
+			return true, nil
+		}
+		return NeedsRebuild(paths), nil
+	}
+	paths, err := g.ChangedSince(before)
+	if err != nil {
+		return false, err
+	}
+	return NeedsRebuild(paths), nil
 }
