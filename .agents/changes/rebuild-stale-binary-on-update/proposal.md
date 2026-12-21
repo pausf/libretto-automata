@@ -42,7 +42,11 @@ running binary lacks.
 ## Scope boundaries
 
 In: the rebuild decision of `update`'s checkout route; reading the running binary's own
-build info; the `cli` spec's one-line description of that route (`rebuild when Go moved`).
+build info; the `cli` spec's one-line description of that route (`rebuild when Go moved`);
+and, in `.agents/specs/repo-sync/spec.md`, the outcome "A pull that carried Go changes
+triggers a rebuild" (line 17) and the *Still owed* line "a pull carrying Go sources rebuilds"
+(line 275), both rewritten at landing to "Go changes the running binary lacks trigger a
+rebuild" — a pull bringing Go the binary already has no longer rebuilds.
 
 Out:
 - the release route (`updateFromRelease`) — it compares tags already.
@@ -104,7 +108,8 @@ in `updateCheckout` changes.
 Go 1.26.5, stdlib `runtime/debug`. Tests in `internal/repo/git_test.go` with its temp-repo
 helpers (`gitRepo`, `write`, `commit`, `run`). Blast radius: `internal/repo/git.go`,
 `internal/repo/git_test.go`, `cmd/libretto/main.go` (`updateCheckout`, ~5 lines), and at
-landing `.agents/specs/repo-sync/spec.md` and the `cli` spec's route line. Gates: the six,
+landing `.agents/specs/repo-sync/spec.md` (the two lines named in *Scope boundaries*, plus the
+criteria) and the `cli` spec's route line. `cmd/libretto/version.go` is not touched. Gates: the six,
 plus `make mutate` (Go logic).
 
 ### The approach
@@ -126,8 +131,8 @@ nothing more" stands, and `ChangedSince` already answers what `Stale` asks.
 
 In `updateCheckout`, `changed, err := git.ChangedSince(before)` plus
 `repo.NeedsRebuild(changed)` become one `repo.Stale(git, rev, modified, before)`, with
-`rev, modified := repo.Revision(buildInfo())` read once where `buildVersion` already reads
-build info.
+`info, _ := debug.ReadBuildInfo()` read inline in `updateCheckout`, then
+`rev, modified := repo.Revision(info)` — `buildVersion` and `version.go` stay as they are.
 
 ### The alternatives it beat
 
