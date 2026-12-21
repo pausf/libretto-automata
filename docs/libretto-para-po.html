@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libretto explicado para un Product Owner</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --text: #1f2933; --muted: #4b5563; --bg: #f7f8fa; --card: #ffffff; --line: #d1d5db; --link: #1d4ed8;
+    --agent-bg: #dbeafe; --agent-line: #1d4ed8; --agent-text: #1e3a8a;
+    --human-bg: #fef3c7; --human-line: #b45309; --human-text: #78350f;
+    --rev-bg: #dcfce7;   --rev-line: #15803d;   --rev-text: #14532d;
+    --triv: #6b21a8; --code-bg: #f3f4f6;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 16px; line-height: 1.55; }
+  .layout { display: grid; grid-template-columns: 210px minmax(0, 1000px); gap: 32px; max-width: 1260px; margin: 0 auto; padding: 32px 24px 80px; }
+  nav.index { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav.index p { font-weight: 700; margin: 0 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-size: 12px; }
+  nav.index ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  nav.index li { counter-increment: s; }
+  nav.index a { display: block; padding: 5px 10px; border-left: 3px solid transparent; color: var(--text); text-decoration: none; border-radius: 0 6px 6px 0; transition: background .2s, border-color .2s; }
+  nav.index a::before { content: counter(s) ". "; color: var(--muted); }
+  nav.index a:hover, nav.index a:focus, nav.index a.on { border-left-color: var(--link); background: #e8eefc; }
+  header.hero { border: 1px solid var(--line); border-radius: 16px; padding: 34px 36px; margin-bottom: 28px;
+    background: linear-gradient(120deg, #e0e7ff, #fef3c7 45%, #dcfce7 80%, #e0e7ff); background-size: 300% 300%;
+    animation: heroShift 18s ease-in-out infinite; }
+  @keyframes heroShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  header.hero h1 { margin: 0 0 8px; font-size: 32px; line-height: 1.2; }
+  header.hero p { margin: 0; color: #374151; font-size: 17px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 26px 32px; margin-bottom: 28px; scroll-margin-top: 20px; }
+  h2 { margin: 0 0 14px; font-size: 23px; }
+  h2 .n { display: inline-block; min-width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 50%; background: var(--agent-bg); color: var(--agent-text); font-size: 16px; margin-right: 10px; vertical-align: 2px; }
+  h3 { font-size: 17px; margin: 22px 0 8px; }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  a { color: var(--link); }
+  code { background: var(--code-bg); color: #111827; padding: 1px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; }
+  .lead { font-size: 18px; }
+  .grid { display: grid; gap: 14px; }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; background: #fff; transition: transform .2s, box-shadow .2s; }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(17,24,39,.08); }
+  .card h4 { margin: 0 0 6px; font-size: 15px; }
+  .card p, .card ul { font-size: 14.5px; margin-bottom: 0; }
+  .card.human { background: var(--human-bg); border-color: var(--human-line); color: var(--human-text); }
+  .card.agent { background: var(--agent-bg); border-color: var(--agent-line); color: var(--agent-text); }
+  .card.rev { background: var(--rev-bg); border-color: var(--rev-line); color: var(--rev-text); }
+  .card.human code, .card.agent code, .card.rev code { background: rgba(255,255,255,.7); }
+  .callout { border-left: 4px solid var(--human-line); background: var(--human-bg); color: var(--human-text); padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 14px 0; }
+  .callout.blue { border-left-color: var(--agent-line); background: var(--agent-bg); color: var(--agent-text); }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 0 0 16px; }
+  .mode { border-radius: 12px; padding: 14px 16px; border: 2px solid; }
+  .mode h4 { margin: 0 0 4px; font-size: 16px; }
+  .mode p { margin: 0; font-size: 14.5px; }
+  .mode.flow { background: var(--human-bg); border-color: var(--human-line); color: var(--human-text); }
+  .mode.att { background: var(--agent-bg); border-color: var(--agent-line); color: var(--agent-text); }
+  .mode code { background: rgba(255,255,255,.75); }
+  figure { margin: 18px 0; }
+  figure svg { width: 100%; height: auto; display: block; }
+  figcaption { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  svg text { font-family: inherit; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13.5px; margin: 6px 0 0; }
+  .legend span::before { content: ""; display: inline-block; width: 14px; height: 14px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; border: 1.5px solid; }
+  .legend .l-agent::before { background: var(--agent-bg); border-color: var(--agent-line); }
+  .legend .l-human::before { background: var(--human-bg); border-color: var(--human-line); }
+  .legend .l-rev::before { background: var(--rev-bg); border-color: var(--rev-line); }
+  .legend .l-triv::before { background: #fff; border-color: var(--triv); border-style: dashed; }
+  .legend .l-tok::before { background: #d97706; border-color: #fff; border-radius: 50%; box-shadow: 0 0 0 1px #d97706; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; margin: 10px 0 4px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+  th { background: #f3f4f6; }
+  tr { transition: background .15s; }
+  tbody tr:hover, table tr:hover td { background: #f8fafc; }
+  .loopcard { border: 1px solid var(--line); border-radius: 12px; padding: 14px 14px 10px; background: #fff; }
+  .loopcard h4 { margin: 0 0 2px; font-size: 16px; }
+  .loopcard .sub { font-size: 13.5px; color: var(--muted); margin: 0 0 4px; }
+  .loopcard figure { margin: 6px 0 0; }
+  /* animated pieces */
+  .ph { cursor: help; outline: none; }
+  .ph rect { transition: stroke-width .15s, filter .15s; }
+  .ph:hover rect, .ph:focus rect { stroke-width: 3.5; filter: drop-shadow(0 0 6px rgba(29,78,216,.55)); }
+  .glow rect { animation: glow 13s infinite; animation-delay: calc(var(--i) * 1s); }
+  @keyframes glow { 0% { filter: none; } 1%, 7% { filter: drop-shadow(0 0 10px rgba(217,119,6,1)) drop-shadow(0 0 4px rgba(217,119,6,.9)); } 8.5%, 100% { filter: none; } }
+  .spin { transform-box: fill-box; transform-origin: center; animation: spin 16s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pulse { transform-box: fill-box; transform-origin: center; animation: pulse 1.6s ease-out infinite; }
+  @keyframes pulse { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.8); opacity: 0; } }
+  .t1 { animation: tk1 10s infinite; } .t2 { animation: tk2 10s infinite; } .t3 { animation: tk3 10s infinite; } .t4 { animation: tk4 10s infinite; }
+  @keyframes tk1 { 0%, 19% { opacity: 0; } 20%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  @keyframes tk2 { 0%, 39% { opacity: 0; } 40%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  @keyframes tk3 { 0%, 59% { opacity: 0; } 60%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  @keyframes tk4 { 0%, 79% { opacity: 0; } 80%, 94% { opacity: 1; } 95%, 100% { opacity: 0; } }
+  .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .js .reveal.in { opacity: 1; transform: none; }
+  #tip { position: fixed; z-index: 10; max-width: 300px; background: #111827; color: #fff; font-size: 13.5px; line-height: 1.45; padding: 9px 12px; border-radius: 8px; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+  #tip.show { opacity: 1; transform: none; }
+  #tip b { display: block; margin-bottom: 2px; color: #fde68a; }
+  /* proposal mock */
+  .doc { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .doc .row { display: contents; }
+  .doc pre { margin: 0; padding: 10px 14px; background: #fbfbfc; border-bottom: 1px solid var(--line); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.5; white-space: pre-wrap; color: #111827; }
+  .doc .note { padding: 10px 14px; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); font-size: 14px; }
+  .doc .note b { display: block; margin-bottom: 2px; }
+  .doc .note.po { background: var(--human-bg); color: var(--human-text); }
+  .tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+  .tag.po { background: var(--human-line); color: #fff; }
+  .tag.wip { background: #6b21a8; color: #fff; }
+  .ears { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .bad { border-color: #b91c1c; background: #fef2f2; color: #7f1d1d; }
+  .good { border-color: var(--rev-line); background: var(--rev-bg); color: var(--rev-text); }
+  dl.gloss { display: grid; grid-template-columns: 150px 1fr; gap: 8px 18px; margin: 0; }
+  dl.gloss dt { font-weight: 700; }
+  dl.gloss dd { margin: 0; }
+  footer { color: var(--muted); font-size: 13px; text-align: center; }
+  /* PR mock */
+  .pr-wrap { margin: 18px 0 6px; }
+  .pr-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .guard { display: inline-flex; align-items: center; gap: 8px; background: #fff1f2; border: 1.5px solid #b91c1c; color: #7f1d1d; border-radius: 999px; padding: 5px 14px 5px 10px; font-size: 13.5px; font-weight: 600; }
+  .guard svg { width: 16px; height: 16px; }
+  .pr-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); column-gap: 22px; }
+  .pr-grid .r { display: contents; }
+  .pr-cell { background: #fff; border-left: 1px solid #d0d7de; border-right: 1px solid #d0d7de; padding: 12px 18px; color: #1f2328; font-size: 14px; }
+  .pr-cell.first { border-top: 1px solid #d0d7de; border-radius: 10px 10px 0 0; background: #f6f8fa; }
+  .pr-cell.last { border-bottom: 1px solid #d0d7de; border-radius: 0 0 10px 10px; padding-bottom: 18px; }
+  .pr-cell h5 { font-size: 17px; margin: 4px 0 8px; padding-bottom: 6px; border-bottom: 1px solid #d8dee4; color: #1f2328; }
+  .pr-cell p, .pr-cell ul, .pr-cell ol { margin: 0 0 8px; }
+  .pr-cell code, .pr-cell pre { background: #eff2f5; color: #1f2328; }
+  .pr-cell pre { margin: 6px 0 8px; padding: 8px 10px; border-radius: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; white-space: pre-wrap; }
+  .pr-title { font-size: 21px; font-weight: 600; margin: 0 0 8px; color: #1f2328; }
+  .pr-title span { color: #59636e; font-weight: 400; }
+  .pr-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; color: #59636e; font-size: 13.5px; }
+  .pr-open { background: #1a7f37; color: #fff; border-radius: 999px; padding: 3px 12px; font-weight: 600; font-size: 13px; }
+  .pr-branch { background: #ddf4ff; color: #0550ae; border-radius: 6px; padding: 1px 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+  .pr-label { background: #fbefff; color: #6639ba; border: 1px solid #d8b9ff; border-radius: 999px; padding: 1px 10px; font-weight: 600; font-size: 12.5px; }
+  .ev { display: grid; grid-template-columns: 26px 1fr; gap: 4px 10px; padding: 10px 0; border-top: 1px dashed #d8dee4; }
+  .ev:first-of-type { border-top: 0; }
+  .ev .num { width: 26px; height: 26px; border-radius: 50%; background: #1a7f37; color: #fff; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .ev b { display: block; }
+  .ev .proves { color: #1f2328; }
+  .ev .proves em { font-style: normal; font-weight: 600; color: #0550ae; }
+  .thumb { display: flex; gap: 10px; align-items: center; margin-top: 6px; }
+  .vid { position: relative; width: 150px; height: 84px; border-radius: 6px; background: #0d1117; overflow: hidden; flex: none; }
+  .vid i { position: absolute; left: 10px; height: 5px; border-radius: 3px; background: #3fb950; opacity: .85; }
+  .vid i.b { background: #8b949e; }
+  .vid .play { position: absolute; inset: 0; margin: auto; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.92); }
+  .vid .play::after { content: ""; position: absolute; left: 13px; top: 9px; border-left: 12px solid #0d1117; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+  .files { font-size: 12.5px; color: #0969da; }
+  .tst { margin-top: 6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 6px 10px; }
+  .tst .red { color: #b91c1c; } .tst .green { color: #1a7f37; }
+  .evcount { display: inline-block; margin-top: 4px; font-size: 12.5px; font-weight: 700; color: #1a7f37; background: #dafbe1; border-radius: 999px; padding: 2px 10px; }
+  .omitted { color: #59636e; border: 1px dashed #d0d7de; border-radius: 6px; padding: 6px 10px; font-size: 13px; background: #f6f8fa; }
+  .attacca-sec { background: #f5f0ff; }
+  .assumed { background: #fff8c5; color: #4d2d00; border-radius: 4px; padding: 0 5px; font-weight: 600; }
+  .po-note { position: relative; align-self: start; margin: 12px 0; background: var(--human-bg); border: 1.5px solid var(--human-line); color: var(--human-text); border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.45; }
+  .po-note::before { content: ""; position: absolute; left: -9px; top: 14px; width: 14px; height: 14px; background: var(--human-bg); border-left: 1.5px solid var(--human-line); border-bottom: 1.5px solid var(--human-line); transform: rotate(45deg); }
+  .po-note b { display: block; margin-bottom: 2px; }
+  .po-note.key { border-width: 2.5px; box-shadow: 0 0 0 4px rgba(217,119,6,.15); }
+  .js .po-note.reveal { transform: translateX(22px); }
+  .js .po-note.reveal.in { transform: none; }
+  .js .ev.reveal:nth-of-type(2) { transition-delay: .15s; } .js .ev.reveal:nth-of-type(3) { transition-delay: .3s; } .js .ev.reveal:nth-of-type(4) { transition-delay: .45s; }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.index { position: static; }
+    .g2, .g3, .ears, .doc, .modes { grid-template-columns: 1fr; }
+    .pr-grid { grid-template-columns: 1fr; }
+    .po-note::before { display: none; }
+    .doc .note { border-left: 0; }
+    section { padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .js .reveal, .js .po-note.reveal { opacity: 1; transform: none; }
+    .tok, .pulse { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="tip" role="tooltip"></div>
+<div class="layout">
+
+<nav class="index" aria-label="Índice">
+  <p>Índice</p>
+  <ol>
+    <li><a href="#que-es">Qué es Libretto</a></li>
+    <li><a href="#flujo">Dos modos y 8 fases</a></li>
+    <li><a href="#bucles">Los bucles</a></li>
+    <li><a href="#po">Qué haces tú</a></li>
+    <li><a href="#trabajo">De dónde sale el trabajo</a></li>
+    <li><a href="#documento">El documento del cambio</a></li>
+    <li><a href="#revisores">Revisores frescos</a></li>
+    <li><a href="#pruebas">Pruebas y evidencias</a></li>
+    <li><a href="#modos">Modos de uso</a></li>
+    <li><a href="#errores">Aprende de sus errores</a></li>
+    <li><a href="#cierre">Release y glosario</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <h1>Libretto, explicado para un Product Owner</h1>
+  <p>Cómo trabaja el agente de IA con Libretto, dónde entras tú y qué puedes leer en cada momento. Sin código. Pasa el ratón por las fases para ver qué hace cada una.</p>
+</header>
+
+<!-- 1 -->
+<section id="que-es" class="reveal">
+  <h2><span class="n">1</span>Qué es Libretto</h2>
+  <p class="lead"><strong>Libretto es un método de trabajo para agentes de IA: antes de escribir código escriben un contrato, y nada se da por hecho hasta que se ha visto funcionar.</strong></p>
+  <div class="grid g2">
+    <div class="card">
+      <h4>El problema que resuelve</h4>
+      <ul>
+        <li><strong>Decisiones que se pierden.</strong> Lo que se habló en una sesión muere con ella; la siguiente lo vuelve a decidir con menos contexto.</li>
+        <li><strong>"Hecho" sin pruebas.</strong> Un agente puede decir que algo funciona sin haberlo comprobado.</li>
+        <li><strong>Huecos rellenados a ojo.</strong> Lo que queda vago, el agente lo rellena con algo que "suena bien".</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>Cómo lo resuelve</h4>
+      <ul>
+        <li>Cada respuesta queda <strong>escrita, literal</strong>, en el documento del cambio.</li>
+        <li>Cada criterio de "hecho" nombra <strong>la prueba</strong> que lo demuestra.</li>
+        <li>Alguien que <strong>no vio la conversación</strong> revisa el contrato y el trabajo.</li>
+        <li>El <strong>merge</strong> siempre lo hace una persona.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout blue">
+    <strong>La metáfora musical.</strong> Un <em>libretto</em> es el texto de una ópera: lo que todos siguen para que la obra salga igual cada noche. <em>Attacca</em> es la indicación de la partitura para pasar al siguiente movimiento sin pausa; aquí es el modo que trabaja sin pararse a preguntar.
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="flujo" class="reveal">
+  <h2><span class="n">2</span>Dos modos, el mismo flujo de 8 fases</h2>
+
+  <div class="modes">
+    <div class="mode flow">
+      <h4>Modo acompañado · <code>/libretto-flow</code></h4>
+      <p><strong>Para 2 veces y te espera:</strong> antes del código (apruebas el documento) y al final (¿push y PR?).</p>
+    </div>
+    <div class="mode att">
+      <h4>Modo sin paradas · <code>/libretto-attacca</code></h4>
+      <p><strong>No para.</strong> Responde lo recomendado y lo marca como <em>asumido</em>; hace push y abre la PR/MR solo. Lo revisas después en el informe y en la descripción de la PR. El modo automático de Atril lanza este.</p>
+    </div>
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 1000 310" role="img" aria-labelledby="fmt">
+      <title id="fmt">Comparación animada: en el modo acompañado la ficha se detiene en las dos paradas; en el modo sin paradas pasa de largo hasta la PR abierta y se detiene en el merge</title>
+      <rect x="0" y="0" width="1000" height="148" rx="12" fill="#fffbeb"/>
+      <rect x="0" y="156" width="1000" height="154" rx="12" fill="#eff6ff"/>
+      <text x="16" y="26" font-size="14" font-weight="700" fill="#78350f">Modo acompañado — /libretto-flow: para 2 veces y te espera</text>
+      <text x="16" y="182" font-size="14" font-weight="700" fill="#1e3a8a">Modo sin paradas — /libretto-attacca: no para, hace push y abre la PR/MR</text>
+
+      <line x1="50" y1="88" x2="950" y2="88" stroke="#9ca3af" stroke-width="3"/>
+      <line x1="50" y1="240" x2="950" y2="240" stroke="#9ca3af" stroke-width="3"/>
+
+      <!-- lane 1 stations -->
+      <g font-size="11.5" text-anchor="middle" fill="#1f2933">
+        <circle cx="50" cy="88" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="50" y="118">trabajo</text>
+        <circle cx="150" cy="88" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="150" y="118">contrato</text>
+        <circle cx="250" cy="88" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="250" y="118">enfoque</text>
+        <circle cx="350" cy="88" r="9" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="350" y="118">lectura fría</text>
+        <circle cx="450" cy="88" r="13" fill="#fef3c7" stroke="#b45309" stroke-width="3"/><text x="450" y="118" font-weight="700" fill="#78350f">PARADA 1</text>
+        <circle cx="550" cy="88" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="550" y="118">construir</text>
+        <circle cx="650" cy="88" r="9" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="650" y="118">2.ª lectura</text>
+        <circle cx="750" cy="88" r="13" fill="#fef3c7" stroke="#b45309" stroke-width="3"/><text x="750" y="118" font-weight="700" fill="#78350f">PARADA 2</text>
+        <circle cx="850" cy="88" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="850" y="118">PR abierta</text>
+        <circle cx="950" cy="88" r="13" fill="#fef3c7" stroke="#b45309" stroke-width="3"/><text x="944" y="118" font-weight="700" fill="#78350f">merge: tú</text>
+        <text x="450" y="60" fill="#78350f">¿apruebas?</text>
+        <text x="750" y="60" fill="#78350f">¿push y PR?</text>
+        <text x="502" y="138" fill="#4b5563" font-size="11">La ficha se detiene en cada parada hasta que respondes.</text>
+      </g>
+      <circle class="pulse" cx="450" cy="88" r="13" fill="none" stroke="#d97706" stroke-width="2"/>
+      <circle class="pulse" cx="750" cy="88" r="13" fill="none" stroke="#d97706" stroke-width="2"/>
+      <circle class="tok" r="7" fill="#d97706" stroke="#fff" stroke-width="2">
+        <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M50,88 L950,88" keyTimes="0;0.25;0.4167;0.5833;0.75;0.875;1" keyPoints="0;0.4444;0.4444;0.7778;0.7778;1;1"/>
+      </circle>
+
+      <!-- lane 2 stations -->
+      <g font-size="11.5" text-anchor="middle" fill="#1f2933">
+        <circle cx="50" cy="240" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="50" y="270">trabajo</text>
+        <circle cx="150" cy="240" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="150" y="270">contrato</text>
+        <circle cx="250" cy="240" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="250" y="270">enfoque</text>
+        <circle cx="350" cy="240" r="9" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="350" y="270">lectura fría</text>
+        <circle cx="450" cy="240" r="13" fill="#fff" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/><text x="450" y="270" fill="#78350f">PARADA 1</text>
+        <path d="M444,240 l4,5 l8,-10" stroke="#15803d" stroke-width="2.5" fill="none"/>
+        <circle cx="550" cy="240" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="550" y="270">construir</text>
+        <circle cx="650" cy="240" r="9" fill="#dcfce7" stroke="#15803d" stroke-width="2"/><text x="650" y="270">2.ª lectura</text>
+        <circle cx="750" cy="240" r="13" fill="#fff" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/><text x="750" y="270" fill="#78350f">push: sí</text>
+        <path d="M744,240 l4,5 l8,-10" stroke="#15803d" stroke-width="2.5" fill="none"/>
+        <circle cx="850" cy="240" r="9" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2"/><text x="850" y="270">PR abierta</text>
+        <circle cx="950" cy="240" r="13" fill="#fef3c7" stroke="#b45309" stroke-width="3"/><text x="944" y="270" font-weight="700" fill="#78350f">merge: tú</text>
+        <text x="450" y="214" fill="#14532d">respondida al lanzar</text>
+        <text x="750" y="214" fill="#14532d">respondida al lanzar</text>
+        <text x="850" y="214" fill="#1e3a8a">la abre sola</text>
+        <text x="946" y="214" fill="#78350f">nunca fusiona</text>
+        <text x="500" y="296" fill="#4b5563" font-size="11">Lo que no sabe deducir lo asume y lo escribe como (assumed). La descripción de la PR dice qué decidió una persona y qué asumió el agente: ese es tu punto de control.</text>
+      </g>
+      <circle class="tok" r="7" fill="#d97706" stroke="#fff" stroke-width="2">
+        <animateMotion dur="12s" repeatCount="indefinite" calcMode="linear" path="M50,240 L950,240" keyTimes="0;0.6667;1" keyPoints="0;1;1"/>
+      </circle>
+    </svg>
+    <figcaption>Sin remoto, o si al lanzarlo le dices que no haga push, attacca termina en una rama local y te dice qué subir. Ningún modo hace merge.</figcaption>
+  </figure>
+
+  <h3>Las 8 fases, en detalle</h3>
+  <p>Cada fase es una <em>skill</em> (una instrucción que el agente carga). La fase 4, "preguntar", no es una casilla: es una regla que vive dentro de las fases 2 y 5. La ficha recorre el flujo y la fase activa brilla.</p>
+
+  <figure>
+    <svg viewBox="0 0 1000 495" role="img" aria-labelledby="f1t">
+      <title id="f1t">Diagrama del flujo de Libretto con las dos paradas, la PR, el merge y el carril trivial</title>
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+        <marker id="a1t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b21a8"/></marker>
+      </defs>
+      <g stroke="#374151" stroke-width="1.8" fill="none" marker-end="url(#a1)">
+        <line x1="160" y1="100" x2="183" y2="100"/><line x1="325" y1="100" x2="348" y2="100"/><line x1="490" y1="100" x2="513" y2="100"/><line x1="655" y1="100" x2="678" y2="100"/><line x1="820" y1="100" x2="843" y2="100"/>
+        <path d="M915,140 L915,190 L90,190 L90,248"/>
+        <line x1="160" y1="290" x2="183" y2="290"/><line x1="325" y1="290" x2="348" y2="290"/><line x1="490" y1="290" x2="513" y2="290"/><line x1="655" y1="290" x2="678" y2="290"/><line x1="820" y1="290" x2="843" y2="290"/>
+        <line x1="915" y1="330" x2="915" y2="373"/>
+      </g>
+      <!-- tokens travel behind the boxes, visible on the arrows -->
+      <g class="tok">
+        <circle r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="13s" repeatCount="indefinite" path="M90,100 L915,100 L915,190 L90,190 L90,290 L915,290 L915,405"/></circle>
+        <circle r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="13s" begin="-6.5s" repeatCount="indefinite" path="M90,100 L915,100 L915,190 L90,190 L90,290 L915,290 L915,405"/></circle>
+      </g>
+      <text x="255" y="50" text-anchor="middle" font-size="11.5" fill="#78350f">puede preguntarte</text>
+      <text x="420" y="50" text-anchor="middle" font-size="11.5" fill="#78350f">te pide elegir enfoque</text>
+      <text x="915" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">PARADA 1 · tú</text>
+      <text x="500" y="182" text-anchor="middle" font-size="12" fill="#374151">si apruebas el documento (o attacca lo da por aprobado), empieza el código</text>
+      <text x="750" y="230" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">PARADA 2 · solo en /libretto-flow</text><text x="750" y="245" text-anchor="middle" font-size="10" fill="#78350f">en attacca y Atril: automático</text>
+
+      <g font-size="12" text-anchor="middle">
+        <g class="ph glow" style="--i:0" tabindex="0" data-name="find-work · fase 1" data-tip="Busca el trabajo: un cambio a medias, un ticket o lo que has dicho. Deja escrita tu petición literal en proposal.md.">
+          <rect x="20" y="60" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="90" y="80" fill="#1e3a8a" font-size="11">fase 1</text><text x="90" y="101" fill="#1e3a8a" font-size="14" font-weight="700">find-work</text><text x="90" y="121" fill="#1e3a8a">Encontrar el trabajo</text></g>
+        <g class="ph glow" style="--i:1" tabindex="0" data-name="write-spec · fases 2–3" data-tip="Decide si hace falta contrato. Si sí, te entrevista (una pregunta cada vez, o ninguna) y escribe los seis pilares.">
+          <rect x="185" y="60" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="255" y="80" fill="#1e3a8a" font-size="11">fases 2–3</text><text x="255" y="101" fill="#1e3a8a" font-size="14" font-weight="700">write-spec</text><text x="255" y="121" fill="#1e3a8a">Escribir el contrato</text></g>
+        <g class="ph glow" style="--i:2" tabindex="0" data-name="write-plan · fase 5" data-tip="Te ofrece 2–3 enfoques con sus costes, el recomendado primero. Tú eliges. Queda escrito por qué perdieron los demás.">
+          <rect x="350" y="60" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="420" y="80" fill="#1e3a8a" font-size="11">fase 5</text><text x="420" y="101" fill="#1e3a8a" font-size="14" font-weight="700">write-plan</text><text x="420" y="121" fill="#1e3a8a">Elegir el enfoque</text></g>
+        <g class="ph glow" style="--i:3" tabindex="0" data-name="write-tasks · 5→6" data-tip="Corta el trabajo en cajas ordenadas por dependencia; cada caja dice qué criterio cierra.">
+          <rect x="515" y="60" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="585" y="80" fill="#1e3a8a" font-size="11">fase 5→6</text><text x="585" y="101" fill="#1e3a8a" font-size="14" font-weight="700">write-tasks</text><text x="585" y="121" fill="#1e3a8a">Cortar la checklist</text></g>
+        <g class="ph glow" style="--i:4" tabindex="0" data-name="review-spec · lectura en frío" data-tip="Un revisor que no vio la conversación lee el documento y señala huecos, sin proponer respuestas.">
+          <rect x="680" y="60" width="140" height="80" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="750" y="80" fill="#14532d" font-size="11">revisor fresco</text><text x="750" y="101" fill="#14532d" font-size="14" font-weight="700">review-spec</text><text x="750" y="121" fill="#14532d">Lectura en frío</text></g>
+        <g class="ph glow" style="--i:5" tabindex="0" data-name="La parada antes del código" data-tip="Ves contrato, enfoque, cajas y hallazgos del revisor a la vez: sigue al código, cambia el documento o para. En attacca se responde sola al lanzarlo.">
+          <rect x="845" y="60" width="140" height="80" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+          <text x="915" y="80" fill="#78350f" font-size="11">antes del código</text><text x="915" y="101" fill="#78350f" font-size="14" font-weight="700">LA PARADA</text><text x="915" y="121" fill="#78350f">Tú apruebas</text></g>
+
+        <g class="ph glow" style="--i:6" tabindex="0" data-name="build-and-check · fase 6" data-tip="Rama primero, código y prueba proporcionada. Un commit por caja, con la caja marcada en el mismo commit.">
+          <rect x="20" y="250" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="90" y="270" fill="#1e3a8a" font-size="11">fase 6</text><text x="90" y="291" fill="#1e3a8a" font-size="14" font-weight="700">build-and-check</text><text x="90" y="311" fill="#1e3a8a">Construir y probar</text></g>
+        <g class="ph glow" style="--i:7" tabindex="0" data-name="review-work · segunda lectura" data-tip="Otro revisor nuevo lee contrato y cambios y repite las pruebas. La sesión arregla lo que encuentra sin preguntarte.">
+          <rect x="185" y="250" width="140" height="80" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+          <text x="255" y="270" fill="#14532d" font-size="11">revisor fresco</text><text x="255" y="291" fill="#14532d" font-size="14" font-weight="700">review-work</text><text x="255" y="311" fill="#14532d">2.ª lectura en frío</text></g>
+        <g class="ph glow" style="--i:8" tabindex="0" data-name="present-work · fase 7" data-tip="Informe en tus términos: qué se hizo, dónde está la prueba, qué se dejó fuera y el veredicto del revisor sin editar.">
+          <rect x="350" y="250" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="420" y="270" fill="#1e3a8a" font-size="11">fase 7</text><text x="420" y="291" fill="#1e3a8a" font-size="14" font-weight="700">present-work</text><text x="420" y="311" fill="#1e3a8a">Presentar</text></g>
+        <g class="ph glow" style="--i:9" tabindex="0" data-name="record-work · fase 8" data-tip="Pasa el contrato a la especificación viva, borra la carpeta del cambio y hace el commit que lo cierra.">
+          <rect x="515" y="250" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="585" y="270" fill="#1e3a8a" font-size="11">fase 8</text><text x="585" y="291" fill="#1e3a8a" font-size="14" font-weight="700">record-work</text><text x="585" y="311" fill="#1e3a8a">Registrar y cerrar</text></g>
+        <g class="ph glow" style="--i:10" tabindex="0" data-name="La puerta: ¿push?" data-tip="Una sola pregunta: push y abrir la PR, solo push, o no. En attacca la respuesta es sí. Sin remoto no hay pregunta: termina en el commit.">
+          <rect x="680" y="250" width="140" height="80" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+          <text x="750" y="270" fill="#78350f" font-size="11">la puerta</text><text x="750" y="291" fill="#78350f" font-size="14" font-weight="700">¿PUSH?</text><text x="750" y="311" fill="#78350f">attacca: solo</text></g>
+        <g class="ph glow" style="--i:11" tabindex="0" data-name="PR / MR abierta" data-tip="Push de la rama y PR (gh) o MR (glab). La descripción abre con las evidencias y dice qué decidió una persona.">
+          <rect x="845" y="250" width="140" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+          <text x="915" y="270" fill="#1e3a8a" font-size="11">fase 8</text><text x="915" y="291" fill="#1e3a8a" font-size="14" font-weight="700">PR / MR abierta</text><text x="915" y="311" fill="#1e3a8a">con sus evidencias</text></g>
+        <g class="ph glow" style="--i:12" tabindex="0" data-name="Merge: lo haces tú" data-tip="El agente termina en una PR verde. El merge es tuyo; la etiqueta release:* convierte ese merge en un tag de versión.">
+          <rect x="845" y="375" width="140" height="60" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/>
+          <text x="915" y="400" fill="#78350f" font-size="14" font-weight="700">merge: tú</text><text x="915" y="420" fill="#78350f">crea el tag</text></g>
+      </g>
+
+      <path d="M20,118 L8,118 L8,458 L750,458 L750,332" stroke="#6b21a8" stroke-width="2" stroke-dasharray="7 5" fill="none" marker-end="url(#a1t)"/>
+      <text x="420" y="482" text-anchor="middle" font-size="12.5" fill="#6b21a8" font-weight="600">Carril trivial (una errata, un renombrado): se salta de la 2 a la 7 → el cambio, su comprobación, un commit y la pregunta del push</text>
+    </svg>
+    <div class="legend"><span class="l-agent">Libretto (agente)</span><span class="l-rev">Revisor fresco</span><span class="l-human">Tú decides</span><span class="l-triv">Carril trivial</span><span class="l-tok">Ficha: por dónde va el trabajo</span></div>
+  </figure>
+</section>
+
+<!-- 3 -->
+<section id="bucles" class="reveal">
+  <h2><span class="n">3</span>Los bucles</h2>
+  <p>El flujo no es una línea recta: dentro hay bucles que repiten hasta que algo se cumple, y cada uno tiene un límite para no girar para siempre.</p>
+  <div class="grid g2">
+
+    <div class="loopcard reveal">
+      <h4><code>libretto loop &lt;cambio&gt;</code></h4>
+      <p class="sub">Una sesión nueva por cada caja abierta, hasta cerrarlas todas.</p>
+      <figure><svg viewBox="0 0 480 300" role="img" aria-label="Bucle de libretto loop: sesión nueva, cierra una caja, quedan cajas, otra vuelta">
+        <circle class="spin" cx="170" cy="150" r="95" fill="none" stroke="#93c5fd" stroke-width="3" stroke-dasharray="6 9"/>
+        <g fill="#1d4ed8">
+          <path d="M-6,-5 L6,0 L-6,5 z" transform="translate(237.2,82.8) rotate(45)"/>
+          <path d="M-6,-5 L6,0 L-6,5 z" transform="translate(237.2,217.2) rotate(135)"/>
+          <path d="M-6,-5 L6,0 L-6,5 z" transform="translate(102.8,217.2) rotate(225)"/>
+          <path d="M-6,-5 L6,0 L-6,5 z" transform="translate(102.8,82.8) rotate(315)"/>
+        </g>
+        <circle class="tok" r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="2.5s" repeatCount="indefinite" path="M170,55 A95,95 0 0 1 170,245 A95,95 0 0 1 170,55"/></circle>
+        <g font-size="12" text-anchor="middle">
+          <rect x="110" y="33" width="120" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="170" y="51" fill="#1e3a8a" font-weight="700">Sesión nueva</text><text x="170" y="68" fill="#1e3a8a" font-size="11">(attacca)</text>
+          <rect x="215" y="130" width="100" height="40" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="265" y="154" fill="#1e3a8a" font-weight="700">Cierra 1 caja</text>
+          <rect x="110" y="225" width="120" height="42" rx="8" fill="#f3f4f6" stroke="#374151"/><text x="170" y="250" fill="#1f2933" font-weight="700">¿Quedan cajas?</text>
+          <rect x="25" y="130" width="100" height="40" rx="8" fill="#f3f4f6" stroke="#374151"/><text x="75" y="149" fill="#1f2933" font-size="11.5">sí: otra</text><text x="75" y="163" fill="#1f2933" font-size="11.5">vuelta</text>
+        </g>
+        <g stroke="#1d4ed8" stroke-width="1.5" fill="#fff">
+          <rect x="140" y="138" width="12" height="12" rx="2"/><rect x="156" y="138" width="12" height="12" rx="2"/><rect x="172" y="138" width="12" height="12" rx="2"/><rect x="188" y="138" width="12" height="12" rx="2"/>
+        </g>
+        <g stroke="#15803d" stroke-width="2.2" fill="none">
+          <path class="t1" d="M142,144 l3,3 l6,-7"/><path class="t2" d="M158,144 l3,3 l6,-7"/><path class="t3" d="M174,144 l3,3 l6,-7"/><path class="t4" d="M190,144 l3,3 l6,-7"/>
+        </g>
+        <text x="170" y="167" text-anchor="middle" font-size="10.5" fill="#4b5563">checklist</text>
+        <g font-size="11.5" text-anchor="middle">
+          <text x="402" y="40" font-weight="700" fill="#1f2933">Sale cuando:</text>
+          <rect x="335" y="52" width="135" height="40" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="402" y="69" fill="#14532d">todas cerradas</text><text x="402" y="84" fill="#14532d">→ fin</text>
+          <rect x="335" y="102" width="135" height="40" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="402" y="119" fill="#78350f">2 rondas sin</text><text x="402" y="134" fill="#78350f">cerrar nada → para</text>
+          <rect x="335" y="152" width="135" height="40" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="402" y="169" fill="#78350f">tope --max (10)</text><text x="402" y="184" fill="#78350f">→ para</text>
+          <rect x="335" y="202" width="135" height="40" rx="8" fill="#fee2e2" stroke="#b91c1c"/><text x="402" y="219" fill="#7f1d1d" font-weight="700">nunca hace</text><text x="402" y="234" fill="#7f1d1d" font-weight="700">push</text>
+        </g>
+        <text x="240" y="292" text-anchor="middle" font-size="11.5" fill="#4b5563">Lo lanzas tú desde tu terminal; el agente no lo arranca.</text>
+      </svg></figure>
+    </div>
+
+    <div class="loopcard reveal">
+      <h4>Dentro de <code>build-and-check</code>: rojo → verde</h4>
+      <p class="sub">Por cada caja: la prueba se ve fallar, el código la pone en verde, commit.</p>
+      <figure><svg viewBox="0 0 480 300" role="img" aria-label="Bucle rojo verde commit por caja, con los límites de parada">
+        <circle class="spin" cx="165" cy="155" r="88" fill="none" stroke="#fca5a5" stroke-width="3" stroke-dasharray="6 9"/>
+        <g fill="#374151">
+          <path d="M-6,-5 L6,0 L-6,5 z" transform="translate(241.2,111) rotate(60)"/>
+          <path d="M-6,-5 L6,0 L-6,5 z" transform="translate(165,243) rotate(180)"/>
+          <path d="M-6,-5 L6,0 L-6,5 z" transform="translate(88.8,111) rotate(300)"/>
+        </g>
+        <circle class="tok" r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="3s" repeatCount="indefinite" path="M165,67 A88,88 0 0 1 165,243 A88,88 0 0 1 165,67"/></circle>
+        <g font-size="12" text-anchor="middle">
+          <rect x="110" y="45" width="110" height="44" rx="8" fill="#fee2e2" stroke="#b91c1c"/><text x="165" y="63" fill="#7f1d1d" font-weight="700">Prueba en ROJO</text><text x="165" y="80" fill="#7f1d1d" font-size="11">se ve fallar</text>
+          <rect x="190" y="178" width="102" height="44" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="241" y="196" fill="#14532d" font-weight="700">Código</text><text x="241" y="213" fill="#14532d" font-size="11">→ VERDE</text>
+          <rect x="38" y="178" width="102" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="89" y="196" fill="#1e3a8a" font-weight="700">Commit</text><text x="89" y="213" fill="#1e3a8a" font-size="11">caja marcada</text>
+          <text x="165" y="150" fill="#4b5563" font-size="11">siguiente</text><text x="165" y="164" fill="#4b5563" font-size="11">caja</text>
+        </g>
+        <g font-size="11.5" text-anchor="middle">
+          <text x="395" y="48" font-weight="700" fill="#1f2933">Si falla:</text>
+          <rect x="320" y="60" width="150" height="44" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="395" y="78" fill="#78350f">2 fallos en una tarea</text><text x="395" y="94" fill="#78350f">→ tarea parada</text>
+          <rect x="320" y="116" width="150" height="44" rx="8" fill="#fee2e2" stroke="#b91c1c"/><text x="395" y="134" fill="#7f1d1d">2 tareas paradas</text><text x="395" y="150" fill="#7f1d1d">→ sesión parada</text>
+          <text x="395" y="190" fill="#1f2933">Una prueba nunca se</text><text x="395" y="206" fill="#1f2933">debilita ni se borra</text><text x="395" y="222" fill="#1f2933">para salir en verde.</text>
+        </g>
+        <text x="240" y="285" text-anchor="middle" font-size="11.5" fill="#4b5563">Cuando la forma ya se conoce (y siempre en un bug), la prueba va primero.</text>
+      </svg></figure>
+    </div>
+
+    <div class="loopcard reveal">
+      <h4><code>review-work</code>: encuentra, arregla, re-ejecuta</h4>
+      <p class="sub">Una sola pasada de arreglos. No hay bucle de revisión.</p>
+      <figure><svg viewBox="0 0 480 300" role="img" aria-label="El revisor encuentra, la sesión arregla, repite las pruebas tocadas e informa; no se vuelve a revisar">
+        <defs><marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+        <marker id="acr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b91c1c"/></marker></defs>
+        <g stroke="#374151" stroke-width="1.6" fill="none" marker-end="url(#ac)">
+          <line x1="145" y1="66" x2="173" y2="66"/><line x1="305" y1="66" x2="333" y2="66"/><line x1="400" y1="92" x2="400" y2="198"/>
+        </g>
+        <circle class="tok" r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="4s" repeatCount="indefinite" path="M80,66 L400,66 L400,222"/></circle>
+        <path d="M355,94 Q240,180 80,94" stroke="#b91c1c" stroke-width="1.8" stroke-dasharray="6 5" fill="none" marker-end="url(#acr)"/>
+        <g stroke="#b91c1c" stroke-width="3"><line x1="220" y1="128" x2="238" y2="146"/><line x1="238" y1="128" x2="220" y2="146"/></g>
+        <text x="229" y="166" text-anchor="middle" font-size="11.5" font-weight="700" fill="#7f1d1d">no se vuelve a revisar</text>
+        <g font-size="12" text-anchor="middle">
+          <rect x="15" y="40" width="130" height="52" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="80" y="62" fill="#14532d" font-weight="700">work-reviewer</text><text x="80" y="79" fill="#14532d" font-size="11">encuentra</text>
+          <rect x="175" y="40" width="130" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="240" y="62" fill="#1e3a8a" font-weight="700">La sesión</text><text x="240" y="79" fill="#1e3a8a" font-size="11">lo arregla</text>
+          <rect x="335" y="40" width="130" height="52" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="400" y="62" fill="#1e3a8a" font-weight="700">Repite las</text><text x="400" y="79" fill="#1e3a8a" font-size="11">pruebas tocadas</text>
+          <rect x="335" y="200" width="130" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="400" y="218" fill="#1e3a8a" font-weight="700">Informe</text><text x="400" y="235" fill="#1e3a8a" font-size="11">(fase 7)</text>
+          <rect x="15" y="200" width="290" height="44" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="160" y="218" fill="#78350f">2 intentos fallidos en un hallazgo</text><text x="160" y="235" fill="#78350f">→ se informa como no arreglado</text>
+        </g>
+        <text x="240" y="285" text-anchor="middle" font-size="11.5" fill="#4b5563">Cada hallazgo, arreglado o no, se apunta en lessons.md.</text>
+      </svg></figure>
+    </div>
+
+    <div class="loopcard reveal">
+      <h4>La parada: "cambia el documento primero"</h4>
+      <p class="sub">Si no te convence, el documento vuelve atrás antes de tocar código.</p>
+      <figure><svg viewBox="0 0 480 300" role="img" aria-label="Documento, revisor, parada; desde la parada se puede volver a cambiar el documento, seguir al código o parar">
+        <defs><marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+        <marker id="ada" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b45309"/></marker></defs>
+        <g stroke="#374151" stroke-width="1.6" fill="none" marker-end="url(#ad)">
+          <line x1="155" y1="144" x2="178" y2="144"/><line x1="300" y1="144" x2="323" y2="144"/>
+          <line x1="410" y1="168" x2="410" y2="213"/><path d="M350,168 L290,213"/>
+        </g>
+        <path d="M395,118 C395,35 85,35 85,118" stroke="#b45309" stroke-width="2.2" stroke-dasharray="7 5" fill="none" marker-end="url(#ada)"/>
+        <circle class="tok" r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="4.5s" repeatCount="indefinite" path="M85,144 L395,144 C395,35 85,35 85,144"/></circle>
+        <text x="240" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">"Cambia el documento primero"</text>
+        <g font-size="12" text-anchor="middle">
+          <rect x="15" y="120" width="140" height="48" rx="8" fill="#f3f4f6" stroke="#374151"/><text x="85" y="140" fill="#1f2933" font-weight="700">Documento</text><text x="85" y="157" fill="#1f2933" font-size="11">del cambio</text>
+          <rect x="180" y="120" width="120" height="48" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="240" y="140" fill="#14532d" font-weight="700">spec-reviewer</text><text x="240" y="157" fill="#14532d" font-size="11">lectura en frío</text>
+          <rect x="325" y="120" width="140" height="48" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/><text x="395" y="140" fill="#78350f" font-weight="700">PARADA</text><text x="395" y="157" fill="#78350f" font-size="11">¿cómo sigo?</text>
+          <rect x="335" y="215" width="130" height="44" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="400" y="233" fill="#1e3a8a" font-weight="700">Sigue al código</text><text x="400" y="250" fill="#1e3a8a" font-size="11">(recomendado)</text>
+          <rect x="190" y="215" width="110" height="44" rx="8" fill="#f3f4f6" stroke="#374151"/><text x="245" y="242" fill="#1f2933" font-weight="700">Para aquí</text>
+        </g>
+        <text x="240" y="288" text-anchor="middle" font-size="11.5" fill="#4b5563">En modo sin paradas (attacca) esta parada se responde sola al lanzarlo.</text>
+      </svg></figure>
+    </div>
+  </div>
+  <p style="margin-top:14px">El quinto bucle, el de <a href="#errores">aprender de las correcciones</a>, está en la sección 10; el recorrido sin pausas de attacca, arriba en la <a href="#flujo">sección 2</a>.</p>
+</section>
+
+<!-- 4 -->
+<section id="po" class="reveal">
+  <h2><span class="n">4</span>Qué haces tú en cada momento</h2>
+  <div class="modes">
+    <div class="mode flow"><h4>Si usas <code>/libretto-flow</code></h4><p>Te para en las dos cajas ámbar gruesas de abajo y espera tu respuesta.</p></div>
+    <div class="mode att"><h4>Si usas <code>/libretto-attacca</code> (o el modo automático)</h4><p>Esas dos cajas se responden solas: no te espera. Tu control está después, en el informe y en la descripción de la PR, que separa lo que decidió una persona de lo que se asumió.</p></div>
+  </div>
+  <p>Una parada es un sitio donde <strong>puedes cambiar algo</strong>. Si la única respuesta posible fuera "sí, sigue", sería un trámite, y Libretto los quita.</p>
+
+  <h3>Antes del código</h3>
+  <figure>
+    <svg viewBox="0 0 1000 380" role="img" aria-labelledby="f2t">
+      <title id="f2t">Carriles antes del código: tú, Libretto y los revisores frescos</title>
+      <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+      <rect x="0" y="10" width="1000" height="115" fill="#fffbeb"/><rect x="0" y="130" width="1000" height="115" fill="#eff6ff"/><rect x="0" y="250" width="1000" height="115" fill="#f0fdf4"/>
+      <text x="12" y="65" font-size="14" font-weight="700" fill="#78350f">Tú (PO)</text>
+      <text x="12" y="183" font-size="14" font-weight="700" fill="#1e3a8a">Libretto</text><text x="12" y="201" font-size="12" fill="#1e3a8a">(agente)</text>
+      <text x="12" y="303" font-size="14" font-weight="700" fill="#14532d">Revisores</text><text x="12" y="321" font-size="12" fill="#14532d">frescos</text>
+      <g stroke="#374151" stroke-width="1.6" fill="none" marker-end="url(#a2)">
+        <line x1="170" y1="102" x2="170" y2="153"/>
+        <line x1="230" y1="190" x2="288" y2="190"/><line x1="340" y1="153" x2="340" y2="104"/><line x1="360" y1="104" x2="360" y2="153"/>
+        <line x1="410" y1="190" x2="468" y2="190"/><line x1="520" y1="153" x2="520" y2="104"/><line x1="540" y1="104" x2="540" y2="153"/>
+        <line x1="590" y1="190" x2="648" y2="190"/><line x1="710" y1="225" x2="710" y2="273"/>
+        <path d="M770,310 L890,310 L890,109"/>
+      </g>
+      <g class="tok"><circle r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="9s" repeatCount="indefinite" path="M170,70 L170,190 L350,190 L350,70 L350,190 L530,190 L530,70 L530,190 L710,190 L710,310 L890,310 L890,70"/></circle></g>
+      <text x="882" y="262" text-anchor="end" font-size="11" fill="#14532d">hallazgos sin editar</text>
+      <g font-size="12" text-anchor="middle">
+        <rect x="110" y="38" width="120" height="64" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="170" y="66" fill="#78350f">Pides algo</text><text x="170" y="82" fill="#78350f">o das un ticket</text>
+        <rect x="290" y="38" width="120" height="64" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="350" y="66" fill="#78350f">Respondes</text><text x="350" y="82" fill="#78350f">las preguntas</text>
+        <rect x="470" y="38" width="120" height="64" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="530" y="66" fill="#78350f">Eliges el</text><text x="530" y="82" fill="#78350f">enfoque</text>
+        <rect x="830" y="30" width="120" height="78" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/><text x="890" y="54" fill="#78350f" font-weight="700">PARADA 1</text><text x="890" y="72" fill="#78350f">apruebas o pides</text><text x="890" y="88" fill="#78350f">cambios</text>
+        <rect x="110" y="155" width="120" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="170" y="184" fill="#1e3a8a" font-weight="700">find-work</text><text x="170" y="202" fill="#1e3a8a">crea la propuesta</text>
+        <rect x="290" y="155" width="120" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="350" y="184" fill="#1e3a8a" font-weight="700">write-spec</text><text x="350" y="202" fill="#1e3a8a">te entrevista</text>
+        <rect x="470" y="155" width="120" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="530" y="184" fill="#1e3a8a" font-weight="700">write-plan</text><text x="530" y="202" fill="#1e3a8a">2–3 enfoques</text>
+        <rect x="650" y="155" width="120" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="710" y="184" fill="#1e3a8a" font-weight="700">write-tasks</text><text x="710" y="202" fill="#1e3a8a">la checklist</text>
+        <rect x="650" y="275" width="120" height="70" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="710" y="304" fill="#14532d" font-weight="700">spec-reviewer</text><text x="710" y="322" fill="#14532d">lee el contrato</text>
+      </g>
+    </svg>
+  </figure>
+
+  <h3>Después del código: de la PR al merge</h3>
+  <figure>
+    <svg viewBox="0 0 1000 380" role="img" aria-labelledby="f2bt">
+      <title id="f2bt">Carriles después del código: construir, revisar, informe, push, PR, merge y tag</title>
+      <defs><marker id="a2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+      <rect x="0" y="10" width="1000" height="115" fill="#fffbeb"/><rect x="0" y="130" width="1000" height="115" fill="#eff6ff"/><rect x="0" y="250" width="1000" height="115" fill="#f0fdf4"/>
+      <text x="12" y="65" font-size="14" font-weight="700" fill="#78350f">Tú (PO)</text>
+      <text x="12" y="183" font-size="14" font-weight="700" fill="#1e3a8a">Libretto</text><text x="12" y="201" font-size="12" fill="#1e3a8a">(agente)</text>
+      <text x="12" y="303" font-size="14" font-weight="700" fill="#14532d">Revisores</text><text x="12" y="321" font-size="12" fill="#14532d">frescos</text>
+      <g stroke="#374151" stroke-width="1.6" fill="none" marker-end="url(#a2b)">
+        <path d="M210,190 L216,190 L216,310 L220,310"/>
+        <path d="M322,310 L328,310 L328,190 L330,190"/>
+        <line x1="384" y1="155" x2="384" y2="104"/>
+        <line x1="434" y1="190" x2="442" y2="190"/>
+        <line x1="496" y1="155" x2="496" y2="109"/>
+        <path d="M546,70 L608,70 L608,153"/>
+        <line x1="658" y1="190" x2="666" y2="190"/>
+        <path d="M770,190 L832,190 L832,104"/>
+        <line x1="882" y1="70" x2="890" y2="70"/>
+      </g>
+      <text x="556" y="62" font-size="11" fill="#78350f" font-weight="700">sí</text>
+      <text x="236" y="262" font-size="11" fill="#14532d">hallazgos</text>
+      <g class="tok"><circle r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="9s" repeatCount="indefinite" path="M160,190 L216,190 L216,310 L328,310 L328,190 L384,190 L384,70 L384,190 L496,190 L496,70 L608,70 L608,190 L720,190 L832,190 L832,70 L944,70"/></circle></g>
+      <g font-size="12" text-anchor="middle">
+        <rect x="334" y="40" width="100" height="64" rx="8" fill="#fef3c7" stroke="#b45309"/><text x="384" y="68" fill="#78350f">Lees el</text><text x="384" y="84" fill="#78350f">informe</text>
+        <rect x="446" y="32" width="100" height="77" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/><text x="496" y="56" fill="#78350f" font-weight="700">PARADA 2</text><text x="496" y="74" fill="#78350f">¿push y</text><text x="496" y="90" fill="#78350f">abrir PR?</text>
+        <rect x="782" y="40" width="100" height="64" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/><text x="832" y="66" fill="#78350f" font-weight="700">Revisas</text><text x="832" y="83" fill="#78350f">y haces merge</text>
+        <rect x="894" y="40" width="100" height="64" rx="8" fill="#f3f4f6" stroke="#374151"/><text x="944" y="66" fill="#1f2933" font-weight="700">Tag de</text><text x="944" y="83" fill="#1f2933">versión</text>
+        <rect x="110" y="155" width="100" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="160" y="182" font-size="11" fill="#1e3a8a" font-weight="700">build-and-check</text><text x="160" y="198" fill="#1e3a8a">un commit</text><text x="160" y="213" fill="#1e3a8a">por caja</text>
+        <rect x="334" y="155" width="100" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="384" y="182" fill="#1e3a8a" font-weight="700">present-work</text><text x="384" y="198" fill="#1e3a8a">arregla</text><text x="384" y="213" fill="#1e3a8a">e informa</text>
+        <rect x="446" y="155" width="100" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="496" y="186" fill="#1e3a8a" font-weight="700">record-work</text><text x="496" y="203" fill="#1e3a8a">commit final</text>
+        <rect x="558" y="155" width="100" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="608" y="186" fill="#1e3a8a" font-weight="700">Push</text><text x="608" y="203" fill="#1e3a8a">de la rama</text>
+        <rect x="670" y="155" width="100" height="70" rx="8" fill="#dbeafe" stroke="#1d4ed8"/><text x="720" y="180" fill="#1e3a8a" font-weight="700">Abre la</text><text x="720" y="196" fill="#1e3a8a" font-weight="700">PR / MR</text><text x="720" y="213" fill="#1e3a8a" font-size="11">con evidencias</text>
+        <rect x="222" y="275" width="100" height="70" rx="8" fill="#dcfce7" stroke="#15803d"/><text x="272" y="302" fill="#14532d" font-weight="700">work-reviewer</text><text x="272" y="318" fill="#14532d">repite las</text><text x="272" y="333" fill="#14532d">pruebas</text>
+      </g>
+      <text x="720" y="268" text-anchor="middle" font-size="11" fill="#1e3a8a">gh pr create · glab mr create</text>
+      <text x="902" y="135" text-anchor="middle" font-size="11" fill="#1f2933">la etiqueta release:*</text>
+      <text x="902" y="149" text-anchor="middle" font-size="11" fill="#1f2933">elige la versión</text>
+    </svg>
+    <figcaption>Las cajas ámbar de borde grueso son las paradas y el merge. En attacca, "PARADA 2" se responde "sí": hace push y abre la PR sin preguntar, y la ficha se detiene en tu merge.</figcaption>
+  </figure>
+
+  <div class="grid g3">
+    <div class="card human">
+      <h4>Lo que te preguntan</h4>
+      <ul>
+        <li>Fase 2: lo que, adivinado mal, saldría caro. Puede ser cero.</li>
+        <li>Fase 5: qué enfoque, entre 2 y 3 reales.</li>
+        <li>Fase 1, solo si hay trabajo a medias: ¿lo continúo?</li>
+      </ul>
+      <p style="margin-top:6px">En attacca no pregunta: toma la opción recomendada y la apunta como <em>asumida</em>.</p>
+    </div>
+    <div class="card human">
+      <h4>Lo que apruebas</h4>
+      <ul>
+        <li><strong>Parada 1:</strong> el documento entero junto a lo que encontró el revisor.</li>
+        <li><strong>Parada 2:</strong> push y PR, solo push, o no.</li>
+        <li><strong>El merge</strong>, siempre tú, en cualquier modo.</li>
+      </ul>
+    </div>
+    <div class="card human">
+      <h4>Lo que lees</h4>
+      <ul>
+        <li><strong>Outcomes</strong>, <strong>Scope boundaries</strong> y <strong>Verification criteria</strong> del documento.</li>
+        <li>El informe: qué se hizo, dónde está la prueba y <strong>qué se dejó fuera</strong>.</li>
+        <li>La descripción de la PR: evidencias y lo asumido.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><strong>Por qué la parada está antes del código.</strong> Una frase mal escrita en el contrato se arregla en una línea. El mismo malentendido convertido en código cuesta un día.</div>
+  <p>Después de la fase 5 ya no se pregunta: una duda nueva se apunta como <em>hallazgo</em> en el informe, con lo que se asumió y qué cambiaría si es un error.</p>
+</section>
+
+<!-- 5 -->
+<section id="trabajo" class="reveal">
+  <h2><span class="n">5</span>De dónde sale el trabajo</h2>
+  <p>La fase 1 mira tres fuentes, <strong>siempre en este orden</strong>, y carga una sola pieza de trabajo.</p>
+  <figure>
+    <svg viewBox="0 0 1000 300" role="img" aria-labelledby="f3t">
+      <title id="f3t">Árbol de decisión de las tres fuentes de trabajo</title>
+      <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+      <g stroke="#374151" stroke-width="1.8" fill="none" marker-end="url(#a3)">
+        <line x1="270" y1="85" x2="358" y2="85"/><line x1="600" y1="85" x2="688" y2="85"/><line x1="150" y1="150" x2="150" y2="203"/><line x1="480" y1="150" x2="480" y2="203"/>
+      </g>
+      <g class="tok"><circle r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="6s" repeatCount="indefinite" path="M150,85 L835,85"/></circle></g>
+      <g font-size="12.5">
+        <polygon points="150,20 270,85 150,150 30,85" fill="#f3f4f6" stroke="#374151" stroke-width="1.5"/>
+        <text x="150" y="80" text-anchor="middle" fill="#1f2933" font-weight="700">1 · ¿Hay un cambio</text><text x="150" y="97" text-anchor="middle" fill="#1f2933" font-weight="700">a medias?</text>
+        <polygon points="480,20 600,85 480,150 360,85" fill="#f3f4f6" stroke="#374151" stroke-width="1.5"/>
+        <text x="480" y="80" text-anchor="middle" fill="#1f2933" font-weight="700">2 · ¿Has dado un</text><text x="480" y="97" text-anchor="middle" fill="#1f2933" font-weight="700">ticket o URL?</text>
+        <rect x="690" y="45" width="290" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="835" y="72" text-anchor="middle" fill="#1e3a8a" font-weight="700">3 · Lo que has dicho es la tarea</text>
+        <text x="835" y="92" text-anchor="middle" fill="#1e3a8a">Crea proposal.md con Tracker: none</text>
+        <text x="835" y="110" text-anchor="middle" fill="#1e3a8a">y tu petición literal, en una rama nueva</text>
+        <rect x="40" y="205" width="220" height="80" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+        <text x="150" y="232" text-anchor="middle" fill="#78350f" font-weight="700">Te pregunta: ¿lo continúo</text><text x="150" y="250" text-anchor="middle" fill="#78350f">o empiezo otra cosa?</text><text x="150" y="268" text-anchor="middle" fill="#78350f">(cajas o ramas abiertas)</text>
+        <rect x="370" y="205" width="220" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="480" y="232" text-anchor="middle" fill="#1e3a8a" font-weight="700">Lee el ticket de Jira</text><text x="480" y="250" text-anchor="middle" fill="#1e3a8a">con la CLI jira, descripción</text><text x="480" y="268" text-anchor="middle" fill="#1e3a8a">incluida (nunca pide tu token)</text>
+      </g>
+      <g font-size="12" font-weight="700" fill="#374151"><text x="314" y="76" text-anchor="middle">no</text><text x="644" y="76" text-anchor="middle">no</text><text x="162" y="182">sí</text><text x="492" y="182">sí</text></g>
+      <text x="835" y="200" text-anchor="middle" font-size="12.5" fill="#1f2933">"Lo que has dicho" es una fuente de pleno derecho,</text>
+      <text x="835" y="218" text-anchor="middle" font-size="12.5" fill="#1f2933">no un plan B: así llega casi todo el trabajo.</text>
+    </svg>
+    <figcaption>Primero lo de casa: empezar algo nuevo con otra cosa a medias es como se abandona lo que estaba a medias.</figcaption>
+  </figure>
+  <h3>La cola de ideas</h3>
+  <div class="grid g2">
+    <div class="card"><h4><code>/libretto-queue</code> · apuntar</h4><p>Captura ideas una tras otra: tu frase literal y una fecha <code>Queued:</code>. Sin contrato, sin rama, sin código. Una idea en cola <strong>no bloquea</strong> nada.</p></div>
+    <div class="card"><h4><code>/libretto-next</code> · empezar una</h4><p>Te ofrece la más antigua (o eliges otra; así se reordena la cola), crea la rama y entra directa en la fase 2.</p></div>
+  </div>
+  <p style="margin-top:12px">Son dos comandos a propósito: <code>/libretto-flow EUCAR-1234</code> hace <em>ese</em> ticket, siempre. Nunca cambia lo que le das por algo de la cola.</p>
+</section>
+
+<!-- 6 -->
+<section id="documento" class="reveal">
+  <h2><span class="n">6</span>El documento del cambio</h2>
+  <p>Todo el cambio vive en <strong>un solo fichero</strong>, <code>.agents/changes/&lt;nombre&gt;/proposal.md</code>, que crece de arriba abajo según avanzan las fases. Las cabeceras están en inglés en el fichero; aquí tienes qué significa cada parte. Lo marcado <span class="tag po">PARA TI</span> es lo que más te interesa leer. (El contenido del ejemplo es inventado.)</p>
+  <div class="doc">
+    <div class="row"><pre># add-relative-discounts
+
+Tracker: EUCAR-1234
+Targets: bundle-products
+Durable decisions: none</pre>
+      <div class="note"><b>Cabecera</b>De qué ticket viene (o <code>none</code> si salió de una conversación), qué parte del producto toca y qué decisiones deben sobrevivir al cambio.</div></div>
+    <div class="row"><pre>## The ask, verbatim
+
+&gt; Quiero descuentos en porcentaje
+&gt; en los packs, no solo en euros.
+
+## Reading
+
+Descuentos relativos para packs.</pre>
+      <div class="note po"><b>Tu petición, literal <span class="tag po">PARA TI</span></b>Copiada palabra por palabra. Parafrasear pierde justo lo que aún no se entendía. Debajo, cómo la leyó el agente.</div></div>
+    <div class="row"><pre>## Decision log
+
+- Q: ¿Se acumula con otras ofertas?
+  → A: No, gana el mayor.
+- Q: ¿Tope máximo?
+  → A: 50 %. (assumed)</pre>
+      <div class="note po"><b>Registro de decisiones <span class="tag po">PARA TI</span></b>Cada respuesta, literal. <code>(assumed)</code> marca lo que el agente supuso sin preguntarte (siempre ocurre en attacca): revísalo.</div></div>
+    <div class="row"><pre>## Outcomes
+## Scope boundaries
+## Constraints
+## Prior decisions
+## Task breakdown
+## Verification criteria</pre>
+      <div class="note po"><b>Los seis pilares (el contrato) <span class="tag po">PARA TI</span></b><strong>Outcomes</strong>: el resultado verificable. <strong>Scope boundaries</strong>: qué entra y qué no. <strong>Constraints</strong>: límites técnicos. <strong>Prior decisions</strong>: lo que no se vuelve a discutir. <strong>Task breakdown</strong>: las piezas. <strong>Verification criteria</strong>: cómo se demuestra cada una, con su prueba.</div></div>
+    <div class="row"><pre>## Approach
+
+Resumen · contexto · el mecanismo ·
+alternativas descartadas y por qué ·
+riesgos · validación y vuelta atrás ·
+complejidad que se mantiene a propósito</pre>
+      <div class="note"><b>El enfoque (el cómo)</b>Lo técnico. Para ti importa la tabla de <strong>alternativas que perdieron</strong>: un diff enseña lo que se hizo, nunca lo que no se hizo ni por qué.</div></div>
+    <div class="row"><pre>## Checklist
+
+- [x] el % se guarda y se sirve
+      · Closes: el % se aplica al pack
+  Evidence: tests en verde; la
+  prueba falló antes del cambio
+- [ ] el tope del 50 % · waits on box 1
+      · Closes: el tope se respeta</pre>
+      <div class="note po"><b>La checklist <span class="tag po">PARA TI</span></b>Siempre al final. Cada caja dice qué criterio cierra (<code>Closes:</code>) y de cuál depende. Una caja cerrada lleva su línea <code>Evidence:</code>: qué se ejecutó y qué mostró. Es tu barra de progreso real.</div></div>
+  </div>
+  <h3>Criterios en EARS: que se puedan suspender</h3>
+  <p>Un criterio en prosa libre solo se puede <em>interpretar</em>, y uno que nadie puede suspender se da por aprobado. EARS es una forma fija de escribirlos (<em>Cuando… el sistema deberá…</em>) que se traduce casi 1:1 en una prueba.</p>
+  <div class="ears">
+    <div class="card bad"><h4>Antes: no se puede suspender</h4><p>"Los descuentos en porcentaje funcionan bien en los packs."</p></div>
+    <div class="card good"><h4>Después: una prueba, sin interpretación</h4><p>"<strong>Cuando</strong> un pack tiene un descuento del 10 %, el sistema <strong>deberá</strong> cobrar el 90 % de la suma de sus productos."<br><code>Proof: nombre-del-test</code></p></div>
+  </div>
+  <p style="margin-top:10px; font-size:14.5px; color:var(--muted)">En el fichero la palabra clave es la inglesa <code>shall</code> ("deberá"); una comprobación automática rechaza un criterio nuevo que no la lleve, y otra rechaza un <code>Proof:</code> que apunte a una prueba que no existe.</p>
+</section>
+
+<!-- 7 -->
+<section id="revisores" class="reveal">
+  <h2><span class="n">7</span>Revisores frescos</h2>
+  <p>Quien escribió algo no puede leerlo en frío: recuerda lo que <em>pensó</em> tan vivamente como lo que <em>escribió</em>, y lee cada hueco como lleno. Por eso Libretto lanza revisores que <strong>no vieron nada de la conversación</strong>.</p>
+  <figure>
+    <svg viewBox="0 0 1000 330" role="img" aria-labelledby="f4t">
+      <title id="f4t">La sesión escribe; los revisores frescos leen sin la conversación</title>
+      <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+      <g stroke="#374151" stroke-width="1.8" fill="none" marker-end="url(#a4)">
+        <path d="M235,145 L308,90"/><path d="M235,185 L308,240"/>
+        <line x1="520" y1="82" x2="613" y2="82"/><line x1="520" y1="247" x2="613" y2="247"/><path d="M520,110 L613,225"/>
+        <line x1="815" y1="82" x2="853" y2="82"/><line x1="815" y1="247" x2="853" y2="247"/>
+      </g>
+      <g class="tok">
+        <circle r="5" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="5s" repeatCount="indefinite" path="M415,82 L922,82"/></circle>
+        <circle r="5" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="5s" begin="-2.5s" repeatCount="indefinite" path="M415,247 L922,247"/></circle>
+      </g>
+      <line x1="568" y1="18" x2="568" y2="315" stroke="#6b7280" stroke-width="2" stroke-dasharray="6 5"/>
+      <text x="568" y="13" text-anchor="middle" font-size="11.5" fill="#374151" font-weight="700">SIN LA CONVERSACIÓN</text>
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="15" y="105" width="220" height="120" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="125" y="138" fill="#1e3a8a" font-size="14" font-weight="700">La sesión (Libretto)</text><text x="125" y="162" fill="#1e3a8a">Escribe el documento</text><text x="125" y="180" fill="#1e3a8a">y el código.</text><text x="125" y="204" fill="#1e3a8a">Recuerda la conversación.</text>
+        <rect x="310" y="40" width="210" height="85" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="1.5"/>
+        <text x="415" y="70" fill="#1f2933" font-size="14" font-weight="700">proposal.md</text><text x="415" y="92" fill="#1f2933">contrato · enfoque</text><text x="415" y="110" fill="#1f2933">· checklist</text>
+        <rect x="310" y="205" width="210" height="85" rx="10" fill="#f3f4f6" stroke="#374151" stroke-width="1.5"/>
+        <text x="415" y="235" fill="#1f2933" font-size="14" font-weight="700">El trabajo</text><text x="415" y="257" fill="#1f2933">cambios en el código</text><text x="415" y="275" fill="#1f2933">y sus pruebas</text>
+        <rect x="615" y="40" width="200" height="85" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+        <text x="715" y="68" fill="#14532d" font-size="14" font-weight="700">spec-reviewer</text><text x="715" y="90" fill="#14532d">antes del código:</text><text x="715" y="108" fill="#14532d">¿se puede construir?</text>
+        <rect x="615" y="205" width="200" height="85" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+        <text x="715" y="233" fill="#14532d" font-size="14" font-weight="700">work-reviewer</text><text x="715" y="255" fill="#14532d">después del código:</text><text x="715" y="273" fill="#14532d">repite cada prueba</text>
+        <rect x="855" y="40" width="135" height="85" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+        <text x="922" y="68" fill="#78350f" font-weight="700">Hallazgos</text><text x="922" y="88" fill="#78350f">a ti, sin editar,</text><text x="922" y="106" fill="#78350f">en la parada</text>
+        <rect x="855" y="205" width="135" height="85" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="922" y="233" fill="#1e3a8a" font-weight="700">Hallazgos</text><text x="922" y="253" fill="#1e3a8a">la sesión los</text><text x="922" y="271" fill="#1e3a8a">arregla y avisa</text>
+      </g>
+      <text x="268" y="92" text-anchor="end" font-size="11.5" fill="#374151">escribe</text>
+      <text x="268" y="250" text-anchor="end" font-size="11.5" fill="#374151">escribe</text>
+    </svg>
+    <figcaption>Los revisores solo leen y nunca escriben. Quien arregla es la sesión: si el revisor arreglase lo que encuentra, estaría corrigiendo su propio examen.</figcaption>
+  </figure>
+  <div class="grid g2">
+    <div class="card rev"><h4>spec-reviewer (antes del código)</h4><ul>
+      <li>Ambigüedades que partirían el trabajo en dos lecturas.</li>
+      <li>Criterios que ninguna prueba podría suspender.</li>
+      <li>Caja por caja: qué no responde el documento para construirla.</li>
+      <li>Señala el hueco, nunca propone la respuesta.</li></ul></div>
+    <div class="card rev"><h4>work-reviewer (después del código)</h4><ul>
+      <li>Lee el contrato y los cambios.</li>
+      <li><strong>Vuelve a ejecutar las pruebas</strong>; no se fía del informe del constructor.</li>
+      <li>Cada hallazgo cita un pilar o una prueba, nunca gustos.</li>
+      <li>Se arregla sin preguntarte: incumple algo que ya aprobaste.</li></ul></div>
+  </div>
+  <p style="margin-top:12px">Un revisor que no devuelve nada no cuenta como "todo bien": el silencio no es una revisión limpia.</p>
+</section>
+
+<!-- 8 -->
+<section id="pruebas" class="reveal">
+  <h2><span class="n">8</span>Pruebas y evidencias</h2>
+  <div class="callout blue"><strong>Nada es verdad hasta que se observa.</strong> No se informa como hecho nada que no se haya visto funcionar.</div>
+  <div class="grid g3">
+    <div class="card"><h4>Pruebas proporcionadas</h4><p>Lo justo para que falle si la lógica falla. Lógica delicada (dinero, seguridad): al menos una prueba. Lo que usa un usuario: una de principio a fin. Un error que ya pasó: siempre su prueba de regresión. Una línea sin lógica: ninguna.</p></div>
+    <div class="card"><h4>Gates (puertas)</h4><p>Comprobaciones automáticas que tienen que salir en verde antes de cada commit. Una prueba que falla <strong>nunca</strong> se debilita, se salta ni se borra para pasar: se arregla la causa o se para y se explica.</p></div>
+    <div class="card human"><h4>Sección de Evidencias (mínimo 4) <span class="tag wip">EN CURSO</span></h4><p>La descripción de cada PR/MR abrirá con <code>## Evidence</code>: <strong>al menos cuatro evidencias</strong> de cualquier tipo (vídeo, captura, test rojo→verde, veredicto del revisor, salida de una orden), cada una nombrando el criterio que demuestra. <code>libretto guard</code> rechazará una PR con menos de cuatro. Hoy la regla vigente es una sección <code>## Demo</code> con vídeos: sin vídeo, no hay PR.</p></div>
+  </div>
+  <h3>Así se verá una PR con sus evidencias <span class="tag wip">EN CURSO</span></h3>
+  <p>Una PR de ejemplo (contenido inventado), tal como la escribirá Libretto. Los títulos de las secciones van en inglés porque así se escriben; a la derecha, qué leer en cada una.</p>
+  <div class="pr-wrap">
+    <div class="pr-top">
+      <span class="guard"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="#b91c1c"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="#b91c1c" stroke-width="1.8" fill="none"/></svg>libretto guard: con menos de 4 evidencias, la PR no se puede crear</span>
+    </div>
+    <div class="pr-grid">
+      <div class="r">
+        <div class="pr-cell first">
+          <p class="pr-title">feat(bundles): relative discounts for bundles <span>#128</span></p>
+          <div class="pr-meta"><span class="pr-open">Open</span> wants to merge 6 commits into <span class="pr-branch">main</span> from <span class="pr-branch">feat/add-relative-discounts</span> <span class="pr-label">release:minor</span></div>
+        </div>
+        <div class="po-note reveal"><b>Cabecera</b>La etiqueta <code>release:minor</code> dice qué versión saldrá cuando hagas el merge.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell">
+          <h5>Evidence</h5>
+          <div class="ev reveal"><span class="num">1</span><div><b>Vídeo funcional</b><span class="proves">Demuestra: <em>cuando un pack tiene un 10 %, el carrito cobra el 90 % de la suma.</em></span>
+            <div class="thumb"><div class="vid" aria-hidden="true"><i style="top:12px;width:90px"></i><i class="b" style="top:24px;width:120px"></i><i class="b" style="top:36px;width:70px"></i><span class="play"></span></div><span class="files">functional.gif · functional.mp4</span></div></div></div>
+          <div class="ev reveal"><span class="num">2</span><div><b>Vídeo de terminal: las gates</b><span class="proves">Demuestra: <em>todas las comprobaciones en verde sobre este commit.</em></span>
+            <div class="thumb"><div class="vid" aria-hidden="true"><i style="top:12px;width:110px"></i><i style="top:24px;width:96px"></i><i style="top:36px;width:120px"></i><i style="top:48px;width:80px"></i><span class="play"></span></div><span class="files">gates.gif · gates.mp4</span></div></div></div>
+          <div class="ev reveal"><span class="num">3</span><div><b>Test rojo → verde</b><span class="proves">Demuestra: <em>la prueba falla sin el cambio y pasa con él.</em></span>
+            <div class="tst"><span class="red">--- FAIL: TestRelativeDiscountAppliesToBundle</span> (antes)<br><span class="green">ok&nbsp; bundles&nbsp; 0.41s</span> (después)</div></div></div>
+          <div class="ev reveal"><span class="num">4</span><div><b>Salida de una orden</b><span class="proves">Demuestra: <em>si piden un 60 %, el tope del 50 % se respeta.</em></span>
+            <pre>$ curl -s localhost:8080/bundles/42/price?discount=60
+{"discount": 50, "total": 50.00}</pre></div></div>
+          <span class="evcount">4 evidencias · mínimo 4</span>
+        </div>
+        <div class="po-note key reveal"><b>Empieza por aquí</b>Si no te convencen las evidencias, no sigas leyendo. Cada una dice qué criterio del contrato demuestra; comprueba que cubren lo que pediste.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell"><h5>Why</h5><p>Los packs solo admiten descuentos en euros y marketing no puede lanzar campañas en porcentaje. Ticket: EUCAR-1234.</p></div>
+        <div class="po-note reveal"><b>¿Es tu problema?</b>Debe describir el problema que pediste resolver, no la solución.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell"><h5>What changes</h5><ul>
+          <li>El descuento se guarda como porcentaje o como euros, nunca los dos.</li>
+          <li>Si coincide con otra oferta, gana el mayor (no se acumulan).</li>
+          <li>Tope del 50 %: por encima se recorta, no se rechaza.</li></ul></div>
+        <div class="po-note reveal"><b>Decisiones</b>Lo que se decidió y sus efectos no obvios. No es la lista de commits.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell"><h5>How I verified it</h5>
+          <pre>make test        → ok, 214 tests
+make gates       → las seis en verde</pre>
+          <p><strong>Not checked:</strong> rendimiento con packs de más de 50 productos.</p></div>
+        <div class="po-note reveal"><b>Lee lo que NO se comprobó</b>Las órdenes que se ejecutaron, con su resultado real. Lo no comprobado es un riesgo que aceptas al hacer el merge.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell"><h5>Complexity</h5><p><strong>Level:</strong> medium · un campo nuevo, su validación y el cálculo del precio</p></div>
+        <div class="po-note reveal"><b>Coste de revisar</b>Cuánto cuesta revisarlo, no si está bien hecho.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell"><h5 style="color:#59636e">Deploy steps</h5><div class="omitted">Sección omitida: nadie tiene que hacer nada a mano para desplegar.</div></div>
+        <div class="po-note reveal"><b>Solo si hay pasos a mano</b>Si aparece, alguien tiene que ejecutar algo al desplegar (una consulta, un flag), en orden y con casillas.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell"><h5>Rollback</h5><p>Revert this pull request.</p></div>
+        <div class="po-note reveal"><b>Plan B</b>Cómo se deshace si sale mal. Si toca datos, cada paso con lo que se pierde.</div>
+      </div>
+      <div class="r">
+        <div class="pr-cell last attacca-sec"><h5>What the invocation answered</h5><ul>
+          <li>Stop before code: carried into phase 6 by the invocation.</li>
+          <li>Push and request: yes.</li>
+          <li>Q: ¿Tope máximo? → A: 50 % <span class="assumed">(assumed)</span>. Si es otro, cambia la validación.</li></ul></div>
+        <div class="po-note key reveal"><b>Solo en attacca</b>Las decisiones que nadie te preguntó. Revisa cada <span class="assumed">(assumed)</span>: si alguna no te vale, dilo antes del merge.</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Cuándo se para solo</h3>
+  <ul>
+    <li>Dos fallos en la misma tarea → esa tarea se para. Dos tareas paradas → se para la sesión.</li>
+    <li>Un error que ya ocurrió: primero se escribe la prueba que lo habría cazado, <strong>se ve fallar</strong>, y luego se arregla.</li>
+    <li>Sin evidencias, no se abre la PR: ni siquiera attacca se salta esto.</li>
+  </ul>
+  <p>En el informe final (fase 7) siempre aparecen: qué se hizo en tus términos, dónde está la prueba de cada cosa, y <strong>qué se dejó fuera a propósito y cuándo convendría añadirlo</strong>.</p>
+</section>
+
+<!-- 9 -->
+<section id="modos" class="reveal">
+  <h2><span class="n">9</span>Modos de uso</h2>
+  <table>
+    <tr><th>Comando</th><th>Para qué</th><th>Paradas</th><th>Push y PR</th></tr>
+    <tr><td><code>/libretto-flow</code></td><td>El flujo acompañado: tú respondes y apruebas.</td><td>Las dos</td><td>Te lo pregunta</td></tr>
+    <tr><td><code>/libretto-attacca</code></td><td>Sin pausas. Lo que no puede deducir lo <strong>asume, lo marca como asumido</strong> y lo escribe en el documento, el informe y la descripción de la PR.</td><td>Respondidas al lanzarlo</td><td>Sí, solo (salvo sin remoto o si le dices que no)</td></tr>
+    <tr><td><code>libretto loop &lt;cambio&gt;</code></td><td>Desde tu terminal: una sesión attacca nueva por cada caja abierta hasta cerrarlas. Para tras dos rondas sin cerrar nada o a las 10.</td><td>Ninguna</td><td>Nunca</td></tr>
+    <tr><td><code>/libretto-status</code></td><td>Qué hay en curso, cuántas cajas quedan, qué puede empezar ya y qué hay en cola.</td><td>Solo lee</td><td>—</td></tr>
+    <tr><td><code>/libretto-queue</code> · <code>/libretto-next</code></td><td>Apuntar ideas / empezar la siguiente.</td><td>next te pregunta cuál</td><td>—</td></tr>
+    <tr><td><code>/libretto-review &lt;URL&gt;</code></td><td>Revisar una PR/MR con cinco revisores frescos: intención, seguridad, diseño, fiabilidad y pruebas.</td><td>Solo informa, nunca bloquea</td><td>—</td></tr>
+  </table>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h4>Lo que attacca NO salta</h4><ul>
+      <li>Una gate que falla: se para donde está.</li>
+      <li>Una herramienta sin configurar (jira, gh, glab).</li>
+      <li>Una PR sin evidencias.</li>
+      <li>Nunca hace merge, tag ni release.</li></ul></div>
+    <div class="card human"><h4>La única pregunta de attacca</h4><p>La versión: qué etiqueta <code>release:*</code> lleva la PR. Se pregunta al final, con la PR ya abierta, porque un número de versión publicado no se puede retirar.</p></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="errores" class="reveal">
+  <h2><span class="n">10</span>Aprende de sus errores</h2>
+  <p>Cuando corriges algo que el agente ya hizo, esa corrección se apunta. <code>/libretto-retro</code> la gasta después para que <strong>no haya que corregir lo mismo dos veces</strong>.</p>
+  <figure>
+    <svg viewBox="0 0 1000 340" role="img" aria-labelledby="f5t">
+      <title id="f5t">Ciclo de aprendizaje: corrección, registro en lessons.md, retro y arreglo</title>
+      <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+      <circle class="spin" cx="500" cy="175" r="62" fill="none" stroke="#c4b5fd" stroke-width="3" stroke-dasharray="5 9"/>
+      <g stroke="#374151" stroke-width="1.8" fill="none" marker-end="url(#a5)">
+        <path d="M630,55 Q820,60 838,126"/><path d="M838,212 Q820,285 664,290"/><path d="M338,290 Q180,285 162,214"/><path d="M162,128 Q180,60 366,55"/>
+      </g>
+      <g class="tok"><circle r="7" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="8s" repeatCount="indefinite" path="M500,52 L630,55 Q820,60 838,126 L838,212 Q820,285 664,290 L500,290 L338,290 Q180,285 162,214 L162,128 Q180,60 366,55 Z"/></circle></g>
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="370" y="15" width="260" height="75" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+        <text x="500" y="45" fill="#78350f" font-weight="700">1 · Corriges al agente</text><text x="500" y="67" fill="#78350f">o un revisor encuentra un fallo</text>
+        <rect x="700" y="130" width="280" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="840" y="158" fill="#1e3a8a" font-weight="700">2 · Se apunta en lessons.md</text><text x="840" y="179" fill="#1e3a8a">"Dijo:" tus palabras literales</text><text x="840" y="197" fill="#1e3a8a">"Hizo:" lo que había hecho</text>
+        <rect x="340" y="250" width="320" height="80" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/>
+        <text x="500" y="278" fill="#14532d" font-weight="700">3 · La retro lo clasifica</text><text x="500" y="298" fill="#14532d">conocimiento del proyecto · defecto</text><text x="500" y="316" fill="#14532d">del flujo · error puntual</text>
+        <rect x="20" y="130" width="280" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+        <text x="160" y="158" fill="#1e3a8a" font-weight="700">4 · Se arregla donde toca</text><text x="160" y="179" fill="#1e3a8a">si se repite o es una regla:</text><text x="160" y="197" fill="#1e3a8a">una comprobación que falle</text>
+      </g>
+      <text x="500" y="172" text-anchor="middle" font-size="13" fill="#374151" font-weight="700">lessons.md</text>
+      <text x="500" y="190" text-anchor="middle" font-size="11" fill="#374151">no se paga dos veces</text>
+    </svg>
+    <figcaption>Una lección que se repite no se arregla con prosa (que el agente podría saltarse), sino con algo que falla si se rompe: un test, una regla, un hook.</figcaption>
+  </figure>
+  <div class="grid g3">
+    <div class="card"><h4>Conocimiento del proyecto</h4><p>Faltaba un dato de este proyecto: se escribe en su contrato.</p></div>
+    <div class="card"><h4>Defecto del flujo</h4><p>La skill guiaría mal a cualquier proyecto: se <strong>propone</strong> el cambio; la retro nunca lo aplica sola.</p></div>
+    <div class="card"><h4>Error puntual</h4><p>Nada sistemático lo provocó: se marca y se sigue.</p></div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section id="cierre" class="reveal">
+  <h2><span class="n">11</span>Release, versiones y glosario</h2>
+  <figure>
+    <svg viewBox="0 0 1000 150" role="img" aria-labelledby="f6t">
+      <title id="f6t">De la PR al tag: etiqueta release, merge humano, tag</title>
+      <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker></defs>
+      <g stroke="#374151" stroke-width="1.8" fill="none" marker-end="url(#a6)">
+        <line x1="225" y1="75" x2="268" y2="75"/><line x1="480" y1="75" x2="523" y2="75"/><line x1="735" y1="75" x2="778" y2="75"/>
+      </g>
+      <g class="tok"><circle r="6" fill="#d97706" stroke="#fff" stroke-width="2"><animateMotion dur="5s" repeatCount="indefinite" path="M120,75 L882,75"/></circle></g>
+      <g font-size="12.5" text-anchor="middle">
+        <rect x="15" y="35" width="210" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/><text x="120" y="68" fill="#1e3a8a" font-weight="700">PR en verde</text><text x="120" y="90" fill="#1e3a8a">con sus evidencias</text>
+        <rect x="270" y="35" width="210" height="80" rx="10" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/><text x="375" y="62" fill="#1e3a8a" font-weight="700">Etiqueta de versión</text><text x="375" y="83" fill="#1e3a8a">release:patch · minor</text><text x="375" y="101" fill="#1e3a8a">· major (se pregunta)</text>
+        <rect x="525" y="35" width="210" height="80" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2.5"/><text x="630" y="68" fill="#78350f" font-weight="700">Tú haces el merge</text><text x="630" y="90" fill="#78350f">el agente nunca fusiona</text>
+        <rect x="780" y="35" width="205" height="80" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="1.5"/><text x="882" y="68" fill="#14532d" font-weight="700">Tag de versión</text><text x="882" y="90" fill="#14532d">sale de la etiqueta</text>
+      </g>
+    </svg>
+    <figcaption>El agente termina en una PR verde con su etiqueta. La etiqueta es la lectura; el merge es el consentimiento.</figcaption>
+  </figure>
+  <ul>
+    <li><strong>Una etiqueta <code>release:*</code> por merge</strong>: cada merge a la rama principal produce un tag. Sin etiqueta no hay tag.</li>
+    <li><strong>patch</strong>: arreglos sin cambiar ninguna promesa. <strong>minor</strong>: algo nuevo o una promesa nueva. <strong>major</strong>: se pregunta siempre y se espera la respuesta.</li>
+    <li>Al cerrar el cambio, el contrato pasa a la <strong>especificación viva</strong> y la carpeta del cambio se borra: siempre hay una sola especificación actual.</li>
+  </ul>
+  <h3>Glosario</h3>
+  <dl class="gloss">
+    <dt>Spec</dt><dd>La especificación: qué promete el producto y cómo se demuestra. Hay una viva por capacidad.</dd>
+    <dt>Capability</dt><dd>Una capacidad del producto (p. ej. "packs de productos"). Las specs se organizan por capacidad, nunca por ticket.</dd>
+    <dt>Contrato</dt><dd>Los seis pilares del documento del cambio: lo que se acuerda en la parada.</dd>
+    <dt>Checklist</dt><dd>La lista de cajas al final del documento del cambio, en orden de dependencia.</dd>
+    <dt>Box (caja)</dt><dd>Una unidad de trabajo de la checklist. Se marca en el mismo commit que el trabajo que la cierra.</dd>
+    <dt>EARS</dt><dd>Forma fija de escribir criterios ("Cuando… el sistema deberá…") para que se puedan suspender.</dd>
+    <dt>Evidencia</dt><dd>Algo observado que demuestra un criterio: un vídeo, una captura, un test rojo→verde, la salida de una orden, el veredicto del revisor.</dd>
+    <dt>Gate</dt><dd>Comprobación automática que tiene que salir en verde. Ningún modo la salta.</dd>
+    <dt>Asumido</dt><dd>Una decisión que el agente tomó sin preguntarte (en attacca), marcada <code>(assumed)</code> para que la revises.</dd>
+    <dt>Carril trivial</dt><dd>Atajo para cambios donde nadie podría discrepar sobre qué es "hecho": solo el cambio, su comprobación, un commit y la pregunta del push.</dd>
+    <dt>Worktree</dt><dd>Una copia de trabajo aislada del mismo repositorio, para trabajar sin pisar otra cosa.</dd>
+    <dt>PR / MR</dt><dd>Pull request (GitHub) o merge request (GitLab): la propuesta de cambio que alguien revisa antes de fusionar.</dd>
+    <dt>Merge</dt><dd>Fusionar la PR en la rama principal. Siempre lo hace una persona.</dd>
+    <dt>Tag</dt><dd>La marca de versión (p. ej. <code>v0.6.1</code>) que se crea con cada merge a partir de su etiqueta <code>release:*</code>.</dd>
+  </dl>
+</section>
+
+<footer>Fuentes: docs/FLOW.md, AGENTS.md, las skills y los comandos de libretto-automata.</footer>
+</main>
+</div>
+
+<script>
+(function () {
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce) document.querySelectorAll('svg').forEach(function (s) { if (s.pauseAnimations) s.pauseAnimations(); });
+
+  var els = document.querySelectorAll('.reveal');
+  if (reduce || !('IntersectionObserver' in window)) {
+    els.forEach(function (e) { e.classList.add('in'); });
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
+    }, { threshold: 0.08 });
+    els.forEach(function (e) { io.observe(e); });
+    // Safety net for engines that never deliver the observer callback (headless, print).
+    var sweep = function () {
+      els.forEach(function (e) { if (e.getBoundingClientRect().top < window.innerHeight) e.classList.add('in'); });
+    };
+    window.addEventListener('load', function () { setTimeout(sweep, 600); });
+    window.addEventListener('scroll', sweep, { passive: true });
+    window.addEventListener('beforeprint', function () { els.forEach(function (e) { e.classList.add('in'); }); });
+  }
+
+  var links = {};
+  document.querySelectorAll('nav.index a').forEach(function (a) { links[a.getAttribute('href').slice(1)] = a; });
+  if ('IntersectionObserver' in window) {
+    var nav = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting && links[en.target.id]) {
+          Object.keys(links).forEach(function (k) { links[k].classList.remove('on'); });
+          links[en.target.id].classList.add('on');
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('main section[id]').forEach(function (s) { nav.observe(s); });
+  }
+
+  var tip = document.getElementById('tip');
+  function show(el, x, y) {
+    tip.innerHTML = '';
+    var b = document.createElement('b'); b.textContent = el.getAttribute('data-name');
+    tip.appendChild(b); tip.appendChild(document.createTextNode(el.getAttribute('data-tip')));
+    var w = 300, left = Math.min(x + 14, window.innerWidth - w - 10);
+    tip.style.left = left + 'px'; tip.style.top = (y + 16) + 'px';
+    tip.classList.add('show');
+  }
+  function hide() { tip.classList.remove('show'); }
+  document.querySelectorAll('.ph').forEach(function (el) {
+    el.addEventListener('mousemove', function (e) { show(el, e.clientX, e.clientY); });
+    el.addEventListener('mouseleave', hide);
+    el.addEventListener('focus', function () { var r = el.getBoundingClientRect(); show(el, r.left, r.bottom - 10); });
+    el.addEventListener('blur', hide);
+  });
+})();
+</script>
+</body>
+</html>
