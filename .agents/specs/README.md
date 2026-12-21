@@ -1055,6 +1055,11 @@ Getting the repository the tool lives in, refreshing it, deciding when the compi
 - {a repository with no remote says so rather than failing internal/repo/git_test.go TestHasRemoteDistinguishesNoRemoteFromAnError}
 - {`Head` returns the commit the repository is actually on internal/repo/git_test.go TestHeadIsTheCurrentCommit}
 - {**a repository with no commits gives `Head` an empty answer, not an error** — the one call that deliberately swallows a git failure, pinned so a later tidy-up cannot turn it into an error and break the empty-repository path in silence internal/repo/git_test.go TestHeadOnARepositoryWithNoCommitsIsEmptyNotAnError}
+- {**When the running binary records a clean commit that the repository has, the rebuild decision shall be true exactly when Go sources or module files changed between that commit and HEAD.** internal/repo/git_test.go TestStaleWhenGoMovedSinceTheBinaryCommit}
+- {**When the running binary was built from HEAD, the rebuild decision shall be false even if the pull brought Go changes it already contains.** internal/repo/git_test.go TestNotStaleWhenBuiltFromHead}
+- {**If the binary was built from a dirty tree, or from a commit the repository does not have, then the rebuild decision shall be true.** internal/repo/git_test.go TestStaleWhenTheBinaryCommitCannotBeRead}
+- {**Where the binary records no commit, the rebuild decision shall be true exactly when Go sources or module files changed between the pre-pull HEAD and HEAD.** internal/repo/git_test.go TestStaleFallsBackToThePullRange}
+- {**When given build info carrying `vcs.revision` and `vcs.modified`, `Revision` shall return that commit and whether the tree was modified, and an empty commit when the settings are absent.** internal/repo/git_test.go TestRevisionReadsTheBuildSettings}
 - {`ChangedSince` names the paths a commit touched and no others internal/repo/git_test.go TestChangedSinceNamesOnlyWhatChanged}
 - {an empty revision means "nothing to compare against", not a diff against everything internal/repo/git_test.go TestChangedSinceWithNoRevisionIsEmpty}
 - {**`Pull` brings a commit across from a local bare remote** — no network, so the test cannot flake on one internal/repo/git_test.go TestPullFetchesFromALocalRemote}

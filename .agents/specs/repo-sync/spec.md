@@ -14,8 +14,12 @@ binary has been invalidated by what arrived, and knowing whether a newer release
   flag exists to argue otherwise.
 - **No remote is not an error.** The pull is skipped with a clear message and relinking
   still happens, because relinking is useful on its own.
-- **A pull that carried Go changes triggers a rebuild.** A pull carrying only markdown
-  does not, which is most pulls in a project whose payload is prose.
+- **Go changes the running binary lacks trigger a rebuild** — the range is the commit the
+  binary was built from (its `vcs.revision`) to HEAD after the pull, so a pull that brought
+  nothing still rebuilds a stale binary, and a pull bringing Go the binary already has does
+  not. Markdown alone never rebuilds, which is most changes in a project whose payload is
+  prose. A binary built dirty, or from a commit this repository cannot diff, is rebuilt;
+  one that records no commit falls back to what the pull brought.
 - **After a rebuild, the running process says so.** It is still the old binary; the
   upgrade takes effect next invocation. Pretending otherwise would be a claim about
   code that is not executing.
@@ -165,6 +169,11 @@ one. Rename is atomic.
   replaced it and was itself replaced by a release asset, because `git pull` is the wrong
   thing to say to somebody who only wanted to use the tool. `distribution` carries that
   decision now.
+- **The binary's commit comes from Go's build info** (`vcs.revision`, `vcs.modified`), never
+  parsed out of the version string (2026-12-21, Pau: "vcs.revision"): a bare tag carries no
+  sha, and always rebuilding would charge prose a compile. `Stale` is a function over `Git`,
+  not a seventh method — the six questions stand. Ceiling: a binary built with
+  `-buildvcs=false` or outside a git tree records nothing and keeps the pull-range rule.
 - **`git ls-remote` over the GitHub API and the Go module proxy**, for the release check.
   No token, no rate limit, no JSON, and it works against a fork.
 
@@ -194,6 +203,23 @@ one. Rename is atomic.
   call that deliberately swallows a git failure, pinned so a later tidy-up cannot turn
   it into an error and break the empty-repository path in silence
   Proof: internal/repo/git_test.go TestHeadOnARepositoryWithNoCommitsIsEmptyNotAnError
+- **When the running binary records a clean commit that the repository has, the rebuild
+  decision shall be true exactly when Go sources or module files changed between that
+  commit and HEAD.**
+  Proof: internal/repo/git_test.go TestStaleWhenGoMovedSinceTheBinaryCommit
+- **When the running binary was built from HEAD, the rebuild decision shall be false even
+  if the pull brought Go changes it already contains.**
+  Proof: internal/repo/git_test.go TestNotStaleWhenBuiltFromHead
+- **If the binary was built from a dirty tree, or from a commit the repository does not
+  have, then the rebuild decision shall be true.**
+  Proof: internal/repo/git_test.go TestStaleWhenTheBinaryCommitCannotBeRead
+- **Where the binary records no commit, the rebuild decision shall be true exactly when
+  Go sources or module files changed between the pre-pull HEAD and HEAD.**
+  Proof: internal/repo/git_test.go TestStaleFallsBackToThePullRange
+- **When given build info carrying `vcs.revision` and `vcs.modified`, `Revision` shall
+  return that commit and whether the tree was modified, and an empty commit when the
+  settings are absent.**
+  Proof: internal/repo/git_test.go TestRevisionReadsTheBuildSettings
 - `ChangedSince` names the paths a commit touched and no others
   Proof: internal/repo/git_test.go TestChangedSinceNamesOnlyWhatChanged
 - an empty revision means "nothing to compare against", not a diff against everything
@@ -272,5 +298,5 @@ still unimplemented.
 - a dirty tree refuses to pull and changes no links
 - a missing remote skips the pull and relinks anyway
 - a pull carrying only markdown does not rebuild
-- a pull carrying Go sources rebuilds, and the notice is printed
+- Go changes the running binary lacks rebuild, and the notice is printed
 - a failed rebuild after a successful pull reports both facts

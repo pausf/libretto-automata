@@ -95,7 +95,7 @@ false.
 
 ### `update` brings the installation up to date
 
-| in a checkout | pull, rebuild when Go moved, relink |
+| in a checkout | pull, rebuild when the running binary lacks Go changes HEAD has, relink |
 | anywhere else | `go install` the newest version, relink |
 
 **One command, because for the person typing it there is one meaning:** put me on the newest
