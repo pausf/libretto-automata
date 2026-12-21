@@ -2,9 +2,9 @@ package repo
 
 import (
 	"os"
-	"runtime/debug"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
