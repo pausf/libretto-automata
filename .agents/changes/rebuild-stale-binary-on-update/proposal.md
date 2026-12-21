@@ -162,4 +162,5 @@ None.
 
 ## Checklist
 
-- [ ] update rebuilds from the binary's own commit: Revision and Stale with their tests, wired into updateCheckout · Closes: all five criteria
+- [x] update rebuilds from the binary's own commit: Revision and Stale with their tests, wired into updateCheckout · Closes: all five criteria
+  Evidence: the four Stale/Revision tests red against today's rule, green after; six gates rc 0; temp clone: empty pull printed `already up to date` then `rebuilt`, vcs.revision moved to HEAD · Mutation: 100.00% (5/5, floor 80), no survivor
