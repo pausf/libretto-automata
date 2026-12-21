@@ -990,13 +990,13 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**If `orca worktree create` fails after `current` answered `"ok": true`, then build-and-check shall stop and report the error rather than fall back to `git worktree add`.** scripts/check-payload }
 - {**While the session is already in a linked worktree inside Orca, build-and-check shall still create the Orca child worktree, overriding `using-git-worktrees` Step 0's already-isolated exit but not its consent question.** scripts/check-payload }
 - {**build-and-check shall resolve the executable as `$ORCA_CLI_COMMAND`, else `orca-ide` on Linux, else `orca`.** scripts/check-payload }
-- {**When the push and the request are both confirmed, forge.md shall remove every linked worktree, other than the current one, whose branch is not the base, has commits beyond it, all of them inside the pushed remote branch, and whose tree is clean.** scripts/check-payload }
+- {**When the push and the request are both confirmed, forge.md shall remove every linked worktree, other than the current one, whose branch is not the base, whose tree is clean, and whose branch either has commits beyond the base, all inside the pushed remote branch, or has none beyond it and is held by `<remote>/<branch>`.** scripts/check-payload }
 - {**If a worktree's tree is dirty, then forge.md shall report it and leave it, never passing `--force`.** scripts/check-payload }
 - {**find-work shall invoke `<skill-base>/scan` rather than carry the scan inline.** scripts/check-payload }
 - {**When run at a project root, `scan` shall print `open <file>:<n>` for each change whose checklist holds `<n>` open boxes, and `closed <file>:<n>` for each change whose checklist holds `<n>` closed boxes, counting only boxes outside fences and, in `proposal.md`, only under `## Checklist`.** skills/find-work/scan --self-test}
 - {**If `.agents/changes` is absent or holds no checklist, then `scan` shall print nothing and exit 0.** skills/find-work/scan --self-test}
 - {**forge.md shall invoke `<skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>` rather than carry the cleanup inline.** scripts/check-payload }
-- {**When run, `worktree-cleanup` shall remove each linked worktree, other than the current one, whose branch is not the base, has commits beyond it, all inside the given remote ref, and whose tree is clean — keep its branch, run one `git worktree prune`, and print `removed <path>`; every other worktree is left untouched.** skills/record-work/worktree-cleanup --self-test}
+- {**When run, `worktree-cleanup` shall remove each linked worktree, other than the current one, whose branch is not the base, whose tree is clean, and whose branch either has commits beyond the base, all inside the given remote ref, or has none beyond it and is held by `<remote>/<branch>` — keep its branch, run one `git worktree prune`, and print `removed <path>`; every other worktree is left untouched.** skills/record-work/worktree-cleanup --self-test}
 - {**Where Orca knows a candidate's path, `worktree-cleanup` shall remove it with `orca worktree rm`, and print `branch-gone <branch>` when the removal took the branch.** skills/record-work/worktree-cleanup --self-test}
 - {**If the base does not resolve, or a command fails, then `worktree-cleanup` shall exit non-zero.** skills/record-work/worktree-cleanup --self-test}
 - {**If a candidate's tree is dirty, then `worktree-cleanup` shall leave it and print `left <path>`.** skills/record-work/worktree-cleanup --self-test}
@@ -1017,6 +1017,10 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**`/libretto-pr` shall invoke create-pull-request.** scripts/check-payload }
 - {**If the branch has commits its upstream lacks, or no upstream, then `/libretto-pr` shall ask before pushing.** scripts/check-payload }
 - {**present-work shall name at least four evidences, each with what it shows.** scripts/check-payload }
+- {**When the base already holds every commit of a candidate's branch, and that branch was pushed to the given remote under its own name, `worktree-cleanup` shall remove its clean worktree and print `removed <path>`.** skills/record-work/worktree-cleanup --self-test}
+- {**If a candidate's branch has no commits beyond the base and was never pushed, then `worktree-cleanup` shall leave its worktree.** skills/record-work/worktree-cleanup --self-test}
+- {**If a merged candidate's tree is dirty, then `worktree-cleanup` shall leave it and print `left <path>`.** skills/record-work/worktree-cleanup --self-test}
+- {**forge.md shall state the third condition as either alternative: the branch has work of its own, all inside the pushed remote branch; or the base already holds all of it and `<remote>/<branch>` holds its tip.** scripts/check-payload }
 
 [full spec](payload/spec.md)
 

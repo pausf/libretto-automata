@@ -501,6 +501,7 @@ check_wiring skills/record-work/worktree-cleanup 'worktree rm --worktree "path:\
 check_wiring skills/record-work/worktree-cleanup 'git worktree remove "\$path"' 'worktree-cleanup removes through git otherwise'
 check_wiring skills/record-work/forge.md '^<skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>$' 'forge.md runs the shipped cleanup tool'
 if skills/record-work/worktree-cleanup --self-test >/dev/null 2>&1; then ok 'worktree-cleanup --self-test passes'; else fail 'worktree-cleanup --self-test fails — run it to see which case'; fi
+check_wiring skills/record-work/forge.md 'or the base already holds all of it and' 'forge.md also removes worktrees whose request was merged'
 check_wiring skills/record-work/forge.md 'A dirty worktree is reported and left. Never `--force`' 'forge.md never forces a removal'
 # trim-skill-reading-cost: a skill body loads whole on every invocation, so guidance that
 # applies only on a condition lives in a sibling file, named with its condition on one line.

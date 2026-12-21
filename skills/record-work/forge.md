@@ -90,17 +90,19 @@ correction cost a round trip.
 ## Then remove the worktrees the push made safe
 
 Still on the yes path, from the base branch: remove every linked worktree the push made safe,
-so they do not pile up — in Orca's sidebar or on disk. A worktree is safe when all five hold,
+so they do not pile up — in Orca's sidebar or on disk. A worktree is safe when all four hold,
 each one git command:
 
 - it is linked — not the main checkout — and not the one this session runs in
   (`git rev-parse --show-toplevel`)
 - its branch is not the base
-- its branch has work of its own: `git rev-list --count <base>..<branch>` is above zero
-- all of that work was just pushed: `git merge-base --is-ancestor <branch> <remote>/<pushed-branch>`
+- its branch has work of its own — `git rev-list --count <base>..<branch>` is above zero —
+  and all of it was just pushed: `git merge-base --is-ancestor <branch> <remote>/<pushed-branch>`;
+  or the base already holds all of it and `<remote>/<branch>` holds its tip: the request was
+  merged. A branch never pushed under its own name is a fresh one, and stays
 - its tree is clean: `git -C <path> status --porcelain` prints nothing
 
-Run the tool that ships beside this file, which checks all five and removes what passes:
+Run the tool that ships beside this file, which checks all four and removes what passes:
 
 ```
 <skill-base>/worktree-cleanup <base> <remote>/<pushed-branch>
