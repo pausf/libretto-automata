@@ -2,6 +2,7 @@
 
 Tracker: none
 Targets: repo-sync
+Durable decisions: the one in Prior decisions below
 
 ## The ask
 
@@ -17,6 +18,12 @@ rebuild — `libretto version` still said v0.46.1. Expected: it rebuilds, becaus
 moved between the binary's commit and HEAD. Cause: the rebuild decision diffs `before`
 (HEAD before the pull) against HEAD, so it sees only what this pull brought, never what the
 running binary lacks.
+
+## Decision log
+
+### Session 2026-12-21
+- Q: ¿Quieres que la siguiente PR haga que `libretto update` recompile cuando el binario está por detrás de `HEAD`? → A: si
+- Q: ¿Cómo sabe `libretto update` de qué commit sale el binario? → A: vcs.revision (Recomendado) — rejected: parsing the version string (a bare tag carries no sha; breaks if describe's format moves); always rebuilding (a compile on every update, against the prose-pays-nothing decision)
 
 ## Outcomes
 
@@ -52,6 +59,9 @@ Out:
 
 - `.go`, `go.mod` and `go.sum` invalidate the binary; nothing else does (repo-sync).
 - The rebuild replaces the running binary, through a temp file and a rename (cli, repo-sync).
+- 2026-12-21, Pau: the binary's commit is read from Go's build info (`vcs.revision`,
+  `vcs.modified`), never parsed out of the version string. Ceiling: a binary built with
+  `-buildvcs=false` or outside a git tree records nothing and keeps the pull-range rule.
 - 2026-12-21, Pau: "si" to having `libretto update` rebuild when the binary is behind HEAD.
 
 ## Task breakdown
@@ -75,3 +85,76 @@ Out:
 - **Where the binary records no commit, the rebuild decision shall be true exactly when
   Go sources or module files changed between the pre-pull HEAD and HEAD.**
   Proof: internal/repo/git_test.go TestStaleFallsBackToThePullRange
+- **When given build info carrying `vcs.revision` and `vcs.modified`, `Revision` shall
+  return that commit and whether the tree was modified, and an empty commit when the
+  settings are absent.**
+  Proof: internal/repo/git_test.go TestRevisionReadsTheBuildSettings
+
+## Approach
+
+### Summary
+
+`update` stops diffing from the pre-pull HEAD and diffs from the commit the running binary
+was built from, which Go records in the binary's build info. Two small functions in
+`internal/repo` — `Revision` reads the commit, `Stale` makes the decision — and one call site
+in `updateCheckout` changes.
+
+### Technical context
+
+Go 1.26.5, stdlib `runtime/debug`. Tests in `internal/repo/git_test.go` with its temp-repo
+helpers (`gitRepo`, `write`, `commit`, `run`). Blast radius: `internal/repo/git.go`,
+`internal/repo/git_test.go`, `cmd/libretto/main.go` (`updateCheckout`, ~5 lines), and at
+landing `.agents/specs/repo-sync/spec.md` and the `cli` spec's route line. Gates: the six,
+plus `make mutate` (Go logic).
+
+### The approach
+
+In `internal/repo/git.go`:
+
+- `func Revision(info *debug.BuildInfo) (rev string, modified bool)`: reads the
+  `vcs.revision` and `vcs.modified` settings; nil info or no setting gives `"", false`.
+  It takes the info rather than reading it, as `resolveVersion` does, so both branches test.
+- `func Stale(g Git, rev string, modified bool, before string) (bool, error)`:
+  - `modified` → true;
+  - `rev != ""` → `g.ChangedSince(rev)`; an error (the commit is not in this repository, or
+    git failed) → true, nil: a rebuild is always safe; otherwise `NeedsRebuild(paths)`;
+  - `rev == ""` → `g.ChangedSince(before)`, as today, and its error is returned, as
+    `updateCheckout` returns it today.
+
+It is a function over `Git`, not a seventh method on it: the interface's "six questions and
+nothing more" stands, and `ChangedSince` already answers what `Stale` asks.
+
+In `updateCheckout`, `changed, err := git.ChangedSince(before)` plus
+`repo.NeedsRebuild(changed)` become one `repo.Stale(git, rev, modified, before)`, with
+`rev, modified := repo.Revision(buildInfo())` read once where `buildVersion` already reads
+build info.
+
+### The alternatives it beat
+
+| Considered | Why it lost |
+|---|---|
+| parse the sha out of the `git describe` version string | a bare tag carries no sha; breaks if the format moves (Pau, 2026-12-21) |
+| always rebuild in a checkout | a compile on every update, against the decision that prose pays nothing (Pau, 2026-12-21) |
+| a seventh `Git` method | the interface is pinned at six; `ChangedSince` already answers it |
+
+### Risks
+
+| Risk | Caught by |
+|---|---|
+| `go test` binaries record no vcs settings, so a test of the wiring would take the fallback | the decision is tested through `Stale` with explicit arguments, never through the test binary's own build info |
+| a binary built dirty always rebuilds on update | accepted: a dirty build is a developer's, and one compile is the cost |
+| `Revision` mis-reads the setting names and everything silently takes the fallback | `TestRevisionReadsTheBuildSettings` feeds a BuildInfo with the real keys |
+
+### Validation and rollback
+
+New tests: the five in *Verification criteria*. `TestStaleWhenGoMovedSinceTheBinaryCommit`
+must be seen red against a `Stale` that diffs from `before` (today's rule) — the observed bug —
+before it is believed. `make mutate` on the changed Go lines, floor 80. Rollback: one revert.
+
+### Complexity deliberately kept
+
+None.
+
+## Checklist
+
+- [ ] update rebuilds from the binary's own commit: Revision and Stale with their tests, wired into updateCheckout · Closes: all five criteria
