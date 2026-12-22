@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 )
@@ -284,5 +285,83 @@ func TestOutsideARepositoryTheReadsError(t *testing.T) {
 	}
 	if _, err := s.ChangedSince("HEAD~1"); err == nil {
 		t.Error("ChangedSince() succeeded outside a repository")
+	}
+}
+
+// staleRepo is a repository whose first commit is the binary's and whose second adds Go.
+func staleRepo(t *testing.T) (root, binary, head string) {
+	t.Helper()
+	root = gitRepo(t)
+	write(t, root, "README.md", "one\n")
+	commit(t, root, "first")
+	binary = run(t, root, "rev-parse", "HEAD")
+	write(t, root, "main.go", "package main\n")
+	commit(t, root, "second")
+	return root, binary, run(t, root, "rev-parse", "HEAD")
+}
+
+func TestStaleWhenGoMovedSinceTheBinaryCommit(t *testing.T) {
+	root, binary, head := staleRepo(t)
+	// The observed bug: the pull brought nothing (before == HEAD), the binary is behind.
+	got, err := Stale(Shell{Root: root}, binary, false, head)
+	if err != nil || !got {
+		t.Fatalf("Stale(binary behind on Go, empty pull) = %v, %v; want true", got, err)
+	}
+	write(t, root, "NOTES.md", "prose\n")
+	commit(t, root, "third")
+	got, err = Stale(Shell{Root: root}, head, false, head)
+	if err != nil || got {
+		t.Fatalf("Stale(binary behind on markdown only) = %v, %v; want false", got, err)
+	}
+}
+
+func TestNotStaleWhenBuiltFromHead(t *testing.T) {
+	root, binary, head := staleRepo(t)
+	// The pull brought Go (binary..head), but the binary was built from head.
+	got, err := Stale(Shell{Root: root}, head, false, binary)
+	if err != nil || got {
+		t.Fatalf("Stale(built from HEAD, pull brought Go) = %v, %v; want false", got, err)
+	}
+}
+
+func TestStaleWhenTheBinaryCommitCannotBeRead(t *testing.T) {
+	root, _, head := staleRepo(t)
+	if got, err := Stale(Shell{Root: root}, head, true, head); err != nil || !got {
+		t.Errorf("Stale(dirty build) = %v, %v; want true", got, err)
+	}
+	unknown := strings.Repeat("ab", 20)
+	if got, err := Stale(Shell{Root: root}, unknown, false, head); err != nil || !got {
+		t.Errorf("Stale(unknown commit) = %v, %v; want true", got, err)
+	}
+}
+
+func TestStaleFallsBackToThePullRange(t *testing.T) {
+	root, binary, head := staleRepo(t)
+	if got, err := Stale(Shell{Root: root}, "", false, binary); err != nil || !got {
+		t.Errorf("Stale(no commit, pull brought Go) = %v, %v; want true", got, err)
+	}
+	if got, err := Stale(Shell{Root: root}, "", false, head); err != nil || got {
+		t.Errorf("Stale(no commit, empty pull) = %v, %v; want false", got, err)
+	}
+}
+
+func TestRevisionReadsTheBuildSettings(t *testing.T) {
+	info := &debug.BuildInfo{Settings: []debug.BuildSetting{
+		{Key: "vcs", Value: "git"},
+		{Key: "vcs.revision", Value: "6f327867609509b5f13874d2c9f5b9d8017cde08"},
+		{Key: "vcs.modified", Value: "true"},
+	}}
+	if rev, mod := Revision(info); rev != "6f327867609509b5f13874d2c9f5b9d8017cde08" || !mod {
+		t.Errorf("Revision(dirty) = %q, %v", rev, mod)
+	}
+	info.Settings[2].Value = "false"
+	if rev, mod := Revision(info); rev == "" || mod {
+		t.Errorf("Revision(clean) = %q, %v; want the commit, false", rev, mod)
+	}
+	if rev, mod := Revision(&debug.BuildInfo{}); rev != "" || mod {
+		t.Errorf("Revision(no settings) = %q, %v; want empty", rev, mod)
+	}
+	if rev, mod := Revision(nil); rev != "" || mod {
+		t.Errorf("Revision(nil) = %q, %v; want empty", rev, mod)
 	}
 }
