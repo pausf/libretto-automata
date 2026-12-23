@@ -121,15 +121,8 @@ the set is accepted, and what they surfaced belongs in this report.
 
 **The report is the whole job, and phase 8 follows it in the same turn.**
 
-This phase used to end by waiting, on the reasoning that presenting before the commit
-is only a decision point if "no, not that" is still available. It still is — it just
-arrives one beat later, at phase 8's own question, with the commits written and the
-report in front of the user. A commit on a local branch nobody has seen is not a thing
-that needs undoing; it is the cheapest possible place to change your mind.
-
-What the wait actually cost was a round trip on every single change, and the flow had
-already conceded the point for changes with no spec. Conceding it once for typos and
-holding it everywhere else is how a rule becomes a thing people route around.
+"No, not that" is still available at phase 8's question, with the commits local and the
+report in front of the user. A wait here would add a round trip to every change.
 
 The stop that survives is earlier and better placed: the one before code, where the
 contract, the approach and the order can all still be argued with. By here it was agreed

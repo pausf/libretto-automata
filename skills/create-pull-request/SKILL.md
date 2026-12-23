@@ -187,7 +187,7 @@ is a description it cannot see.
 `gh pr create --label release:<bump>`, never a second `gh pr edit` after it. The user named
 the bump, or authorised one in advance: then there is nothing left to ask, and a request
 opened unlabelled fails the label check's `opened` run and mails the user a red check for a
-question already answered. That happened three times in one day. The other side is
+question already answered. The other side is
 untouched: under `/libretto-attacca` with no bump decided, the request is opened unlabelled
 on purpose and its red check *is* the bump question — `forge.md` asks it at the end.
 

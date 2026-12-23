@@ -278,8 +278,7 @@ an order", not "the models" then "the services".
 about and the checklist is cut against — both of which are free to arrive at different
 boxes, because they know how the change is being built and this pillar does not. **So it
 is a list, never boxes**: the checklist is the boxes under `## Checklist` and nothing else,
-and a breakdown transcribed straight into checkboxes is what made the plan a task list
-until 2026-08-17.
+and a breakdown transcribed straight into checkboxes turns the plan into a task list.
 
 ### Verification criteria
 
@@ -451,11 +450,8 @@ manufactures questions the code answers, which `AGENTS.md` forbids in as many wo
 and a question whose only available answer is "yes, carry on" is a round trip charged
 for a rubber stamp.
 
-This used to be one batched call, and the sequence is deliberate. The batch was cheap
-but it interviewed nobody: all its questions came from the same draft, none could build
-on an answer, and the user met them as a form. The soft bound and the standing "no
-more" option are what keep the sequence from becoming the serial ceremony this flow
-spends its length arguing against — the user can always collapse it to zero.
+Never batch them: questions from one draft cannot build on an answer. The soft bound and
+the standing "no more" option keep the sequence short.
 
 **The answers go under `## Decision log` verbatim as they arrive, and into the contract**
 under `## Prior decisions`, next to what each one settled, attributed and dated. An answer that
