@@ -40,7 +40,8 @@ human reads. The vendored copy is left byte-comparable with upstream on purpose 
 **And one that `systematic-debugging` says.** Its phase 4 sends you to
 `superpowers:verification-before-completion` before claiming the fix works. Not shipped
 either: `evidence` is this flow's answer to it — re-run the failing check and read its
-output before saying fixed.
+output before saying fixed. The same phase cites `superpowers:test-driven-development`:
+load `test-driven-development`, which ships with this flow.
 
 `skills/evidence/` governs everything here. Read it first.
 
@@ -74,10 +75,6 @@ editing on the base branch and branching at commit time appears to work, and kee
 appearing to work until the base has moved or a file it changed is one of yours.
 Then the branch cannot be created without a stash, a merge or a loss, and the choice
 arrives at the worst moment — after the work, with the diff already in hand.
-
-This happened in the session that produced this rule. Two files were edited on
-`main`; the branch was created at phase 8. Nothing broke, which is the reason the
-habit survives.
 
 `record-work` checks the same invariant before committing. That is a backstop on a
 cheap question, **not** the place the decision belongs: by phase 8 the work already

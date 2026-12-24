@@ -14,18 +14,12 @@ reasoning down before it evaporates with the session that had it.
 
 The contract says what and why. This says how, as `## Approach` in the same change
 document, `proposal.md`. The checklist that says in what order is `write-tasks`, in the
-seam after this one — **it is not this section, and until 2026-08-17 it was.**
+seam after this one — **it is not this section.**
 
 ## Why this phase exists at all
 
-It was reported missing. A Lead read this flow's output and found specs that read like
-plans and plans that read like task lists, and the diagnosis was one line long: phase 5
-transcribed the spec's task breakdown into checkboxes and called it a plan.
-
-So the technical reasoning — the approach chosen, the two that were rejected, the thing
-that will probably go wrong — happened in a session and died there. Every later reader
-got the *what* twice and the *how* never, and the first person to ask "why is it built
-like this?" got an answer reconstructed from the diff.
+Without it, the technical reasoning — the approach chosen, the ones rejected, what will
+probably go wrong — dies with the session, and later readers reconstruct it from the diff.
 
 **A decision nobody wrote down gets made again**, and the second time it is made by
 somebody with less context, under more pressure, in the middle of phase 6.
@@ -50,9 +44,7 @@ be the pillar that died with the session.
 
 **This does not add a stop.** The fork rides inside phase 5 the way the interview rides
 inside phase 2; the flow still stops once before code, and the approach is agreed there
-with the checklist it produced. Until 2026-08-19 this phase asked nothing —
-a decision made deliberately and retired deliberately: the no-third-stop reason it was
-made for survives, the silence did not.
+with the checklist it produced.
 
 **Under `/libretto-attacca` the fork is pre-answered**: the recommended approach is
 taken and logged under `## Decision log` with the `(assumed)` suffix, naming what changes if

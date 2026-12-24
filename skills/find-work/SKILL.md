@@ -19,11 +19,7 @@ It stops there. It does not write a spec, a plan, or any code.
 `.agents/changes/<name>/proposal.md` **on disk** before this phase reports, and a phase
 that only described the work has not run.
 
-The rule was written below, in prose, under source 3. It read as a description of what a
-proposal contains rather than as a step that must happen, and it was skipped — the ask
-was reported, confirmation was requested, and no file existed. The user had to ask where
-the change was. **A step stated as prose is a step that gets read and not done**, so it
-is stated here as an output instead:
+The output each source must leave:
 
 | Source | Phase 1 has not finished until |
 |---|---|
@@ -42,9 +38,8 @@ and does not come out the same. But stating is not asking — the place to disag
 the reading is the spec, which is the next thing written and the first thing this flow
 stops on.
 
-**Phase 1 does not wait.** It used to, and the wait bought a round trip: the user read a
-paraphrase of their own sentence back and said yes. What they actually want to correct is
-the contract, and the contract does not exist yet.
+**Phase 1 does not wait.** What the user wants to correct is the contract, and it does not
+exist yet.
 
 **One exception, and it is not ceremony:** when source 1 finds work already in flight,
 choosing between it and something new is the user's, and there is no work to do until
@@ -102,8 +97,7 @@ row below.
 
 Each scan prints a line only for a change whose count is not zero, and stays silent for
 the rest. That asymmetry is not a quirk of the output — **it is the second question this
-source answers**, and until 2026-08-18 nothing said so, which is how two changes shipped
-with their landing half-done and phase 1 walked past them twice.
+source answers**: it finds changes whose landing was left half-done.
 
 | In the open scan | In the closed scan | What it is |
 |---|---|---|
