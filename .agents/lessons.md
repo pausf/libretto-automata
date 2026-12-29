@@ -509,40 +509,32 @@ No step owned the push, so nothing held "description before push". create-pull-r
 
 ## 2026-12-29 · principles · 6→7
 Class: should-fix · always · sticks
-Said: the rule for when a principle settles a question lived in a file the asking phases never read
-Did: fixed: the file they do read opens with it
+The rule for when a principle settles a question lived in a file the asking phases never read. Fixed: the file they do read opens with it.
 
 ## 2026-12-29 · principles · 6→7
 Class: should-fix · always · sticks
-Said: retro read principles.md on a condition only that file could tell it
-Did: fixed: the condition is the ledger spent, or the user asking
+Retro read principles.md on a condition only that file could tell it. Fixed: the condition is the ledger spent, or the user asking.
 
 ## 2026-12-29 · principles · 6→7
 Class: should-fix · sometimes · sticks
-Said: an overruled principle had no closing line, and a repeat asked for a check
-Did: fixed: it closes as a one-off that names the principle; the second time it is dropped
+An overruled principle had no closing line, and a repeat asked for a check. Fixed: it closes as a one-off that names the principle; the second time it is dropped.
 
 ## 2026-12-29 · principles · 6→7
 Class: should-fix · sometimes · sticks
-Said: a principle's answer reached Prior decisions looking like the user's
-Did: fixed: it is attributed to the principle there too
+A principle's answer reached Prior decisions looking like the user's. Fixed: it is attributed to the principle there too.
 
 ## 2026-12-29 · principles · 6→7
 Class: should-fix · sometimes · sticks
-Said: the blind test needed options that were rebuilt by whoever knew the answer
-Did: fixed: they are written down when the question is set aside
+The blind test needed options that were rebuilt by whoever knew the answer. Fixed: they are written down when the question is set aside.
 
 ## 2026-12-29 · principles · 6→7
 Class: nit · sometimes · sticks
-Said: the test edited the principles file without the yes, and could set the same questions aside again
-Did: fixed: one proposal, and only decisions made since
+The test edited the principles file without the yes, and could set the same questions aside again. Fixed: one proposal, and only decisions made since.
 
 ## 2026-12-29 · principles · 6→7
 Class: nit · rare · sticks
-Said: git pairs a deleted proposal with a similar new one and hides it
-Did: fixed: --no-renames
+Git pairs a deleted proposal with a similar new one and hides it. Fixed: --no-renames.
 
 ## 2026-12-29 · principles · 6→7
 Class: nit · always · sticks
-Said: three skills changed without a version bump
-Did: fixed: bumped
+Three skills changed without a version bump. Fixed: bumped.
