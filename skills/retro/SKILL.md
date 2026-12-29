@@ -99,12 +99,14 @@ defect — and every `Check:` that does not resolve. Report what it printed.
 
 ## Then the principles
 
-When decisions the user made keep giving the same reason, read `principles.md` beside this file:
+When the ledger has been spent, or the user asks to draw or test principles, read `principles.md` beside this file:
 it draws a few principles from them, which the next interview reads before asking, and tests them
 blind when the user asks. The user's yes writes them, never this skill alone.
 
 An open entry whose `Did:` names a principle is that principle being wrong for this user:
-propose amending or dropping that principle, with the entry as the reason.
+propose amending or dropping that principle, with the entry as the reason. A second time, drop
+it: this is the one repeat that is not spent as a check, because what failed was the principle.
+It closes as `Resolved: <date> · one-off, principle <heading> amended`, or `dropped`.
 
 ## The rules
 

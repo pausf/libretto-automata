@@ -4,7 +4,7 @@ description: "Trigger: a change document's checklist has just been written and c
 license: MIT
 metadata:
   author: pausf
-  version: "2.1"
+  version: "2.2"
 ---
 
 ## What this does

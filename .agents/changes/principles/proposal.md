@@ -78,6 +78,10 @@ Every row is wiring: it pins a sentence in a skill, never that a session obeys i
   Proof: scripts/check-payload
 - **If a rule must always hold, then retro shall spend it as a check, never as a principle.**
   Proof: scripts/check-payload
+- **`.agents/principles.md` shall open by saying when a principle settles a question, for the phases that read only that file.**
+  Proof: scripts/check-payload
+- **When an answer a principle gave reaches *Prior decisions*, write-spec shall attribute it to the principle.**
+  Proof: scripts/check-payload
 - **When a ledger entry overrules an answer that named a principle, retro shall propose amending or dropping that principle.**
   Proof: scripts/check-payload
 - **Before drawing, retro shall set aside the user's five latest decisions, which are never evidence.**
