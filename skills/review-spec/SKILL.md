@@ -54,7 +54,9 @@ between them at the stop.
 
 Then stop. **This is the flow's only stop before code**, and it carries everything phase 2,
 phase 5 and the 5→6 seam produced: the contract, the approach and the checklist, with the
-reviewer's findings on the table while the agreement is still being made.
+reviewer's findings on the table while the agreement is still being made. Name there
+every answer a principle gave, with the principle: nobody was asked those. Overruled, it is a
+correction, and `evidence` writes it down with the principle in `Did:`.
 
 **Ask it with `AskUserQuestion` — the host's native prompt, or in conversation where there
 is none — never as a sentence at the end of the report.** Carry on to phase 6 —

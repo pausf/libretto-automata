@@ -26,6 +26,9 @@ Three ideas go into skills that exist, none as a new skill. `retro` draws a few 
 - Q: does a principle answer in the user's place? → A: it answers the question it settles, and the entry names it, so it is seen at the stop (assumed); if wrong: it only changes which option is recommended
 - Q: a number for every module? → A: no; only a change that promises more, less or better gives one (told to him, and his yes)
 - Q: when does the blind test run? → A: only when asked: it spends the user's plan (told to him, and his yes)
+- Q: which decisions count as evidence? → A: only answers the user gave: never `(assumed)`, never one a principle answered; one decision counts once wherever it is written (the cold reader's finding, assumed)
+- Q: how is the test blind, if the questions were read to draw the principles? → A: the five latest decisions are set aside before drawing and are never evidence (the cold reader's finding, assumed)
+- Q: an improvement no command can measure? → A: it says what somebody would see, and gives no number (the cold reader's finding, assumed)
 
 ## Outcomes
 
@@ -36,7 +39,7 @@ Three ideas go into skills that exist, none as a new skill. `retro` draws a few 
 
 ## Scope boundaries
 
-In: `retro` and a sibling file, `write-spec`, `write-plan`, `/libretto-attacca`, `/libretto-retro`, `check-payload`. Out: a new skill, a CLI verb, principles across projects, principles written without the user, a number per module, a trial build before the contract, and the queued ideas next to this one: `add-luthier` (how a lesson becomes a check) and `add-tempo-lane` (a lane for performance work).
+In: `retro` and a sibling file, `write-spec`, `write-plan`, `review-spec`'s stop, `/libretto-flow`, `/libretto-attacca`, `/libretto-retro`, `check-payload`. Out: a new skill, a CLI verb, principles across projects, principles written without the user, a number per module, a trial build before the contract, and the queued ideas next to this one: `add-luthier` (how a lesson becomes a check) and `add-tempo-lane` (a lane for performance work).
 
 ## Constraints
 
@@ -50,7 +53,8 @@ In: `retro` and a sibling file, `write-spec`, `write-plan`, `/libretto-attacca`,
 - **They live per project, at `.agents/principles.md`, and hold seven at most** (assumed), 2026-12-29. A longer list is a rulebook that is skimmed. If wrong: one number in one file.
 - **A principle answers a question and is named where it did** (assumed), 2026-12-29. Silent, it would be a decision nobody reviews.
 - **A promise to improve carries a baseline; nothing else does**, 2026-12-29. A number asked of every module is a number made up.
-- **The blind test runs only when asked, on decisions the principles were not drawn from**, 2026-12-29. Tested on their own evidence they would always pass.
+- **The blind test runs only when asked, on five decisions set aside before the principles were drawn**, 2026-12-29. Tested on their own evidence they would always pass.
+- **`retro` writes one file more, `.agents/principles.md`, on the user's yes.** It amends "`retro` appends `Resolved:` and `Check:` lines and changes nothing else", which goes on holding for the ledger.
 
 ## Task breakdown
 
@@ -62,19 +66,31 @@ In: `retro` and a sibling file, `write-spec`, `write-plan`, `/libretto-attacca`,
 
 Every row is wiring: it pins a sentence in a skill, never that a session obeys it.
 
-- **When the ledger, the decision logs and the specs' prior decisions hold two or more decisions with the same reason behind them, retro shall propose it as a principle with those decisions as its evidence, and shall write `.agents/principles.md` only after the user's yes.**
+- **When two or more decisions the user made share a reason, retro shall propose it as a principle with them as its evidence.**
   Proof: scripts/check-payload
-- **retro shall keep seven principles at most, and shall spend a rule that must always hold as a check, never as a principle.**
+- **retro shall write `.agents/principles.md` only after the user's yes.**
   Proof: scripts/check-payload
-- **When the user overrules an answer that named a principle, retro shall propose amending or dropping that principle.**
+- **retro shall draw no principle from an `(assumed)` answer or from one a principle gave.**
   Proof: scripts/check-payload
-- **When the user asks to test the principles, retro shall give one fresh agent the principles and five past questions that none of them cites, without their answers, and shall report how many it answered as the user did.**
+- **While the ledger has no open entry, retro shall still draw or test principles.**
   Proof: scripts/check-payload
-- **If a principle settles a question, then write-spec and write-plan shall not ask it, and shall log it with the principle's name.**
+- **retro shall keep seven principles at most.**
   Proof: scripts/check-payload
-- **Under `/libretto-attacca`, an assumption that a principle settles shall name it.**
+- **If a rule must always hold, then retro shall spend it as a check, never as a principle.**
   Proof: scripts/check-payload
-- **Where an outcome promises an improvement, write-spec shall require today's number, the target and the command that measures both.**
+- **When a ledger entry overrules an answer that named a principle, retro shall propose amending or dropping that principle.**
+  Proof: scripts/check-payload
+- **Before drawing, retro shall set aside the user's five latest decisions, which are never evidence.**
+  Proof: scripts/check-payload
+- **When the user asks to test the principles, retro shall put the questions set aside to one fresh agent that is given no answer and opens no file, and shall report hits, misses and questions no principle speaks to, apart.**
+  Proof: scripts/check-payload
+- **If a principle settles a question, then write-spec and write-plan shall log its answer with the principle's name instead of asking.**
+  Proof: scripts/check-payload
+- **The stop before code shall name every answer a principle gave.**
+  Proof: scripts/check-payload
+- **Under `/libretto-attacca`, an assumption a principle settles shall name it and stay `(assumed)`.**
+  Proof: scripts/check-payload
+- **Where an outcome promises an improvement, write-spec shall require today's number, the target and the command that measures both, or, when nothing can measure it, what somebody would see.**
   Proof: scripts/check-payload
 
 ## Approach
@@ -85,11 +101,11 @@ Every row is wiring: it pins a sentence in a skill, never that a session obeys i
 
 ### Technical context
 
-Markdown and bash. Edits: `skills/retro/SKILL.md`, `skills/retro/principles.md` (new), `skills/write-spec/SKILL.md`, `skills/write-plan/SKILL.md`, `commands/libretto-attacca.md`, `commands/libretto-retro.md`, `scripts/check-payload`, `docs/FLOW.md`, `docs/PAYLOAD.md` (generated). No Go.
+Markdown and bash. Edits: `skills/retro/SKILL.md`, `skills/retro/principles.md` (new), `skills/write-spec/SKILL.md`, `skills/write-plan/SKILL.md`, `skills/review-spec/SKILL.md`, `commands/libretto-attacca.md`, `commands/libretto-flow.md`, `commands/libretto-retro.md`, `scripts/check-payload`, `docs/FLOW.md`, `docs/PAYLOAD.md` (generated). No Go.
 
 ### The approach
 
-A principle is a heading, one sentence that chooses between two reasonable options, where it stops applying, and two or more `From:` lines, each with the date, the change and the user's words. The reader applies it only to a fork both of whose sides it speaks of. The answer it gives is logged as `→ A: … (principle: <heading>)`.
+A principle is a heading, one sentence that chooses between two reasonable options, where it stops applying, and two or more `From:` lines, each with the date, the change and the user's words. The reader applies it only to a fork both of whose sides it speaks of. The answer it gives is logged as `→ A: … (principle: <heading>)`; under attacca `(assumed, principle: <heading>)`. Overruling it is a correction, so `evidence` already captures it, with the principle named in `Did:`. The test's agent gets the principles and the questions pasted into its prompt. write-spec has four lines left: the reading rule replaces the line «Do not ask what the code can tell you», and the baseline takes three.
 
 ### The alternatives it beat
 
@@ -118,6 +134,9 @@ None.
 
 ## Checklist
 
-- [ ] retro draws principles, keeps them few and tests them blind · Closes: the first four criteria
-- [ ] the phases that ask read them, and attacca names them · waits on box 1 · Closes: a principle settles a question; an assumption names it
-- [ ] a promised improvement carries its baseline · Closes: today's number, the target and the command
+- [x] retro draws principles, keeps them few and tests them blind · Closes: the nine criteria that name retro
+  Evidence: scripts/check-payload green; its new rows for this box red before the text · Mutation: not run — no logic touched
+- [x] the phases that ask read them, and attacca names them · waits on box 1 · Closes: a principle settles a question; the stop names it; an assumption names it
+  Evidence: scripts/check-payload green; its new rows for this box red before the text · Mutation: not run — no logic touched
+- [x] a promised improvement carries its baseline · Closes: today's number, the target and the command
+  Evidence: scripts/check-payload green; its new rows for this box red before the text · Mutation: not run — no logic touched

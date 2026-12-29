@@ -35,7 +35,8 @@ while a fork with named costs must be decided, and deciding it is the user's.
 
 Two or three means real ones. An approach nobody could have chosen is a strawman
 propping up the recommendation, and a change with genuinely one way to build it says so
-in one line and asks nothing — zero is as legitimate here as it is in phase 2.
+in one line and asks nothing — zero is as legitimate here as it is in phase 2. So does a
+fork that `.agents/principles.md` settles, logged as `→ A: … (principle: <heading>)`.
 
 **The chosen and the rejected go under `## Decision log`** — the choice verbatim, each
 rejected approach with why it lost. That is what makes the alternatives table below
