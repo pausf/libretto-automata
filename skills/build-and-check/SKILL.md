@@ -92,8 +92,8 @@ commands in `AGENTS.md`, read as before.
 
 ## Before a file outside `Touches:`
 
-Before changing a file that the `Touches:` line at the top of `proposal.md`
-does not cover, add it to the line, and say why in one entry of the `## Decision log`. It is
+Before changing a file that the `Touches:` line at the top of `proposal.md` does not cover, add it to the line,
+and say why in one entry of the `## Decision log`: `- Q: why <file>? → A: <reason>`. It is
 never a reason to stop, and the line is never edited afterwards to hide what was done.
 `skills/write-plan/` says what needs no entry. A change with no such line has none to widen.
 

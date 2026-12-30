@@ -87,8 +87,8 @@ Phase 5 writes it again as one line a tool can read, so that whoever watches the
 tell when it leaves its plan. It goes at the top of `proposal.md` beside `Targets:`, at column 0,
 outside any fence, on one line: `Touches: <globs>`. The syntax is
 a spec's `Governs:`: space-separated globs, a leading `!` excludes. As narrow as is known:
-files, or folders where new files go; never `**` alone. The change's own folder, the specs,
-tests, lock files and what is generated need no entry.
+files, or `dir/**` for a folder where new files go; never `**` alone. The change's own folder, the specs,
+tests, lock files and what is generated need no entry. An old-layout change writes it in `plan.md`.
 
 Vague context is worse than none. "Uses the existing test setup" tells a reader nothing
 they could contradict.

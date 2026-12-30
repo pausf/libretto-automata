@@ -506,3 +506,26 @@ Check: cmd/libretto/guard_test.go TestGuardReadsAFenceAsPartOfTheSection
 ## 2026-12-18 · add-create-pull-request · 6→7
 Class: should-fix · sometimes · self-heals
 No step owned the push, so nothing held "description before push". create-pull-request now orders it: open request → update then push; none → push then open; description passed as a literal absolute file path, since the guard reads the path as typed (this session's own PR #92 was refused for a `$V/body.md`).
+
+## 2026-12-30 · touches · 6→7
+Class: should-fix · sometimes · sticks
+The line said "folders where new files go", but its syntax is that of `Governs:`, where a bare folder matches nothing inside it. It now says `dir/**`.
+Check: scripts/check-payload
+
+## 2026-12-30 · touches · 6→7
+Class: should-fix · sometimes · sticks
+A new rule that edits the change document silenced spec-drift's warning about staged code, which took any edit outside the checklist for the contract moving. It now leaves out the `Touches:` line and the decision log too.
+Check: skills/record-work/spec-drift --self-test
+
+## 2026-12-30 · touches · 6→7
+Class: should-fix · rare · sticks
+A wiring row held half of its criterion: the specs and the tests could leave the sentence and it stayed green. The rows now hold each part.
+Check: scripts/check-payload
+
+## 2026-12-30 · touches · 6→7
+Class: nit · always · sticks
+The flow page still said the decision log is written at phases 2 and 5, and the new entry had no shape. Both said now.
+
+## 2026-12-30 · touches · 6→7
+Class: nit · rare · sticks
+An old-layout change had no place for the line. It goes in its `plan.md`.

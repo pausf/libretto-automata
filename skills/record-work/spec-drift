@@ -176,12 +176,14 @@ governed_by() {
 # no match. Every pipe into a test reads its input whole: rg to /dev/null, never -q.
 has_line() { printf '%s\n' "$1" | rg -xF "$2" >/dev/null; }
 
-# without_checklist — a markdown document on stdin, minus its `## Checklist` section: from
-# that heading to the next level-2 heading outside a fence.
-without_checklist() {
+# contract_only — a change document on stdin, minus what building it writes: the
+# `## Checklist` and `## Decision log` sections, each up to the next level-2 heading
+# outside a fence, and the `Touches:` line.
+contract_only() {
   awk '
     /^[[:space:]]*```/       { f = !f }
-    !f && /^##[[:space:]]/   { skip = ($0 ~ /^##[[:space:]]+[Cc]hecklist[[:space:]]*$/) }
+    !f && /^##[[:space:]]/   { skip = ($0 ~ /^##[[:space:]]+([Cc]hecklist|[Dd]ecision log)[[:space:]]*$/) }
+    !f && /^Touches:/        { next }
     !skip                    { print }
   '
 }
@@ -205,11 +207,11 @@ drift() {
   while IFS= read -r c; do
     [ -n "$c" ] || continue
     has_line "$staged" "$c" || continue
-    # The change document carries Targets: and its own checklist, so ticking a box would
-    # read as the contract moving and silence the warning about the code staged beside it.
+    # The change document carries Targets: and its own checklist, so ticking a box, or
+    # widening Touches:, would read as the contract moving and silence the warning about the code staged beside it.
     case "$c" in
       (*/proposal.md)
-        [ "$(staged_or_empty HEAD "$c" | without_checklist)" = "$(staged_or_empty '' "$c" | without_checklist)" ] && continue ;;
+        [ "$(staged_or_empty HEAD "$c" | contract_only)" = "$(staged_or_empty '' "$c" | contract_only)" ] && continue ;;
     esac
     for t in $(targets_of "$c"); do amended="$amended$t"$'\n'; done
   done <<< "$changes"
@@ -917,10 +919,10 @@ func TestStop(t *testing.T) {}
   want 'a long contract is still a contract'            '1 1' "$(retire yes no no no big)"
   want 'a long contract declaring none still passes'    '0 1' "$(retire yes yes no no big)"
 
-  # Marking a box is not the contract moving. Default mode, through --block so the
+  # Marking a box, or widening Touches: with its reason, is not the contract moving. Default mode, through --block so the
   # verdict is an exit code: ticking a box beside staged code still reports the code,
   # and an edit anywhere else in the change document counts as the capability moving.
-  tick() { # tick <checklist|outside>
+  tick() { # tick <checklist|widened|outside>
     local d rc
     d=$(mktemp -d) || return 99
     (
@@ -939,6 +941,8 @@ func TestStop(t *testing.T) {}
       printf 'y\n' >> src/a.txt
       if [ "$1" = checklist ]; then
         printf '# Proposal\n\nTargets: thing\n\n## Verification criteria\n\n- it shall work\n\n## Checklist\n\n- [x] the box\n'
+      elif [ "$1" = widened ]; then
+        printf '# Proposal\n\nTargets: thing\nTouches: src/a.txt\n\n## Decision log\n\n- Q: why? → A: it needs it\n\n## Verification criteria\n\n- it shall work\n\n## Checklist\n\n- [ ] the box\n'
       else
         printf '# Proposal\n\nTargets: thing\n\n## Verification criteria\n\n- it shall work\n- it shall also work\n\n## Checklist\n\n- [ ] the box\n'
       fi > .agents/changes/a-change/proposal.md
@@ -952,6 +956,7 @@ func TestStop(t *testing.T) {}
   }
 
   want 'a ticked box is not the spec moving'       1 "$(tick checklist)"
+  want 'a widened Touches: is not the spec moving' 1 "$(tick widened)"
   want 'a contract edit is the spec moving'        0 "$(tick outside)"
 
   want 'capability from a directory'   bundle-products "$(capability_of '.agents/specs/bundle-products/spec.md')"

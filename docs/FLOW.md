@@ -194,7 +194,7 @@ grows in place rather than gaining siblings. Top to bottom:
 |---|---|---|
 | `Tracker:` · `Targets:` · `Durable decisions:` · `Touches:` | the top lines | 1, 2, 5, 5 |
 | the ask, verbatim, and the reading | the capture's own headings | 1, or the queue |
-| every answer, verbatim, `(assumed)` kept | `## Decision log` | 2 and 5 |
+| every answer, verbatim, `(assumed)` kept | `## Decision log` | 2 and 5, and 6 when `Touches:` grows |
 | the contract | the six pillars as `##` headings | 2–3 |
 | the how | `## Approach` | 5 |
 | the boxes, and nothing else | `## Checklist`, always last | 5→6 |
