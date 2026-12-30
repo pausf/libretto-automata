@@ -278,6 +278,10 @@ of caution than swallowed out of fear. What replaced the cap is judgment with bo
 named — every question one a wrong guess would make expensive, and never a form-length
 interrogation of things the code already answers. The bias, when in doubt, is to ask.
 
+What the user has decided before is not asked again either. `/libretto-retro` draws a few
+principles from past decisions into `.agents/principles.md`; the one that settles a question
+answers it, and its name stays beside the answer for the user to see at the stop.
+
 **Phase 5 asks too, since 2026-08-19, and it asks exactly one thing: the approach.** Two
 or three real ones with named tradeoffs, the recommendation first with its reason, the
 user choosing — chosen and rejected logged with why, which is what makes the approach's

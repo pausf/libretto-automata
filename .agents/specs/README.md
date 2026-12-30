@@ -954,6 +954,20 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**record-work's SKILL.md shall point at the proof video before the push question.** scripts/check-payload }
 - {**build-and-check shall tell the agent to use the project's own recording recipe, and where the project has none, to add one.** scripts/check-payload }
 - {**present-work shall name the proof videos among the evidence.** scripts/check-payload }
+- {**When two or more decisions the user made share a reason, retro shall propose it as a principle with them as its evidence.** scripts/check-payload }
+- {**retro shall write `.agents/principles.md` only after the user's yes.** scripts/check-payload }
+- {**retro shall draw no principle from an `(assumed)` answer or from one a principle gave.** scripts/check-payload }
+- {**While the ledger has no open entry, retro shall still draw or test principles.** scripts/check-payload }
+- {**retro shall keep seven principles at most.** scripts/check-payload }
+- {**If a rule must always hold, then retro shall spend it as a check, never as a principle.** scripts/check-payload }
+- {**`.agents/principles.md` shall open by saying when a principle settles a question, for the phases that read only that file.** scripts/check-payload }
+- {**When an answer a principle gave reaches *Prior decisions*, write-spec shall attribute it to the principle.** scripts/check-payload }
+- {**When a ledger entry overrules an answer that named a principle, retro shall propose amending or dropping that principle.** scripts/check-payload }
+- {**Before drawing, retro shall set aside the user's five latest decisions, which are never evidence.** scripts/check-payload }
+- {**When the user asks to test the principles, retro shall put the questions set aside to one fresh agent that is given no answer and opens no file, and shall report hits, misses and questions no principle speaks to, apart.** scripts/check-payload }
+- {**If a principle settles a question, then write-spec and write-plan shall log its answer with the principle's name instead of asking.** scripts/check-payload }
+- {**The stop before code shall name every answer a principle gave.** scripts/check-payload }
+- {**Under `/libretto-attacca`, an assumption a principle settles shall name it and stay `(assumed)`.** scripts/check-payload }
 - {**When phase 5 writes the approach, write-plan shall write `Touches: <globs>` at the top of `proposal.md` beside `Targets:`, at column 0, outside any fence, on one line.** scripts/check-payload }
 - {**The `Touches:` line shall have the syntax of a spec's `Governs:`, a leading `!` excluding.** scripts/check-payload }
 - {**write-plan shall write the line as narrow as is known, files, or `dir/**` for a folder where new files go, and never `**` alone.** scripts/check-payload }
@@ -962,7 +976,7 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**Before changing a file the line does not cover, build-and-check shall add it to the line and give the reason in one entry of the `## Decision log`.** scripts/check-payload }
 - {**If a file is outside the line, then build-and-check shall carry on without stopping.** scripts/check-payload }
 - {**build-and-check shall never edit the line afterwards to hide what was done.** scripts/check-payload }
-- {**When only the `Touches:` line, the decision log or the checklist of a change document moved, `spec-drift` shall still report the staged code whose spec did not move.** skills/record-work/spec-drift a}
+- {**When only the `Touches:` line, the decision log or the checklist of a change document moved, `spec-drift` shall still report the staged code whose spec did not move.** skills/record-work/spec-drift --self-test}
 - {**The flow page shall name the line in the row of the top lines and in the phase 5 row.** scripts/check-payload }
 - {**retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that recurs or states a hard rule, and a `Check:` line naming it.** scripts/check-payload }
 - {**retro shall name `libretto lessons --check` as the debt report.** scripts/check-payload }
