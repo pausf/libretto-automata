@@ -2334,7 +2334,7 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
 - **build-and-check shall never edit the line afterwards to hide what was done.**
   Proof: scripts/check-payload
 - **When only the `Touches:` line, the decision log or the checklist of a change document moved, `spec-drift` shall still report the staged code whose spec did not move.**
-  Proof: skills/record-work/spec-drift a widened Touches: is not the spec moving
+  Proof: skills/record-work/spec-drift --self-test
 - **The flow page shall name the line in the row of the top lines and in the phase 5 row.**
   Proof: scripts/check-payload
 
