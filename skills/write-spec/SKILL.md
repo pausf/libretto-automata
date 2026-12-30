@@ -4,7 +4,7 @@ description: "Trigger: a task has been read and needs a specification; writing o
 license: MIT
 metadata:
   author: pausf
-  version: "2.5"
+  version: "2.6"
 ---
 
 ## What this does
@@ -487,14 +487,14 @@ After this phase the file holds, top to bottom:
 
 | Part | Where |
 |---|---|
-| `Tracker:` · `Targets:` | top, column 0, outside any fence. Exactly one `Targets:`, the primary capability's |
+| `Tracker:` · `Targets:` | top, column 0, outside any fence. Exactly one `Targets:`, the primary capability's; phase 5 puts `Touches:` beside it |
 | the ask, verbatim · the reading | the headings the capture already wrote, untouched |
 | the decision log | `## Decision log` |
 | the contract | the six pillars as level-2 headings: `## Outcomes` · `## Scope boundaries` · `## Constraints` · `## Prior decisions` · `## Task breakdown` · `## Verification criteria` |
 
-Phase 5 adds `## Approach` and the `Durable decisions:` line; the 5→6 seam adds
-`## Checklist`, last. Nothing else is created for the change — one document, read in one
-place.
+Phase 5 adds `## Approach` and the `Durable decisions:` and `Touches:` lines; the 5→6
+seam adds `## Checklist`, last. Nothing else is created for the change — one document,
+read in one place.
 
 **Level 2, because the parsers read nothing else.** `spec-drift` opens and closes a section
 on a `## ` heading only, so a pillar under `###` runs into its neighbour, and a box with no
