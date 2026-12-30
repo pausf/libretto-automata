@@ -92,6 +92,7 @@ Did: fixed the criterion's ceiling to describe the real behaviour, reproduced wi
 ## 2026-08-14 · adapt-payload-wording-to-three-hosts · 6→7
 Said: the delta was applied onto the capability spec but the change folder was not deleted in the same commit, which AGENTS.md requires
 Did: fixed properly this time — the folder deletion was amended into the same commit rather than added as a second one. The previous change deferred the same finding to a follow-up commit; the tension is that review-work needs a committed diff to review, and amending an unpushed commit resolves it without rewriting shared history
+
 ## 2026-08-14 · add-transformed-agent-targets · 6→7
 Said: the widened Owned is not scoped to targets that generate anything, and `prune --claude --yes` offered to delete a hand-written file that merely carried a marker line
 Did: fixed — Owned is symlink-only again, OwnedEither is the widened question, and the kind is carried on the Entry so only a generated kind asks it. Watched red by reverting the split: both the unit refusal and the end-to-end prune test fail
@@ -538,3 +539,26 @@ Git pairs a deleted proposal with a similar new one and hides it. Fixed: --no-re
 ## 2026-12-29 · principles · 6→7
 Class: nit · always · sticks
 Three skills changed without a version bump. Fixed: bumped.
+
+## 2026-12-30 · touches · 6→7
+Class: should-fix · sometimes · sticks
+The line said "folders where new files go", but its syntax is that of `Governs:`, where a bare folder matches nothing inside it. It now says `dir/**`.
+Check: scripts/check-payload
+
+## 2026-12-30 · touches · 6→7
+Class: should-fix · sometimes · sticks
+A new rule that edits the change document silenced spec-drift's warning about staged code, which took any edit outside the checklist for the contract moving. It now leaves out the `Touches:` line and the decision log too.
+Check: skills/record-work/spec-drift --self-test
+
+## 2026-12-30 · touches · 6→7
+Class: should-fix · rare · sticks
+A wiring row held half of its criterion: the specs and the tests could leave the sentence and it stayed green. The rows now hold each part.
+Check: scripts/check-payload
+
+## 2026-12-30 · touches · 6→7
+Class: nit · always · sticks
+The flow page still said the decision log is written at phases 2 and 5, and the new entry had no shape. Both said now.
+
+## 2026-12-30 · touches · 6→7
+Class: nit · rare · sticks
+An old-layout change had no place for the line. It goes in its `plan.md`.

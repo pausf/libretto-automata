@@ -4,7 +4,7 @@ description: "Trigger: a checklist exists and a task is ready to implement; writ
 license: MIT
 metadata:
   author: pausf
-  version: "1.6"
+  version: "1.7"
 ---
 
 ## What this does
@@ -89,6 +89,13 @@ project names them once, with a `Playbook: <name>` line in its `AGENTS.md`. The 
 `libretto playbook` prints the merged list where the binary is on PATH. Angle brackets in a
 value are filled with what the change touched. A project with no `Playbook:` line keeps its
 commands in `AGENTS.md`, read as before.
+
+## Before a file outside `Touches:`
+
+Before changing a file that the `Touches:` line at the top of `proposal.md` does not cover, add it to the line,
+and say why in one entry of the `## Decision log`: `- Q: why <file>? → A: <reason>`. It is
+never a reason to stop, and the line is never edited afterwards to hide what was done.
+`skills/write-plan/` says what needs no entry. A change with no such line has none to widen.
 
 ## How much to check
 

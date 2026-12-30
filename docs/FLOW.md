@@ -13,7 +13,7 @@ capability. The two are independent — a phase is a markdown file with frontmat
 ```
  1  find the work          find-work        in flight · tracker · what you said
  2–3 write the contract    write-spec       proposal.md: the ask, decision log, six pillars
- 5  choose the approach    write-plan       ## Approach, alternatives, Durable decisions:
+ 5  choose the approach    write-plan       ## Approach, alternatives, Durable decisions:, Touches:
  5→6 cut the checklist     write-tasks      ## Checklist, last — boxes with Closes:
     a cold read            review-spec      fresh spec-reviewer, then THE ONE STOP
  6  build and check        build-and-check  branch first, proportionate proof, commit per box
@@ -192,9 +192,9 @@ grows in place rather than gaining siblings. Top to bottom:
 
 | Part | Where | Written at |
 |---|---|---|
-| `Tracker:` · `Targets:` · `Durable decisions:` | the top lines | 1, 2, 5 |
+| `Tracker:` · `Targets:` · `Durable decisions:` · `Touches:` | the top lines | 1, 2, 5, 5 |
 | the ask, verbatim, and the reading | the capture's own headings | 1, or the queue |
-| every answer, verbatim, `(assumed)` kept | `## Decision log` | 2 and 5 |
+| every answer, verbatim, `(assumed)` kept | `## Decision log` | 2 and 5, and 6 when `Touches:` grows |
 | the contract | the six pillars as `##` headings | 2–3 |
 | the how | `## Approach` | 5 |
 | the boxes, and nothing else | `## Checklist`, always last | 5→6 |

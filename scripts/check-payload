@@ -536,6 +536,21 @@ check_wiring skills/find-work/SKILL.md 'When .*, read .tracker\.md. beside this 
 check_wiring skills/write-spec/SKILL.md 'When .*, read .fan-out\.md. beside this file' 'write-spec names fan-out.md with its condition'
 check_absent skills/write-spec/SKILL.md 'drive plan\.md, and shall' 'the EARS after-example carries one shall'
 check_wiring skills/write-tasks/SKILL.md 'carries a .Closes:. naming the criteria it closes' 'write-tasks states each box carries a Closes:'
+# touches: the blast radius as one line a tool can read — phase 5 writes it, phase 6 widens it.
+check_wiring skills/write-plan/SKILL.md 'at the top of `proposal\.md` beside `Targets:`, at column 0' 'phase 5 writes Touches: beside Targets:'
+check_wiring skills/write-plan/SKILL.md 'outside any fence, on one line: `Touches: <globs>`' 'Touches: is one line outside any fence'
+check_wiring skills/write-plan/SKILL.md 'a spec.s `Governs:`: space-separated globs, a leading `!` excludes' 'Touches: has the syntax of Governs:'
+check_wiring skills/write-plan/SKILL.md 'or `dir/\*\*` for a folder where new files go; never `\*\*` alone' 'Touches: is narrow, never ** alone'
+check_wiring skills/write-plan/SKILL.md '^tests, lock files and what is generated need no entry' 'write-plan says what needs no entry in Touches:'
+check_wiring skills/write-plan/SKILL.md "The change's own folder, the specs,$" 'write-plan leaves the change folder and the specs out of Touches:'
+check_wiring skills/write-spec/SKILL.md 'phase 5 puts `Touches:` beside it' 'write-spec names Touches: among the top lines'
+check_wiring skills/write-spec/SKILL.md '`Durable decisions:` and `Touches:` lines' 'write-spec says phase 5 adds Touches:'
+check_wiring skills/build-and-check/SKILL.md '^Before changing a file that the `Touches:` line .* does not cover, add it to the line' 'build-and-check widens Touches: before leaving it'
+check_wiring skills/build-and-check/SKILL.md 'in one entry of the `## Decision log`' 'build-and-check logs why the line grew'
+check_wiring skills/build-and-check/SKILL.md 'never a reason to stop' 'leaving Touches: never stops the work'
+check_wiring skills/build-and-check/SKILL.md 'never edited afterwards to hide what was done' 'Touches: is not edited to hide the work'
+check_wiring docs/FLOW.md '`Durable decisions:` · `Touches:`' 'FLOW names Touches: among the top lines'
+check_wiring docs/FLOW.md '^ 5  choose the approach .*Touches:' 'FLOW names Touches: in the phase 5 row'
 # A closed box's closing line: one example where the shape is defined, two lines read together.
 if rg -qUN -- '^- \[x\] .*\n  Evidence: .*Mutation: [0-9.]+% \([0-9]+/[0-9]+, floor [0-9]+\)' skills/write-tasks/SKILL.md 2>/dev/null
 then ok 'write-tasks shows a closed box with its Evidence: and Mutation: closing line'

@@ -49,9 +49,9 @@ Installing this repository gives a working flow on a machine that has nothing el
 
   | Part | Where | Written by phase |
   |---|---|---|
-  | `Tracker:` · `Targets:` · `Durable decisions:` lines | top, column 0, outside any fence | 1 (`Tracker:`), 2 (`Targets:`), 5 (`Durable decisions:`) |
+  | `Tracker:` · `Targets:` · `Durable decisions:` · `Touches:` lines | top, column 0, outside any fence | 1 (`Tracker:`), 2 (`Targets:`), 5 (`Durable decisions:`, `Touches:`), 6 when `Touches:` grows |
   | the ask, verbatim · the reading | the headings the capture writes | 1 or the queue |
-  | the decision log | `## Decision log` | 2 and 5. One `- Q: … → A: …` line per answer, verbatim, under dated `### Session` headings, `(assumed)` kept |
+  | the decision log | `## Decision log` | 2 and 5, and 6 when `Touches:` grows. One `- Q: … → A: …` line per answer, verbatim, under dated `### Session` headings, `(assumed)` kept |
   | the contract | `## Outcomes` · `## Scope boundaries` · `## Constraints` · `## Prior decisions` · `## Task breakdown` · `## Verification criteria` | 2–3 |
   | the approach | `## Approach`, the parts `write-plan` names as `###` subsections | 5 |
   | the checklist | `## Checklist`: boxes and nothing else, the document's last section | the 5→6 seam |
@@ -128,8 +128,8 @@ Installing this repository gives a working flow on a machine that has nothing el
 - **marking a box is not the contract moving.** The change document carries `Targets:`, so
   default `spec-drift` would read every box-marking commit as the capability's spec moving
   and say nothing about the code staged beside it. A staged `proposal.md` counts as its
-  targets moving only when something outside its `## Checklist` section differs between
-  `HEAD` and the index
+  targets moving only when something other than its `## Checklist` and `## Decision log`
+  sections and its `Touches:` line differs between `HEAD` and the index
 - **a criterion that can be failed, not merely read.** Verification criteria are written
   in one of the five EARS patterns, and `spec-drift --ears` — inside `--anchors`, so the
   gate count stays at six — fails a change delta whose criterion carries no `shall`. A
@@ -761,6 +761,10 @@ finding, which is the sentence the `readme` capability was created to answer abo
 - **A promise to improve carries a baseline; nothing else does**, 2026-12-29. A number asked of every module is a number made up.
 - **The blind test runs only when asked, on five decisions set aside before the principles were drawn**, 2026-12-29. Tested on their own evidence they would always pass.
 - **`retro` writes one file more, `.agents/principles.md`, on the user's yes.** It amends "`retro` appends `Resolved:` and `Check:` lines and changes nothing else", which goes on holding for the ledger.
+- **The line has the syntax of `Governs:`**, 2026-12-30. One glob syntax for a reader and for a writer.
+- **The reader is outside the payload, and a gate for the line is left out until somebody needs it**, 2026-12-30. Nothing has gone wrong with it yet.
+- **Leaving the line widens it and never stops the work**, 2026-12-30. It records where the work went; a permission would be a second stop.
+- **What every change touches needs no entry**: its own folder and the specs, tests, lock files and what is generated. Listed, they are noise that hides the files that matter.
 - **A correction that recurs or states a hard rule is spent as a check, not as prose**
   (Pau, 2026-12-17, after Lauren's «every correction becomes an automatic check»). The
   one-off class survives: not every mistake is worth a test. A flow defect's check lives in
@@ -2353,6 +2357,28 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
 - **Under `/libretto-attacca`, an assumption a principle settles shall name it and stay `(assumed)`.**
   Proof: scripts/check-payload
 - **Where an outcome promises an improvement, write-spec shall require today's number, the target and the command that measures both, or, when nothing can measure it, what somebody would see.**
+
+**From `touches`, 2026-12-30.** But for the one of `spec-drift`, every row is wiring: it pins a sentence in a skill or a page, never that a session obeys it.
+
+- **When phase 5 writes the approach, write-plan shall write `Touches: <globs>` at the top of `proposal.md` beside `Targets:`, at column 0, outside any fence, on one line.**
+  Proof: scripts/check-payload
+- **The `Touches:` line shall have the syntax of a spec's `Governs:`, a leading `!` excluding.**
+  Proof: scripts/check-payload
+- **write-plan shall write the line as narrow as is known, files, or `dir/**` for a folder where new files go, and never `**` alone.**
+  Proof: scripts/check-payload
+- **The change's own folder, the specs, tests, lock files and generated files shall need no entry.**
+  Proof: scripts/check-payload
+- **write-spec shall name the line among the top lines of the document and among what phase 5 adds.**
+  Proof: scripts/check-payload
+- **Before changing a file the line does not cover, build-and-check shall add it to the line and give the reason in one entry of the `## Decision log`.**
+  Proof: scripts/check-payload
+- **If a file is outside the line, then build-and-check shall carry on without stopping.**
+  Proof: scripts/check-payload
+- **build-and-check shall never edit the line afterwards to hide what was done.**
+  Proof: scripts/check-payload
+- **When only the `Touches:` line, the decision log or the checklist of a change document moved, `spec-drift` shall still report the staged code whose spec did not move.**
+  Proof: skills/record-work/spec-drift --self-test
+- **The flow page shall name the line in the row of the top lines and in the phase 5 row.**
   Proof: scripts/check-payload
 
 **From `enforce-checks`, 2026-12-17.** Every row is wiring: it pins a sentence in a skill, never that a session obeys it.
@@ -2661,6 +2687,9 @@ a user could apply verbatim. The first real flow after this lands is the test.
 **The principles are prose and none of it has run.** Claims, not facts: a retro proposing
 principles a user recognises as theirs; an interview that asks less and is not wrong more; a
 blind test whose misses teach something. The first real project that draws them is the test.
+
+**The `Touches:` line is prose and none of it has run.** Claims, not facts: a session writing it
+as narrow as it knows, and widening it before it leaves it.
 
 **The queue is prose and none of it has run.** Claims, not facts: capturing two ideas
 leaves two committed proposals and no branch; `/libretto-next` offers the oldest first and

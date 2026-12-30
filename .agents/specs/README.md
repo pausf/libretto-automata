@@ -968,7 +968,16 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**If a principle settles a question, then write-spec and write-plan shall log its answer with the principle's name instead of asking.** scripts/check-payload }
 - {**The stop before code shall name every answer a principle gave.** scripts/check-payload }
 - {**Under `/libretto-attacca`, an assumption a principle settles shall name it and stay `(assumed)`.** scripts/check-payload }
-- {**Where an outcome promises an improvement, write-spec shall require today's number, the target and the command that measures both, or, when nothing can measure it, what somebody would see.** scripts/check-payload }
+- {**When phase 5 writes the approach, write-plan shall write `Touches: <globs>` at the top of `proposal.md` beside `Targets:`, at column 0, outside any fence, on one line.** scripts/check-payload }
+- {**The `Touches:` line shall have the syntax of a spec's `Governs:`, a leading `!` excluding.** scripts/check-payload }
+- {**write-plan shall write the line as narrow as is known, files, or `dir/**` for a folder where new files go, and never `**` alone.** scripts/check-payload }
+- {**The change's own folder, the specs, tests, lock files and generated files shall need no entry.** scripts/check-payload }
+- {**write-spec shall name the line among the top lines of the document and among what phase 5 adds.** scripts/check-payload }
+- {**Before changing a file the line does not cover, build-and-check shall add it to the line and give the reason in one entry of the `## Decision log`.** scripts/check-payload }
+- {**If a file is outside the line, then build-and-check shall carry on without stopping.** scripts/check-payload }
+- {**build-and-check shall never edit the line afterwards to hide what was done.** scripts/check-payload }
+- {**When only the `Touches:` line, the decision log or the checklist of a change document moved, `spec-drift` shall still report the staged code whose spec did not move.** skills/record-work/spec-drift --self-test}
+- {**The flow page shall name the line in the row of the top lines and in the phase 5 row.** scripts/check-payload }
 - {**retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that recurs or states a hard rule, and a `Check:` line naming it.** scripts/check-payload }
 - {**retro shall name `libretto lessons --check` as the debt report.** scripts/check-payload }
 - {**record-work shall ask whether the change's ledger entries need a check before the landing.** scripts/check-payload }
