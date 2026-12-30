@@ -4,7 +4,7 @@ description: "Trigger: a task has been read and needs a specification; writing o
 license: MIT
 metadata:
   author: pausf
-  version: "2.5"
+  version: "2.6"
 ---
 
 ## What this does
@@ -216,7 +216,9 @@ happens once, after both.
 
 The verifiable end state, in operational terms. Not "add login" but what is true
 when it works: what the user does, what the system emits, what persists, what
-happens on a refresh.
+happens on a refresh. **One that promises faster, fewer or better carries
+today's number, the target and the command that measures both** — or, when nothing can
+measure it, what somebody would see. Never a number made up to fill the place.
 
 ### Scope boundaries
 
@@ -454,7 +456,8 @@ Never batch them: questions from one draft cannot build on an answer. The soft b
 the standing "no more" option keep the sequence short.
 
 **The answers go under `## Decision log` verbatim as they arrive, and into the contract**
-under `## Prior decisions`, next to what each one settled, attributed and dated. An answer that
+under `## Prior decisions`, next to what each one settled, attributed — to the user, or to the
+principle that gave it — and dated. An answer that
 lives only in the conversation gets asked again next session, and the second answer
 will not always match the first.
 
@@ -464,7 +467,7 @@ tranche of questions. The contract is where an answer changes the most and costs
 least to change, and asking twice before the first line of code is how a one-stop flow
 starts growing back.
 
-Do not ask what the code can tell you. Read it.
+Do not ask what the code can tell you, nor what `.agents/principles.md` settles (its first lines say when): log that answer as `→ A: … (principle: <heading>)`, for the stop to show.
 
 The trivial lane asks nothing: step 0 answered *no spec needed*, so there is no
 contract to disagree about and nothing to ask about it.

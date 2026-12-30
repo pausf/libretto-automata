@@ -11,7 +11,8 @@ own skill tool — the skill is the rule, not the tool name.
 
 The skill owns everything: reading `.agents/lessons.md`, classifying each open
 entry, recording project knowledge in the project's contract, proposing — never
-applying — diffs to the payload, and marking entries resolved. This command routes
+applying — diffs to the payload, marking entries resolved, and drawing principles from
+past decisions or testing them blind. This command routes
 and describes none of it.
 
 The one-line why: `evidence` captures every user correction while the flow runs,

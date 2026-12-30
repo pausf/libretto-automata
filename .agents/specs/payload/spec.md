@@ -247,6 +247,11 @@ Installing this repository gives a working flow on a machine that has nothing el
   is recorded in the project's own contract, a **flow defect** becomes an exact diff
   proposed against the payload skill and never applied, and a **one-off** is marked as
   such. Spent entries gain a `Resolved:` line and are never edited otherwise.
+- **what the user has already decided is not asked again** (`principles`, 2026-12-29). `retro`
+  draws at most seven principles from decisions the user made into `.agents/principles.md`, on
+  their yes; `write-spec` and `write-plan` answer with the one that settles a question and name
+  it, and the stop before code shows it. Asked to, `retro` tests them blind on five decisions
+  set aside before drawing. An outcome that promises an improvement carries its baseline.
 
 **Every skill is self-sufficient once installed.** A skill that only works inside this
 repository is a skill that works for nobody.
@@ -750,11 +755,17 @@ finding, which is the sentence the `readme` capability was created to answer abo
 
 ## Prior decisions
 
+- **Principles are drawn from decisions already made, never from an interview**, 2026-12-29. Asked in the abstract, people answer with good intentions; what they turned down says what they want.
+- **They live per project, at `.agents/principles.md`, and hold seven at most** (assumed), 2026-12-29. A longer list is a rulebook that is skimmed. If wrong: one number in one file.
+- **A principle answers a question and is named where it did** (assumed), 2026-12-29. Silent, it would be a decision nobody reviews.
+- **A promise to improve carries a baseline; nothing else does**, 2026-12-29. A number asked of every module is a number made up.
+- **The blind test runs only when asked, on five decisions set aside before the principles were drawn**, 2026-12-29. Tested on their own evidence they would always pass.
+- **`retro` writes one file more, `.agents/principles.md`, on the user's yes.** It amends "`retro` appends `Resolved:` and `Check:` lines and changes nothing else", which goes on holding for the ledger.
 - **A correction that recurs or states a hard rule is spent as a check, not as prose**
   (Pau, 2026-12-17, after Lauren's «every correction becomes an automatic check»). The
   one-off class survives: not every mistake is worth a test. A flow defect's check lives in
   the payload's repository, so its entry is exempt in a project ledger. `retro` appends
-  `Resolved:` and `Check:` lines and changes nothing else.
+  `Resolved:` and `Check:` lines and changes nothing else in the ledger.
 - **The user map is prose kept by the flow, with no check** (assumed, 2026-12-17): which
   change is user-visible is a reading, not a path match, and a guess would be noise.
 - **Playbooks ship inside `build-and-check`, and each floor is its tool's own score**
@@ -2311,6 +2322,39 @@ the same ceiling the bump rows carry. The behavioural check is the trial run aft
 - **present-work shall name the proof videos among the evidence.**
   Proof: scripts/check-payload
 
+**From `principles`, 2026-12-29.** Every row is wiring: it pins a sentence in a skill, never that a session obeys it.
+
+- **When two or more decisions the user made share a reason, retro shall propose it as a principle with them as its evidence.**
+  Proof: scripts/check-payload
+- **retro shall write `.agents/principles.md` only after the user's yes.**
+  Proof: scripts/check-payload
+- **retro shall draw no principle from an `(assumed)` answer or from one a principle gave.**
+  Proof: scripts/check-payload
+- **While the ledger has no open entry, retro shall still draw or test principles.**
+  Proof: scripts/check-payload
+- **retro shall keep seven principles at most.**
+  Proof: scripts/check-payload
+- **If a rule must always hold, then retro shall spend it as a check, never as a principle.**
+  Proof: scripts/check-payload
+- **`.agents/principles.md` shall open by saying when a principle settles a question, for the phases that read only that file.**
+  Proof: scripts/check-payload
+- **When an answer a principle gave reaches *Prior decisions*, write-spec shall attribute it to the principle.**
+  Proof: scripts/check-payload
+- **When a ledger entry overrules an answer that named a principle, retro shall propose amending or dropping that principle.**
+  Proof: scripts/check-payload
+- **Before drawing, retro shall set aside the user's five latest decisions, which are never evidence.**
+  Proof: scripts/check-payload
+- **When the user asks to test the principles, retro shall put the questions set aside to one fresh agent that is given no answer and opens no file, and shall report hits, misses and questions no principle speaks to, apart.**
+  Proof: scripts/check-payload
+- **If a principle settles a question, then write-spec and write-plan shall log its answer with the principle's name instead of asking.**
+  Proof: scripts/check-payload
+- **The stop before code shall name every answer a principle gave.**
+  Proof: scripts/check-payload
+- **Under `/libretto-attacca`, an assumption a principle settles shall name it and stay `(assumed)`.**
+  Proof: scripts/check-payload
+- **Where an outcome promises an improvement, write-spec shall require today's number, the target and the command that measures both, or, when nothing can measure it, what somebody would see.**
+  Proof: scripts/check-payload
+
 **From `enforce-checks`, 2026-12-17.** Every row is wiring: it pins a sentence in a skill, never that a session obeys it.
 
 - **retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that
@@ -2613,6 +2657,10 @@ failure is silent.
 facts: a correction mid-flow producing an entry without interrupting the phase; a retro
 classifying a real ledger and putting each fix where it belongs; a proposed payload diff
 a user could apply verbatim. The first real flow after this lands is the test.
+
+**The principles are prose and none of it has run.** Claims, not facts: a retro proposing
+principles a user recognises as theirs; an interview that asks less and is not wrong more; a
+blind test whose misses teach something. The first real project that draws them is the test.
 
 **The queue is prose and none of it has run.** Claims, not facts: capturing two ideas
 leaves two committed proposals and no branch; `/libretto-next` offers the oldest first and

@@ -1,10 +1,10 @@
 ---
 name: retro
-description: "Trigger: running a retro on the flow; spending the lessons ledger; 'retro', 'lecciones', 'learn from the flow', 'que no vuelva a pasar'. Reads .agents/lessons.md, fixes what belongs to the project, proposes what belongs to the payload. Never applies a payload diff."
+description: "Trigger: running a retro on the flow; spending the lessons ledger; 'retro', 'lecciones', 'learn from the flow', 'que no vuelva a pasar'. Reads .agents/lessons.md, fixes what belongs to the project, proposes what belongs to the payload. Draws a few principles from past decisions — 'principles', 'principios' — on the user's yes, and tests them blind. Never applies a payload diff."
 license: MIT
 metadata:
   author: pausf
-  version: "1.1"
+  version: "1.2"
 ---
 
 ## What this does
@@ -31,6 +31,9 @@ An entry with a `Resolved:` line is spent — skip it. **No ledger, or no entry
 without a `Resolved:` line, means there is nothing to do: say so in one line and
 stop.** That is a state, not an error, and it costs no wait.
 
+An empty ledger does not stop what the user asked for by name: principles are drawn, or
+tested, from decisions as much as from lessons.
+
 ## Classify each open entry
 
 Read `Said:` and `Did:` and ask one question: **where does the fix live?**
@@ -47,6 +50,7 @@ that must always hold, the fix is something that fails when the rule is broken �
 lint rule, a hook or a CLI refusal — and the entry gains a `Check: <path> [<test>]` line
 naming it. A convention written into a spec is read by an agent that may skip it; a check
 is not. Prose is the fix only for project knowledge that is neither a repeat nor a rule.
+A rule like that is spent as a check, never as a principle.
 
 The distinction is load-bearing. A retro that writes one project's manias into the
 payload "fixes" the flow for this repository and breaks it for every other one.
@@ -93,9 +97,20 @@ they did with the proposal: its check lives in the payload's repository, not thi
 every entry from 2026-12-17 on resolved as prose — no `Check:`, not a one-off, not a flow
 defect — and every `Check:` that does not resolve. Report what it printed.
 
+## Then the principles
+
+When the ledger has been spent, or the user asks to draw or test principles, read `principles.md` beside this file:
+it draws a few principles from them, which the next interview reads before asking, and tests them
+blind when the user asks. The user's yes writes them, never this skill alone.
+
+An open entry whose `Did:` names a principle is that principle being wrong for this user:
+propose amending or dropping that principle, with the entry as the reason. A second time, drop
+it: this is the one repeat that is not spent as a check, because what failed was the principle.
+It closes as `Resolved: <date> · one-off, principle <heading> amended`, or `dropped`.
+
 ## The rules
 
-- **Append `Resolved:` and `Check:` lines. Change nothing else.** The ledger is history; an
+- **Append `Resolved:` and `Check:` lines. Change nothing else in it.** The ledger is history; an
   edited entry is history that lies.
 - **Never push, never commit on the user's behalf.** The marks and any project
   contract edits land like any other work: shown, then committed when the user's
@@ -112,6 +127,7 @@ defect — and every `Check:` that does not resolve. Report what it printed.
   *checked by `<path> <test>`*, *recorded in `<file>`*, *proposed (diff below)*, or
   *one-off*
 - what `libretto lessons --check` reported
+- principles proposed, amended or dropped, and the test's result when one was asked for
 - every proposed payload diff, in full, after the table
 - what the metrics will now show: the count only moves when `evidence` captures,
   so a quiet ledger is a flow that got corrected less — or a capture rule that

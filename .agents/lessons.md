@@ -506,3 +506,35 @@ Check: cmd/libretto/guard_test.go TestGuardReadsAFenceAsPartOfTheSection
 ## 2026-12-18 · add-create-pull-request · 6→7
 Class: should-fix · sometimes · self-heals
 No step owned the push, so nothing held "description before push". create-pull-request now orders it: open request → update then push; none → push then open; description passed as a literal absolute file path, since the guard reads the path as typed (this session's own PR #92 was refused for a `$V/body.md`).
+
+## 2026-12-29 · principles · 6→7
+Class: should-fix · always · sticks
+The rule for when a principle settles a question lived in a file the asking phases never read. Fixed: the file they do read opens with it.
+
+## 2026-12-29 · principles · 6→7
+Class: should-fix · always · sticks
+Retro read principles.md on a condition only that file could tell it. Fixed: the condition is the ledger spent, or the user asking.
+
+## 2026-12-29 · principles · 6→7
+Class: should-fix · sometimes · sticks
+An overruled principle had no closing line, and a repeat asked for a check. Fixed: it closes as a one-off that names the principle; the second time it is dropped.
+
+## 2026-12-29 · principles · 6→7
+Class: should-fix · sometimes · sticks
+A principle's answer reached Prior decisions looking like the user's. Fixed: it is attributed to the principle there too.
+
+## 2026-12-29 · principles · 6→7
+Class: should-fix · sometimes · sticks
+The blind test needed options that were rebuilt by whoever knew the answer. Fixed: they are written down when the question is set aside.
+
+## 2026-12-29 · principles · 6→7
+Class: nit · sometimes · sticks
+The test edited the principles file without the yes, and could set the same questions aside again. Fixed: one proposal, and only decisions made since.
+
+## 2026-12-29 · principles · 6→7
+Class: nit · rare · sticks
+Git pairs a deleted proposal with a similar new one and hides it. Fixed: --no-renames.
+
+## 2026-12-29 · principles · 6→7
+Class: nit · always · sticks
+Three skills changed without a version bump. Fixed: bumped.

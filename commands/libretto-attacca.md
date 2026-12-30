@@ -47,7 +47,8 @@ places:
 
 1. the change document's `## Decision log`, as a `- Q: … → A: …` entry carrying the
    `(assumed)` suffix — the log a fan-out writer reads, so an assumed answer reaches it
-   the same way a given one does
+   the same way a given one does. One that `.agents/principles.md` settles says which:
+   `(assumed, principle: <heading>)` — still assumed, because nobody was asked
 2. the contract, under `## Prior decisions`, **marked as assumed** and naming what
    changes if it is wrong
 3. the phase 7 report

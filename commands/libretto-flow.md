@@ -262,7 +262,8 @@ answer differently. One question, then stop and wait.
 one question at a time, as many as a wrong guess would cost, before the spec is
 written — the contract gets built by two people rather than handed over finished, and
 the bias when in doubt is to ask. No hard cap, but judgment both ways around a soft
-five: never a form-length interrogation of things the code already answers. Zero is
+five: never a form-length interrogation of things the code already answers,
+nor of what `.agents/principles.md` settles. Zero is
 legitimate and is said in one line; a quota manufactures questions the code already
 answers. Phase 5 asks exactly one: the approach, chosen from two or three with named
 tradeoffs. Every answer lands verbatim under the change document's `## Decision log`.

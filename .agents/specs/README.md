@@ -954,6 +954,21 @@ The reason the project exists. Everything else is delivery. The flow itself — 
 - {**record-work's SKILL.md shall point at the proof video before the push question.** scripts/check-payload }
 - {**build-and-check shall tell the agent to use the project's own recording recipe, and where the project has none, to add one.** scripts/check-payload }
 - {**present-work shall name the proof videos among the evidence.** scripts/check-payload }
+- {**When two or more decisions the user made share a reason, retro shall propose it as a principle with them as its evidence.** scripts/check-payload }
+- {**retro shall write `.agents/principles.md` only after the user's yes.** scripts/check-payload }
+- {**retro shall draw no principle from an `(assumed)` answer or from one a principle gave.** scripts/check-payload }
+- {**While the ledger has no open entry, retro shall still draw or test principles.** scripts/check-payload }
+- {**retro shall keep seven principles at most.** scripts/check-payload }
+- {**If a rule must always hold, then retro shall spend it as a check, never as a principle.** scripts/check-payload }
+- {**`.agents/principles.md` shall open by saying when a principle settles a question, for the phases that read only that file.** scripts/check-payload }
+- {**When an answer a principle gave reaches *Prior decisions*, write-spec shall attribute it to the principle.** scripts/check-payload }
+- {**When a ledger entry overrules an answer that named a principle, retro shall propose amending or dropping that principle.** scripts/check-payload }
+- {**Before drawing, retro shall set aside the user's five latest decisions, which are never evidence.** scripts/check-payload }
+- {**When the user asks to test the principles, retro shall put the questions set aside to one fresh agent that is given no answer and opens no file, and shall report hits, misses and questions no principle speaks to, apart.** scripts/check-payload }
+- {**If a principle settles a question, then write-spec and write-plan shall log its answer with the principle's name instead of asking.** scripts/check-payload }
+- {**The stop before code shall name every answer a principle gave.** scripts/check-payload }
+- {**Under `/libretto-attacca`, an assumption a principle settles shall name it and stay `(assumed)`.** scripts/check-payload }
+- {**Where an outcome promises an improvement, write-spec shall require today's number, the target and the command that measures both, or, when nothing can measure it, what somebody would see.** scripts/check-payload }
 - {**retro shall require a check — test, lint rule, hook or CLI refusal — for a lesson that recurs or states a hard rule, and a `Check:` line naming it.** scripts/check-payload }
 - {**retro shall name `libretto lessons --check` as the debt report.** scripts/check-payload }
 - {**record-work shall ask whether the change's ledger entries need a check before the landing.** scripts/check-payload }
